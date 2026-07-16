@@ -59,11 +59,13 @@
 |post-mortem:{triggers:"After PRD completion, Create the post-mortem, Extract learnings",does:"Systematic post-mortem: outcomes, learnings, memory entry."}
 |wrap:{triggers:"Before merge, Verify before ship, wrap up",does:"Pre-merge checklist: quality gates, uncommitted changes, memory entry, LEARNINGS.md, expertise profile drift."}
 |build-os-retrofit:{triggers:"retrofit this project, my project missing profiles, bootstrap build-os here, audit my build-os setup",does:"Audit existing project for build-os gaps and bootstrap missing pieces — expertise profiles, memory/, CLAUDE.md wiring."}
+|cleanup:{triggers:"/cleanup, clean up my context/memory, compact MEMORY.md, my CLAUDE.md is bloated, groom the project",does:"Groom a project's own context files — compact a bloated MEMORY.md index, relocate reference material out of always-load CLAUDE.md, prune stale LEARNINGS/PROFILEs. Audits → shows diffs → applies on approval. Zero information loss."}
 
 [Memory]|entry:memory/MEMORY.md (project-local)
 |personal:~/.claude/build/memory/collaboration.md (cross-project preferences)
 |before_work:scan memory/MEMORY.md + collaboration.md
 |after_work:add entry to memory/entries/, update index
+|index_hygiene:MEMORY.md is an INDEX — one line per entry (date · slug · link · one clause + any load-bearing status). Detail lives in the linked entries/*.md, NEVER inline in the index. If it drifts to multi-line paragraphs, run /cleanup.
 |learnings:LEARNINGS.md = component-local gotchas/invariants; create in any directory where recurring patterns emerge
 
 [Config]|per-skill model selection for build-os slash commands

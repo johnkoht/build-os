@@ -37,15 +37,7 @@
 |location:Each project provides its own profiles; none are global
 |frontmatter:Each PROFILE.md declares `domain`, `scope` (git-pathspec globs), and `last_validated` (date) — `/wrap` reads these to detect drift and staleness
 |bootstrap:Projects retrofitted with build-os start with empty `.build/expertise/` — run `/build-os-retrofit` to audit gaps and bootstrap profiles
-|auto_load:{
-|  trigger:Load when (a) caller has resolved target file paths AND (b) at least one Edit/Write/code-modifying Bash call is imminent. Mechanical — not based on "behavioral change" or "familiarity."
-|  skip:(a) single-token change the user named explicitly, (b) documentation-only edits (`*.md`, `docs/**`), (c) test-only changes with no domain-logic files in scope
-|  discovery:If `.build/expertise/` doesn't exist or is empty, skip silently. No warning.
-|  match:For each PROFILE.md, read frontmatter `scope:` globs; compare to target paths. Specificity = longest glob match wins.
-|  cap:Load at most 3 profile bodies per task. If more match, load 3 with longest scope-glob matches; surface a one-line note listing the rest.
-|  fallback:If PROFILE.md has no frontmatter, load body ONLY if any target path contains a substring matching the profile's directory name. Examples: `node-api/` matches paths containing `api/`; `react-native/` matches `mobile/` or `app/`. If no heuristic match, skip body and surface ONE end-of-session ⚠️ suggesting `/build-os-retrofit` — not mid-task.
-|  load:Only scope-matched (or heuristic-matched) bodies are loaded; non-matches stay on disk.
-|}
+|auto_load:Before editing domain code, load ≤3 scope-matched PROFILE bodies (longest-glob wins); skip for docs-only / test-only / single-token edits, and skip silently if `.build/expertise/` is empty. Full trigger/skip/match/cap/fallback procedure → `~/.claude/build/internals.md#expertise-auto-load`.
 
 [Skills]|root:~/.claude/commands|bucket:planning|execution|mechanical declared per skill; drives task_models resolution in `bin/build-config`
 |plan:{triggers:"/plan, plan this, let's plan, non-trivial work (3+ steps) in a build-os project",does:"Plan-mode replacement: explore read-only, discuss trade-offs, write plans/{slug}/plan.md (draft), end with keep-editing / /approve. Never auto-executes."}
@@ -69,13 +61,7 @@
 |learnings:LEARNINGS.md = component-local gotchas/invariants; create in any directory where recurring patterns emerge
 
 [Config]|per-skill model selection for build-os slash commands
-|purpose:Layered YAML config controls which Claude model each skill runs on. Config → skill frontmatter is bridged by `bin/build-config sync` (not runtime).
-|global:~/.claude/build/config.yaml (gitignored)
-|project:<project>/.build/config.yaml (committable)
-|precedence:project.skills → project.task_models[bucket] → project.default_model → global.skills → global.task_models[bucket] → global.default_model → (session model)
-|buckets:planning | execution | mechanical — declared in each skill's `bucket:` frontmatter
-|sync:`bin/build-config sync` writes `model:` into `~/.claude/commands/*.md`. First global sync replaces the `~/.claude/commands` symlink with a materialized directory; re-run after `git pull` in build-os.
-|values:opus, sonnet, haiku, or `inherit` (use session model)
+|summary:Layered YAML (`~/.claude/build/config.yaml` global, `<project>/.build/config.yaml` project) sets which model each skill's `bucket` (planning|execution|mechanical) runs on. `bin/build-config sync` writes `model:` into `~/.claude/commands/*.md` (re-run after `git pull` in build-os). Full precedence chain + sync/symlink details → `~/.claude/build/internals.md#config`.
 
 [Context Stack]|4-layer composition for subagents
 |layer_1:System awareness — this file (AGENTS.md)

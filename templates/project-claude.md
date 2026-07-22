@@ -8,11 +8,9 @@
 
 ## Build OS
 
-**At the start of any development work, read `~/.claude/build/AGENTS.md`** — it has your operating instructions, skills index, agent roles, and memory protocol.
+**At the start of development work, read `~/.claude/build/AGENTS.md`** (operating instructions, skills index, agent roles, memory protocol) and `~/.claude/build/memory/collaboration.md` (how to work with this builder).
 
-Also read before starting:
-- `~/.claude/build/memory/collaboration.md` — how to work with this builder
-- `memory/MEMORY.md` — recent project decisions and learnings (if it exists)
+`memory/MEMORY.md` is the project's **index** — one line per entry (date · slug · link · one clause). Open the linked `entries/*.md` for detail.
 
 ## Project Context
 

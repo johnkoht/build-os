@@ -54,6 +54,20 @@ If an entry has **no** linked file, that's a real finding — propose creating t
 - Remove content that merely **restates the build-os global layer** (principles already in `~/.claude/build/AGENTS.md`); replace with the AGENTS.md pointer.
 - Preserve standing directives that shape *how* work is done here even if verbose in spirit — keep their actionable core inline, move only rationale/history to a profile.
 
+**Normalize the `## Build OS` stanza** to the canonical form below (normalize terse stanzas *up* and verbose ones *down* — projects drift both ways):
+
+```markdown
+## Build OS
+
+**At the start of development work, read `~/.claude/build/AGENTS.md`** (operating instructions, skills index, agent roles, memory protocol) and `~/.claude/build/memory/collaboration.md` (how to work with this builder).
+
+`memory/MEMORY.md` is the project's **index** — one line per entry (date · slug · link · one clause). Open the linked `entries/*.md` for detail.
+```
+
+- Keep `collaboration.md` in the boot-read (it stays always-loaded by design). Do **not** demote it to a "see …" pointer.
+- Never describe `MEMORY.md` as "recent project decisions and learnings" — that phrasing invites index bloat. It is an **index**.
+- Leave any project-specific lines in the stanza intact; only the AGENTS.md / collaboration / MEMORY wording is normalized.
+
 ### 3. `LEARNINGS.md` files
 
 - De-duplicate repeated notes; merge near-duplicates.

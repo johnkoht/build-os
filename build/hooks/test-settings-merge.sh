@@ -20,8 +20,8 @@ FAIL=0
 TMPDIR_TEST="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR_TEST"' EXIT
 
-HOOK_ISOLATION="/Users/johnkoht/.claude/build/hooks/isolation-guard.sh"
-HOOK_PLAN="/Users/johnkoht/.claude/build/hooks/plan-redirect.sh"
+HOOK_ISOLATION="$HOME/.claude/build/hooks/isolation-guard.sh"
+HOOK_PLAN="$HOME/.claude/build/hooks/plan-redirect.sh"
 
 log() { [[ "$VERBOSE" == true ]] && echo "$*" || true; }
 pass() { PASS=$((PASS + 1)); echo "  PASS: $1"; }
@@ -199,7 +199,7 @@ cat > "$T2" <<'JSON'
   "model": "opus",
   "statusLine": {
     "type": "command",
-    "command": "bash /Users/johnkoht/.claude/statusline-command.sh"
+    "command": "bash /Users/you/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,

@@ -147,12 +147,13 @@ Check that both guardrail hooks are present. Run from the build-os repo root:
 
 ```bash
 python3 -c "
-import json
-d = json.load(open('$HOME/.claude/settings.json'))
+import json, os
+home = os.path.expanduser('~')
+d = json.load(open(os.path.join(home, '.claude/settings.json')))
 pre = d.get('hooks', {}).get('PreToolUse', [])
 cmds = [h['command'] for e in pre for h in e.get('hooks', [])]
-isolation = '/Users/johnkoht/.claude/build/hooks/isolation-guard.sh'
-plan = '/Users/johnkoht/.claude/build/hooks/plan-redirect.sh'
+isolation = os.path.join(home, '.claude/build/hooks/isolation-guard.sh')
+plan = os.path.join(home, '.claude/build/hooks/plan-redirect.sh')
 print('isolation-guard:', 'PRESENT' if isolation in cmds else 'MISSING')
 print('plan-redirect:  ', 'PRESENT' if plan in cmds else 'MISSING')
 print('worktree.baseRef:', d.get('worktree', {}).get('baseRef', 'MISSING'))

@@ -39,7 +39,34 @@ These hooks fire via the Claude Code `PreToolUse` event (wired in `~/.claude/set
 
 **Test harness:** `test-plan-redirect.sh`
 
-### Manual Verification Procedure
+---
+
+## worktree-guard.sh
+
+**Purpose:** Blocks git branch **creation** and branch **switches** in the shared MAIN checkout of a build-os-managed project (or the build-os source repo itself). When multiple agents share one working tree, a `git checkout -b` / `git switch` mutates the shared `HEAD` and drags every other session onto the new branch. Routes the agent to an isolated worktree (`EnterWorktree` / `/ship`) instead.
+
+**Matcher (settings.json):** `Bash`
+
+**Logic:**
+1. Reads `tool_input.command` + `cwd` from stdin JSON. Fail-open on empty/malformed.
+2. **Escape hatch:** if the command string *begins* with `BUILD_OS_ALLOW_BRANCH=1` (anchored to start), pass through — a deliberate per-command opt-out.
+3. **Self-gate:** act only if `cwd`'s toplevel has a `.build/` dir OR contains `build/hooks/isolation-guard.sh` (the build-os source repo, which has no `.build/`). Otherwise pass through.
+4. **Worktree pass-through:** if `--git-dir` resolves to `*/worktrees/*`, pass through — a branch switch inside a linked worktree only moves that worktree's HEAD, which is safe.
+5. Tokenize the command, find the first exact `git` token; the token immediately after it must be the subcommand (a global option like `-C`/`-c` before the subcommand → fail-open).
+6. **Decision ladder** for `checkout`/`switch`:
+   - `git switch …` → BLOCK (every switch moves HEAD; `--help`/`-h` → PASS)
+   - `git checkout` with `--help`/`-h` → PASS
+   - `git checkout` with `-b`/`-B`/`--orphan`, or a bare `-` arg → BLOCK (create/switch)
+   - `git checkout` with `--` present → PASS (pathspec/file restore)
+   - `git checkout <args>` residual → count positional (non-option) args. Exactly ONE positional that resolves via `git -C "$cwd" rev-parse --verify --quiet` → BLOCK (ref switch). Two+ positionals (`git checkout <ref> <pathspec>`) → PASS (file restore from a ref; HEAD does not move). Zero positionals or rev-parse error/ambiguity → PASS (fail-open).
+7. On block: emits `permissionDecision: "deny"` with a reason routing to `EnterWorktree` / `/ship` and mentioning the `BUILD_OS_ALLOW_BRANCH=1` escape hatch.
+
+**Test harness:** `test-worktree-guard.sh`
+
+---
+
+## plan-redirect.sh — Manual Verification Procedure
+
 
 After `install.sh` has merged the hooks into `~/.claude/settings.json` (task-8):
 

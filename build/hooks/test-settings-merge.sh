@@ -22,6 +22,7 @@ trap 'rm -rf "$TMPDIR_TEST"' EXIT
 
 HOOK_ISOLATION="$HOME/.claude/build/hooks/isolation-guard.sh"
 HOOK_PLAN="$HOME/.claude/build/hooks/plan-redirect.sh"
+HOOK_WORKTREE="$HOME/.claude/build/hooks/worktree-guard.sh"
 
 log() { [[ "$VERBOSE" == true ]] && echo "$*" || true; }
 pass() { PASS=$((PASS + 1)); echo "  PASS: $1"; }
@@ -34,12 +35,13 @@ fail() { FAIL=$((FAIL + 1)); echo "  FAIL: $1"; echo "        $2"; }
 merge_guardrail_hooks() {
   local settings_file="$1"
 
-  python3 - "$settings_file" "$HOOK_ISOLATION" "$HOOK_PLAN" <<'PYEOF'
+  python3 - "$settings_file" "$HOOK_ISOLATION" "$HOOK_PLAN" "$HOOK_WORKTREE" <<'PYEOF'
 import json, sys, os
 
 settings_file = sys.argv[1]
 hook_isolation = sys.argv[2]
 hook_plan = sys.argv[3]
+hook_worktree = sys.argv[4]
 
 # Load (or start empty)
 try:
@@ -79,6 +81,14 @@ if hook_plan not in existing_commands:
         "hooks": [{"type": "command", "command": hook_plan}]
     })
     added.append("plan-redirect")
+
+# Hook 3: worktree-guard — Bash
+if hook_worktree not in existing_commands:
+    pre_tool_use.append({
+        "matcher": "Bash",
+        "hooks": [{"type": "command", "command": hook_worktree}]
+    })
+    added.append("worktree-guard")
 
 hooks["PreToolUse"] = pre_tool_use
 data["hooks"] = hooks
@@ -132,6 +142,26 @@ PYEOF
   fi
 }
 
+assert_matchers_coexist() {
+  # Assert all three build-os PreToolUse matchers are present after merge.
+  local file="$1" label="$2"
+  local result
+  result=$(python3 - "$file" <<'PYEOF'
+import json, sys
+data = json.load(open(sys.argv[1]))
+pre = data.get("hooks", {}).get("PreToolUse", [])
+matchers = [e.get("matcher", "") for e in pre]
+need = ["Edit|Write|MultiEdit|NotebookEdit", "EnterPlanMode", "Bash"]
+print("OK" if all(m in matchers for m in need) else f"MISSING (have: {matchers})")
+PYEOF
+)
+  if [[ "$result" == "OK" ]]; then
+    pass "$label: all three PreToolUse matchers coexist"
+  else
+    fail "$label: matchers missing" "$result"
+  fi
+}
+
 assert_base_ref() {
   local file="$1" label="$2"
   local val
@@ -179,6 +209,8 @@ merge_guardrail_hooks "$T1"
 assert_json_valid "$T1" "T1"
 assert_hook_present_once "$T1" "$HOOK_ISOLATION" "T1"
 assert_hook_present_once "$T1" "$HOOK_PLAN" "T1"
+assert_hook_present_once "$T1" "$HOOK_WORKTREE" "T1"
+assert_matchers_coexist "$T1" "T1"
 assert_base_ref "$T1" "T1"
 
 # Idempotency: run again
@@ -216,6 +248,8 @@ merge_guardrail_hooks "$T2"
 assert_json_valid "$T2" "T2"
 assert_hook_present_once "$T2" "$HOOK_ISOLATION" "T2"
 assert_hook_present_once "$T2" "$HOOK_PLAN" "T2"
+assert_hook_present_once "$T2" "$HOOK_WORKTREE" "T2"
+assert_matchers_coexist "$T2" "T2"
 assert_base_ref "$T2" "T2"
 
 # Verify pre-existing keys are still there
@@ -251,6 +285,8 @@ assert_json_valid "$T3" "T3"
 assert_base_ref "$T3" "T3"
 assert_hook_present_once "$T3" "$HOOK_ISOLATION" "T3"
 assert_hook_present_once "$T3" "$HOOK_PLAN" "T3"
+assert_hook_present_once "$T3" "$HOOK_WORKTREE" "T3"
+assert_matchers_coexist "$T3" "T3"
 
 # Idempotency
 cp "$T3" "$TMPDIR_TEST/t3-before-second.json"
@@ -283,6 +319,8 @@ merge_guardrail_hooks "$T4"
 assert_json_valid "$T4" "T4"
 assert_hook_present_once "$T4" "$HOOK_ISOLATION" "T4"
 assert_hook_present_once "$T4" "$HOOK_PLAN" "T4"
+assert_hook_present_once "$T4" "$HOOK_WORKTREE" "T4"
+assert_matchers_coexist "$T4" "T4"
 assert_base_ref "$T4" "T4"
 
 # Verify the pre-existing hook is still there
@@ -326,6 +364,8 @@ assert_json_valid "$T5" "T5"
 assert_no_change "$TMPDIR_TEST/t5-canonical.json" "$T5" "T5"
 assert_hook_present_once "$T5" "$HOOK_ISOLATION" "T5"
 assert_hook_present_once "$T5" "$HOOK_PLAN" "T5"
+assert_hook_present_once "$T5" "$HOOK_WORKTREE" "T5"
+assert_matchers_coexist "$T5" "T5"
 
 # ---------------------------------------------------------------------------
 # Summary

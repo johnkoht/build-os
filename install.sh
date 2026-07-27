@@ -100,6 +100,7 @@ fi
 SETTINGS_FILE="$CLAUDE_DIR/settings.json"
 HOOK_ISOLATION="$CLAUDE_DIR/build/hooks/isolation-guard.sh"
 HOOK_PLAN="$CLAUDE_DIR/build/hooks/plan-redirect.sh"
+HOOK_WORKTREE="$CLAUDE_DIR/build/hooks/worktree-guard.sh"
 
 echo "Merging guardrail hooks into settings.json..."
 
@@ -109,6 +110,9 @@ if [[ ! -x "$HOOK_ISOLATION" ]]; then
   echo "   Ensure build/ symlink is installed first (see above). Skipping hooks merge."
 elif [[ ! -x "$HOOK_PLAN" ]]; then
   echo "⚠️  Hook not found/executable: $HOOK_PLAN"
+  echo "   Ensure build/ symlink is installed first (see above). Skipping hooks merge."
+elif [[ ! -x "$HOOK_WORKTREE" ]]; then
+  echo "⚠️  Hook not found/executable: $HOOK_WORKTREE"
   echo "   Ensure build/ symlink is installed first (see above). Skipping hooks merge."
 else
   # Ensure settings.json exists (create minimal if absent)
@@ -125,12 +129,13 @@ else
   fi
 
   # Run the merge via python3 (preserves all existing keys)
-  python3 - "$SETTINGS_FILE" "$HOOK_ISOLATION" "$HOOK_PLAN" <<'PYEOF'
+  python3 - "$SETTINGS_FILE" "$HOOK_ISOLATION" "$HOOK_PLAN" "$HOOK_WORKTREE" <<'PYEOF'
 import json, sys
 
 settings_file = sys.argv[1]
 hook_isolation = sys.argv[2]
 hook_plan = sys.argv[3]
+hook_worktree = sys.argv[4]
 
 # Load existing settings
 try:
@@ -170,6 +175,14 @@ if hook_plan not in existing_commands:
         "hooks": [{"type": "command", "command": hook_plan}]
     })
     added.append("plan-redirect")
+
+# Hook 3: worktree-guard — fires on Bash (blocks branch create/switch in main checkout)
+if hook_worktree not in existing_commands:
+    pre_tool_use.append({
+        "matcher": "Bash",
+        "hooks": [{"type": "command", "command": hook_worktree}]
+    })
+    added.append("worktree-guard")
 
 hooks["PreToolUse"] = pre_tool_use
 data["hooks"] = hooks

@@ -4,6 +4,7 @@ Project-local memory for the build-os meta-system. Cross-project preferences liv
 
 ## Entries
 
+- [2026-07-26] [worktree-guard](entries/2026-07-26_worktree-guard-learnings.md) — 3rd PreToolUse guardrail (matcher Bash): hard-denies git branch create/switch in shared main checkout so one agent's `checkout -b` can't yank other panes. git-native branch-vs-pathspec ladder; escape hatch parsed from command string (inline env never reaches hooks); self-gate special-cases build-os; fail-open is P0 for any Bash-matcher hook
 - [2026-07-21] [context-diet](entries/2026-07-21_context-diet-learnings.md) — shrink session-start auto-load: /cleanup skill + A1 principle dedupe + index-hygiene rule + A3 AGENTS.md→internals.md split + A4 stanza normalize. Key call: A2 became consistency-not-savings (collaboration.md stays boot-loaded; build-standards.md was already on-demand)
 - [2026-07-12] [protocol-guardrails](entries/2026-07-12_protocol-guardrails-learnings.md) — harness-enforced guardrails so agents can't skip /ship: PreToolUse edit-guard + plan-mode redirect hooks, /plan + /approve skills, /ship lite, native EnterWorktree; prose-fixes-fail → hooks; materialized-commands dark-code gotcha
 - [2026-07-08] [skill-model-config](entries/2026-07-08_skill-model-config-learnings.md) — layered per-skill model config: bin/build-config CLI, ~/.claude/build/ + .build/ YAML layering, symlink break-out on first global sync

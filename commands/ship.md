@@ -214,6 +214,27 @@ ExitWorktree(action: "remove")
 
 ---
 
+## Phase 7: Fresh-Session Nudge
+
+Follow-up work after a ship — UI nitpicks, polish, small tweaks — is a different loop with a much smaller context budget than the ship itself. Continuing in this session pays the ship's context tax (re-injected skill bodies, large file reads, the whole transcript) on every small edit.
+
+End the ship by recommending a clean break:
+
+> ✅ Shipped. For follow-up tweaks/nitpicks, I'd recommend starting a **fresh chat** (`/clear`) — this session is carrying the full ship context and will bloat fast on small edits.
+>
+> Want me to write a **handoff doc** first so the new session starts with what it needs?
+
+If the user says yes, write `plans/{slug}/handoff.md` with:
+- **What shipped** — one paragraph + link to the PRD
+- **Surface map** — which file owns which UI surface / area (so the fresh session jumps straight to the right file instead of re-discovering)
+- **How to preview** — branch, dev command, route
+- **Open punch list** — known-rough edges to revisit
+- **Conventions** — design tokens / component patterns, or a pointer to the relevant `PROFILE.md`
+
+Don't generate it unprompted — a clean ship with little follow-up doesn't need one.
+
+---
+
 ## Recovery
 
 | Phase | Failure | Recovery |

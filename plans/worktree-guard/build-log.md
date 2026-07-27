@@ -16,10 +16,14 @@ Started: 2026-07-26
 - [x] Phase 4.2: Final review — independent reviewer: fail-open AIRTIGHT; found Finding A (ref+pathspec false-positive block, MEDIUM) → FIXED (positional-count rule) + tests; Finding B (git -C bypass, LOW) → deferred per builder, documented + pinned test. 34 assertions green.
 - [x] Phase 5.1: Memory entry — 2026-07-26_worktree-guard-learnings.md + index
 - [x] Phase 5.2: LEARNINGS — build/hooks/LEARNINGS.md updated
-- [~] Phase 5.3: Commit implementation
-- [ ] Phase 5.4: /wrap
-- [ ] Phase 5.6: Merge gate
-- [ ] Phase 6: Cleanup
+- [x] Phase 5.3: Commit implementation — 7db1aae
+- [x] Phase 5.4: /wrap — 92 assertions green (worktree 34, isolation 13, plan-redirect 8, settings-merge 37); shellcheck clean; tree clean
+- [x] Phase 5.6: Merge gate — builder approved; ff-merged to main (7db1aae)
+- [x] Phase 6: Cleanup — worktree + branch removed; main verified intact
+
+## SHIPPED 2026-07-26
+
+Merged to main at 7db1aae. **Activation requires re-running `install.sh`** to add the Bash matcher to `~/.claude/settings.json` (the hook file is live on main, but the settings.json entry is not merged automatically).
 
 ## Implementation summary (Phase 4.1)
 

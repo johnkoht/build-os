@@ -1,0 +1,107 @@
+{
+  "name": "worktree-guard",
+  "branchName": "worktree-guard",
+  "goal": "Add a fail-open worktree-guard.sh PreToolUse hook (matcher Bash) that hard-denies git branch create/switch in the shared main checkout of .build/-marked repos and the build-os source repo, routing to EnterWorktree / /ship, so one agent branching can no longer yank other panes onto a new branch.",
+  "userStories": [
+    {
+      "id": "task-1",
+      "title": "P0 fail-open test scaffold (TDD, before hook logic)",
+      "description": "Create build/hooks/test-worktree-guard.sh with ONLY the P0 fail-open assertions first, mirroring test-isolation-guard.sh's temp-git-repo harness. Read first: build/hooks/test-isolation-guard.sh, build/hooks/LEARNINGS.md. Risk 1 (CRITICAL): the hook must never block on ambiguity.",
+      "acceptanceCriteria": [
+        "test-worktree-guard.sh exists, is executable, and asserts P0 cases: empty stdin, malformed non-JSON stdin, missing jq (PATH-stripped), non-git cwd, command with no git token",
+        "Each P0 case asserts exit code 0 AND empty stdout",
+        "Harness exits non-zero if any P0 case produces non-zero exit or any stdout"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-2",
+      "title": "Implement worktree-guard.sh",
+      "description": "Write build/hooks/worktree-guard.sh reading tool_input.command + cwd. Read first: build/hooks/isolation-guard.sh (copy scaffold verbatim), build/hooks/LEARNINGS.md. Embed mitigations: Risk 1 (|| { exit 0; } on every external call, single terminal deny point, audit set -e pipe aborts); Risk 2 (decision ladder: switch->BLOCK except --help; checkout with -- ->PASS; -b/-B->BLOCK; residual checkout <arg> via git -C cwd rev-parse --verify --quiet, ref->BLOCK else PASS, error->PASS); Risk 3 (escape hatch anchored to start-of-string BUILD_OS_ALLOW_BRANCH=1 then git); Risk 5 (self-gate on .build/ OR build/hooks/isolation-guard.sh at toplevel); Risk 6 (worktree detection reused verbatim, cwd-keyed, worktree->PASS).",
+      "acceptanceCriteria": [
+        "All 5 Task-1 P0 tests pass against the real hook",
+        "Hook executable with #!/usr/bin/env bash shebang",
+        "Only stdout-writing path is the terminal deny JSON (permissionDecision: deny, hookEventName: PreToolUse); all other paths exit 0 with no stdout",
+        "In a temp git repo with neither .build/ nor the build-os marker, git checkout -b x -> exit 0 (PASS)"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-3",
+      "title": "Complete the test matrix",
+      "description": "Extend test-worktree-guard.sh to the full ~18-20 case matrix. Read first: build/hooks/test-isolation-guard.sh, the Task-1 harness.",
+      "acceptanceCriteria": [
+        "BLOCK cases emit deny: checkout -b x, checkout -B x, switch -c x, switch -C x, switch other, switch -, checkout main, checkout HEAD~1, checkout <sha>, and git commit -m with embedded BUILD_OS_ALLOW_BRANCH=1 (must still block)",
+        "PASS cases exit 0: checkout -- file, checkout <ref> -- file, checkout ., checkout src/, checkout nonref-file.txt, switch --help, checkout -h, git status, a non-git command, and leading BUILD_OS_ALLOW_BRANCH=1 git checkout -b x",
+        "Pass-through: checkout -b x with cwd inside a worktree -> PASS; build-os repo self-gate -> BLOCK",
+        "Harness prints per-case PASS/FAIL and exits 0 only when all pass"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-4",
+      "title": "Wire into install.sh",
+      "description": "Add worktree-guard as Hook 3 following the existing pattern exactly. Read first: install.sh lines ~100-200 (HOOK_ISOLATION/HOOK_PLAN vars, executable checks, inline python3 merge block). Risk 4: append by matcher, idempotent via existing_commands detection, literal $CLAUDE_DIR path.",
+      "acceptanceCriteria": [
+        "New HOOK_WORKTREE=\"$CLAUDE_DIR/build/hooks/worktree-guard.sh\" var added to the -x executable guard chain",
+        "Passed as a new positional arg to the python3 block; Hook 3 appends {matcher: Bash, hooks:[{type: command, command: hook_worktree}]} guarded by not-in-existing_commands",
+        "After merge, hooks.PreToolUse contains exactly three matcher entries: Edit|Write|MultiEdit|NotebookEdit, EnterPlanMode, Bash",
+        "Running the merge twice against a temp settings.json yields exactly one Bash entry (idempotent)"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-5",
+      "title": "Update test-settings-merge.sh",
+      "description": "Extend the merge test harness for the third hook. Read first: build/hooks/test-settings-merge.sh.",
+      "acceptanceCriteria": [
+        "Asserts all three PreToolUse matchers coexist after merge and no existing matcher was clobbered",
+        "Adds idempotency assertion: a second merge run produces exactly one Bash matcher",
+        "Full harness passes (previous 27 cases still green + new cases)"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-6",
+      "title": "Docs: README + LEARNINGS",
+      "description": "Document the new hook. Read first: build/hooks/README.md, build/hooks/LEARNINGS.md.",
+      "acceptanceCriteria": [
+        "README.md gains a worktree-guard.sh section: purpose, matcher (Bash), decision ladder, escape-hatch exact form, test-harness pointer",
+        "LEARNINGS.md documents: branch-vs-pathspec disambiguation, fail-open-on-compound caveat, exact escape-hatch form, and build-os self-gate marker coupling to isolation-guard.sh",
+        "No existing README/LEARNINGS content removed"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-7",
+      "title": "Activation verification + dark-code audit",
+      "description": "Prove the hook is authored AND wired AND green. Read first: the three test harnesses.",
+      "acceptanceCriteria": [
+        "test-worktree-guard.sh, test-settings-merge.sh, test-isolation-guard.sh, test-plan-redirect.sh all pass (no regressions)",
+        "Ship report states: build/ is a live symlink (hook live on save) but install.sh must re-run to merge the settings.json Bash entry",
+        "grep confirms worktree-guard.sh is referenced in install.sh (not merely present on disk)"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-07-26T00:00:00Z",
+    "totalTasks": 7,
+    "completedTasks": 0,
+    "failedTasks": 0
+  }
+}

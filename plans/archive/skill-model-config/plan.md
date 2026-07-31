@@ -1,5 +1,5 @@
 ---
-status: approved
+status: shipped
 has_pre_mortem: true
 has_review: true
 has_prd: true

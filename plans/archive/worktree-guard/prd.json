@@ -12,9 +12,9 @@
         "Each P0 case asserts exit code 0 AND empty stdout",
         "Harness exits non-zero if any P0 case produces non-zero exit or any stdout"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-2",
@@ -26,9 +26,9 @@
         "Only stdout-writing path is the terminal deny JSON (permissionDecision: deny, hookEventName: PreToolUse); all other paths exit 0 with no stdout",
         "In a temp git repo with neither .build/ nor the build-os marker, git checkout -b x -> exit 0 (PASS)"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-3",
@@ -40,9 +40,9 @@
         "Pass-through: checkout -b x with cwd inside a worktree -> PASS; build-os repo self-gate -> BLOCK",
         "Harness prints per-case PASS/FAIL and exits 0 only when all pass"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-4",
@@ -54,9 +54,9 @@
         "After merge, hooks.PreToolUse contains exactly three matcher entries: Edit|Write|MultiEdit|NotebookEdit, EnterPlanMode, Bash",
         "Running the merge twice against a temp settings.json yields exactly one Bash entry (idempotent)"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-5",
@@ -67,9 +67,9 @@
         "Adds idempotency assertion: a second merge run produces exactly one Bash matcher",
         "Full harness passes (previous 27 cases still green + new cases)"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-6",
@@ -80,9 +80,9 @@
         "LEARNINGS.md documents: branch-vs-pathspec disambiguation, fail-open-on-compound caveat, exact escape-hatch form, and build-os self-gate marker coupling to isolation-guard.sh",
         "No existing README/LEARNINGS content removed"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-7",
@@ -93,15 +93,15 @@
         "Ship report states: build/ is a live symlink (hook live on save) but install.sh must re-run to merge the settings.json Bash entry",
         "grep confirms worktree-guard.sh is referenced in install.sh (not merely present on disk)"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     }
   ],
   "metadata": {
     "createdAt": "2026-07-26T00:00:00Z",
     "totalTasks": 7,
-    "completedTasks": 0,
+    "completedTasks": 7,
     "failedTasks": 0
   }
 }

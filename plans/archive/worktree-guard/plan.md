@@ -1,7 +1,7 @@
 ---
 title: Worktree Guard — block branch switches in the shared main checkout
 slug: worktree-guard
-status: approved
+status: shipped
 created: 2026-07-26
 has_pre_mortem: true
 has_review: true

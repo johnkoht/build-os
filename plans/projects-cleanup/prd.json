@@ -1,0 +1,110 @@
+{
+  "name": "projects-cleanup",
+  "branchName": "feature/projects-cleanup",
+  "goal": "Extend commands/projects.md with a cleanup mode: a three-stage propose-then-apply grooming flow (scan -> parallel read-only verifier subagents -> consolidated proposal applied only on approval) that back-fills plan statuses, adds supersede links, extracts fast-follows, and archives terminal plans, with zero information loss.",
+  "userStories": [
+    {
+      "id": "task-1",
+      "title": "Add the cleanup mode section + contract",
+      "description": "Add a ## Cleanup Mode section triggered by the `cleanup` argument, stating the propose-then-apply contract, the zero-deletion rule (archive=move, supersede=annotate; sole exception: empty stub dir with per-item approval), and the no-branch/worktree direct-commit-on-main execution context (plans/ is the sanctioned direct-commit surface).",
+      "acceptanceCriteria": [
+        "A ## Cleanup Mode section exists in commands/projects.md, triggered on the cleanup arg.",
+        "The section states the propose-then-apply contract, the zero-deletion rule with the single empty-stub exception, and the no-branch/worktree direct-commit-on-main execution context."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-2",
+      "title": "Stage 1 classification rules",
+      "description": "Map /projects scan/drift signals deterministically to four buckets: clean (skip), verify (needs subagent), stub (no plan.md), archive-candidate (verified terminal). Reference the existing Drift Rules table.",
+      "acceptanceCriteria": [
+        "Stage 1 defines all four buckets and the deterministic signal-to-bucket mapping, referencing the existing /projects drift signals.",
+        "The mapping is deterministic (no read-the-whole-plan judgment at stage 1)."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-3",
+      "title": "Stage 2 per-plan verifier subagent spec (plan-artifact exclusion)",
+      "description": "Specify the per-plan read-only verifier: inputs (goal, ACs, slug), required checks (target files/hooks/sections on main, feat/fix/merge implementation commit, build-log conclusion), four-value structured verdict with cited evidence, read-only + parallel single-message dispatch. CRITICAL: the template must explicitly exclude plan-artifact commits, plan.md/prd.md existence, and bare slug-grep prose matches as NOT being implementation evidence.",
+      "acceptanceCriteria": [
+        "The per-plan template lists exact inputs, required checks, the four-value structured verdict, and the evidence-citation requirement.",
+        "The template contains an explicit 'NOT implementation evidence' exclusion naming plan-artifact commits, plan.md/prd.md existence, and bare slug-grep prose matches.",
+        "Read-only constraint and parallel single-message dispatch are stated."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-4",
+      "title": "Stage 2 cross-plan supersession subagent spec",
+      "description": "Specify a single separate cross-plan subagent: inputs = all titles+goals+verdicts; output = candidate duplicate/supersession pairs with rationale. Read-only, report-only.",
+      "acceptanceCriteria": [
+        "A single cross-plan subagent spec exists, distinct from the per-plan verifiers, taking all titles+goals+verdicts and emitting candidate pairs + rationale.",
+        "It is stated as read-only / report-only (supersession never auto-applies)."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-5",
+      "title": "Fast-follow extraction procedure + stub template",
+      "description": "Define where to look (build-log open items, backlog.md, review.md deferred items), the per-item three-way choice (keep open / extract stub / drop), and the stub template (status: draft, parent_plan: link, On approval footer). Standardize on parent_plan: with parent_prd: as legacy synonym.",
+      "acceptanceCriteria": [
+        "The procedure names the three source locations, the three-way per-item choice, and the stub template with status: draft + parent_plan: link.",
+        "parent_prd: is documented as a legacy synonym of parent_plan: (both read)."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-6",
+      "title": "Archive mechanics",
+      "description": "Create plans/archive/ on first use; git mv the whole dir; keep terminal frontmatter status; include memory/ + plans/ reference-grep for moved slugs with link updates; confirm /projects renders archived plans as a count.",
+      "acceptanceCriteria": [
+        "Archive mechanics specify git mv plans/{slug} plans/archive/{slug}, first-use dir creation, terminal-status retention, and the reference-grep over memory/ + plans/.",
+        "States that /projects collapses archived plans to a count line."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-7",
+      "title": "Proposal + apply format",
+      "description": "Define the consolidated diff-style proposal grouped by action (status stamps w/ evidence, superseded_by links, fast-follow extractions, archive moves, stub dispositions), per-item approval for fast-follows vs bulk for status stamps, post-apply /projects re-render + commit as chore(plans): back-fill statuses.",
+      "acceptanceCriteria": [
+        "The proposal format groups changes by action with a per-item evidence line for status stamps.",
+        "Specifies per-item approval for fast-follows, bulk approval for status stamps, and a post-apply /projects re-render + commit."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-8",
+      "title": "Sync mechanics documented + post-merge sync",
+      "description": "Document that the cleanup section's own sync follows delete-then-resync. The actual post-merge sync (delete ~/.claude/commands/projects.md, bin/build-config sync --global, diff to confirm only model: line differs) is executed by the ship orchestrator, not this build task.",
+      "acceptanceCriteria": [
+        "The cleanup section documents that its sync follows the delete-then-resync procedure so future edits propagate.",
+        "Post-merge sync produces a body-identical ~/.claude/commands/projects.md (only model: line added)."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-07-31T00:00:00Z",
+    "totalTasks": 8,
+    "completedTasks": 0,
+    "failedTasks": 0
+  }
+}

@@ -29,6 +29,8 @@ Autonomously execute a PRD by dispatching subagents for each task, with two dist
 6. `plans/{slug}/prd.json` — structured task list with dependencies
 7. LEARNINGS.md in directories the PRD touches
 
+**Stamp the start transition (standalone runs).** When `/build` is invoked directly — NOT from `/ship` (which already stamped at its Phase 0) — set `status: in-progress` in `plans/{slug}/plan.md` frontmatter (see `/plan` → Plan Status Lifecycle). Skip if it is already `in-progress`. `/build` does NOT advance status any further than this.
+
 **Recon Check (MANDATORY)**: For each task, verify it's not already done:
 - Check if proposed output files already exist
 - Grep for proposed function/class names
@@ -154,6 +156,8 @@ Output `[DONE:N]` after each task.
 ---
 
 ## Phase 3: Holistic Review & Close
+
+> **Status stamping:** `/build` does NOT set `shipped`. Final status stamping belongs to `/ship` Phase 5 finalize, which also reconciles prd.json and carries the state through the merge. For a standalone `/build`, run `/wrap` before merging — it warns if plan.md status is stale (still `draft`/`approved`), i.e. the `in-progress` start stamp never fired.
 
 ### Holistic Review
 

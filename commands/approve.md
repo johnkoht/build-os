@@ -21,8 +21,14 @@ Look for `plans/{slug}/plan.md` — the most recently written or discussed plan.
 
 ### 2. Check current status
 
+Match against the full lifecycle vocabulary (defined in `/plan` → Plan Status Lifecycle):
+
 - `status: approved` already → skip to step 4 (idempotent path).
-- `status: draft` or `status: planned` → proceed to step 3.
+- `status: draft` or `status: planned` (legacy `planned` == `draft`) → proceed to step 3.
+- `status: in-progress` → **HALT**: this plan is already being shipped/built. Explain and do not re-approve — approval already happened; use `/ship resume` if a build stalled.
+- `status: shipped` → **HALT**: this plan already shipped to main. Explain; a further change needs a NEW plan, not re-approval.
+- `status: archived` → **HALT**: this plan is terminal (archived). Explain; do not re-approve — create a fresh plan if the work is being revived.
+- `status: superseded` → **HALT**: this plan was superseded (see its `superseded_by`). Explain; approve the superseding plan instead.
 
 ### 3. Approve the plan
 

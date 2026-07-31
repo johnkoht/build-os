@@ -99,6 +99,25 @@ The final line `On approval → /approve → /ship {slug}` is required — do no
 
 ---
 
+## Plan Status Lifecycle
+
+`status` in plan.md frontmatter is a field the pipeline MAINTAINS — not a write-once label. This is the single definition every command references (`/approve`, `/ship`, `/build`, `/wrap`).
+
+| Status | Meaning | Set by |
+|--------|---------|--------|
+| `draft` | Being written / iterated | `/plan` (initial write + re-invocation) |
+| `approved` | Builder approved; ready to ship | `/approve` |
+| `in-progress` | Build underway | `/ship` Phase 0 (or a standalone `/build` at start) |
+| `shipped` | Merged to main | `/ship` Phase 5 finalize |
+| `archived` | Terminal — abandoned/obsolete, never shipped | `/projects cleanup` (future) |
+| `superseded` | Terminal — replaced by another plan; REQUIRES a `superseded_by: {slug}` field | `/projects cleanup` (future) |
+
+Legacy value `planned` is treated as `draft`.
+
+**Drafts-only re-invocation.** Re-invoking `/plan {slug}` edits a plan in place ONLY when its status is `draft`. On any other status (`approved`, `in-progress`, `shipped`, `archived`, `superseded`) `/plan` HALTS and asks the builder how to proceed — it must never silently regress a plan that has already advanced down the pipeline.
+
+---
+
 ## Phase 3: Present and Wait
 
 After writing (or updating) the plan, present it to the builder and end with exactly:
@@ -121,7 +140,7 @@ If the builder chooses `1. keep editing` (or provides feedback without explicitl
 2. Re-present the updated plan
 3. End again with the two options above
 
-Re-invoking `/plan` on an existing draft updates it in place — frontmatter `status` stays `draft`, `created` date is preserved.
+Re-invoking `/plan` on an existing draft updates it in place — frontmatter `status` stays `draft`, `created` date is preserved. This in-place update applies ONLY to `draft` plans; on any other status, follow the drafts-only rule in the Plan Status Lifecycle section above (HALT and ask).
 
 ---
 

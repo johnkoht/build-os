@@ -43,6 +43,8 @@ echo "✅ Worktree: $(git branch --show-current)"
 Read plan frontmatter and detect invocation mode:
 - `status: idea/draft` → **HALT**: "Approve the plan first."
 - `status: planned/approved` → proceed
+- `status: in-progress` → proceed (resume path — the build-log detects where the prior run left off; the Phase 0 start stamp already fired, so leave status as-is)
+- `status: shipped/archived/superseded` → **HALT**: this plan is already finalized/terminal. A new change needs a new plan.
 - **`/ship lite {slug}` detected** → set `lite=true`; bypass Phase 1.2 AND Phase 1.3 regardless of frontmatter flags
 - `has_pre_mortem: true` → skip Phase 1.2 (only checked when `lite=false`)
 - `has_review: true` → skip Phase 1.3 (only checked when `lite=false`)
@@ -75,8 +77,9 @@ Read plan frontmatter and detect invocation mode:
   5.2 Update LEARNINGS.md
   5.3 Commit Implementation
   5.4 Verify with /wrap
-  5.5 Generate Ship Report
-  5.6 Merge Gate (via Gitboss)         → INTERACTIVE
+  5.5 Finalize Status                  → status: shipped + prd.json sync (on branch, pre-merge)
+  5.6 Generate Ship Report
+  5.7 Merge Gate (via Gitboss)         → INTERACTIVE
 [PHASE 6] Cleanup
   6.1 Remove Worktree & Branch         → ExitWorktree
 ```
@@ -91,6 +94,8 @@ Check for `plans/{slug}/build-log.md`:
 - **Exists, COMPLETE** → confirm re-run before proceeding
 
 Update at every phase start and complete.
+
+**Stamp the start transition.** Set `status: in-progress` in `plans/{slug}/plan.md` frontmatter (from `approved`). This is the lifecycle start stamp (see `/plan` → Plan Status Lifecycle). It runs on the main branch and lands with the Phase 2.3 artifact commit; the Phase 3 worktree branches from that HEAD, so the branch carries `in-progress`. On a resume where status is already `in-progress`, leave it. Phase 0 always executes on the happy path, so this stamp never sits inside a skippable phase.
 
 ---
 
@@ -190,7 +195,19 @@ git add -p && git commit -m "feat: {slug} - implementation"
 ### 5.4 /wrap
 Run `/wrap`. Warnings → note and proceed. Failures → fix first.
 
-### 5.5 Ship Report
+> At this point plan.md status is still `in-progress` — that is the CORRECT wrap-time value (the `shipped` stamp is the next step, 5.5). `/wrap` must not warn on it.
+
+### 5.5 Finalize Status (on branch, pre-merge)
+
+Stamp the finalized state ON the worktree branch so the merge carries it to main — no post-merge fixup needed:
+
+1. **plan.md** — set `status: shipped` in `plans/{slug}/plan.md` frontmatter (from `in-progress`).
+2. **prd.json** — reconcile `plans/{slug}/prd.json`: set every `userStories[].status` to `"complete"` (and `passes: true`) to match the `/build` completion reports / build-log, and update `metadata.completedTasks`. Phase 4.1 already halts unless all tasks passed, so at finalize they should all be complete; this step stamps any that `/build` passed but didn't persist. **This is the worktree-guard prd.json drift fix** — reconciling on the branch means the merge carries accurate task statuses to main.
+3. **Commit on the branch**: `git commit -m "chore(ship): finalize {slug} — status shipped + prd.json reconciled"`.
+
+This runs AFTER 5.4 (`/wrap` sees the correct `in-progress`) and BEFORE the 5.7 merge gate. Placing it at a phase that always executes on the happy path keeps the stamp off any skippable/resume branch.
+
+### 5.6 Ship Report
 ```markdown
 # Ship Complete: {slug}
 
@@ -199,7 +216,7 @@ Run `/wrap`. Warnings → note and proceed. Failures → fix first.
 | N/N   | ✓ All passed | N          | N       |
 ```
 
-### 5.6 Merge Gate
+### 5.7 Merge Gate
 Dispatch gitboss for: pre-merge checks → diff review → builder prompt → merge → version decision.
 
 ---
@@ -243,5 +260,5 @@ Don't generate it unprompted — a clean ship with little follow-up doesn't need
 | 1.3 | Blockers | Address → `/ship resume` |
 | 2.2 | PRD fails | Run `/plan-to-prd` manually |
 | 4.1 | Task fails | Resume via `/build` |
-| 5.6 | Merge conflicts | Resolve or create PR |
+| 5.7 | Merge conflicts | Resolve or create PR |
 | Any stall | Re-run `/ship {slug}` — build-log detects state |

@@ -21,8 +21,13 @@ Pre-merge verification. Run before merging or as the final step in /ship Phase 5
 | LEARNINGS.md | check working-memory.md signals | regressions/first-use documented |
 | Expertise profiles | scope-filtered drift + stale check | up to date, N/A, or ⚠️ |
 | PRD complete | check `plans/{slug}/prd.json` | all tasks `"complete"` |
+| Plan status sync | plan.md `status` vs. lifecycle stage; prd.json vs. build completion | `in-progress` (correct at wrap time — see note); ⚠️ on `draft`/`approved` or prd.json mismatch |
 | Commit hygiene | `git log origin/main..HEAD --oneline` | no "wip"/"temp" commits |
 | Branch sync | `git fetch && git merge-base --is-ancestor origin/main HEAD` | up to date |
+
+---
+
+> **Plan status sync — ordering caveat (read before wiring a warning).** `/wrap` runs at `/ship` Phase 5.4, BEFORE the 5.5 finalize `shipped` stamp. So `in-progress` is the CORRECT wrap-time value and must NOT warn. Warn (⚠️, never ✗) only when: plan.md status is still `draft`/`approved` (the `in-progress` start stamp never fired), or prd.json `userStories[].status` don't match the build's actual completion state. `shipped` at wrap time would be unusual (finalize hasn't run yet) — note it but don't block.
 
 ---
 
@@ -62,6 +67,7 @@ Severity is always ⚠️ (warning, builder's call) — never ✗. False positiv
 | LEARNINGS.md | ✅/⚠️ | files updated |
 | Expertise profiles | ✅/⚠️/N/A | domains touched + drift/staleness findings |
 | PRD complete | ✅/⚠️/N/A | |
+| Plan status sync | ✅/⚠️ | `in-progress` = ✅; draft/approved or prd.json mismatch = ⚠️ |
 | Commit hygiene | ✅/⚠️ | |
 | Branch sync | ✅/⚠️ | |
 

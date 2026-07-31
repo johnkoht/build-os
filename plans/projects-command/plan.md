@@ -1,7 +1,7 @@
 ---
 title: /projects Command — status table of all plans with drift warnings
 slug: projects-command
-status: in-progress
+status: shipped
 created: 2026-07-31
 has_pre_mortem: false
 has_review: true

@@ -13,8 +13,8 @@
         "Scan procedure covers plans/*/ and plans/archive/*/ with concrete shell snippets per signal (frontmatter, prd.json counts, build-log marker, git evidence).",
         "prd.json parsing uses python3 (jq-optional) so it works on the guaranteed platform tooling."
       ],
-      "status": "pending",
-      "passes": false,
+      "status": "complete",
+      "passes": true,
       "attemptCount": 0
     },
     {
@@ -26,8 +26,8 @@
         "A one-line portfolio summary precedes the table (counts per status).",
         "Archived/superseded collapse to a count line by default; /projects all expands them to full rows."
       ],
-      "status": "pending",
-      "passes": false,
+      "status": "complete",
+      "passes": true,
       "attemptCount": 0
     },
     {
@@ -40,8 +40,8 @@
         "Legacy planned maps to draft; unknown status handled; missing title/created fall back to dir name and ?.",
         "plans/archive/ not existing is skipped silently; JSON parsing degrades gracefully without jq."
       ],
-      "status": "pending",
-      "passes": false,
+      "status": "complete",
+      "passes": true,
       "attemptCount": 0
     },
     {
@@ -53,8 +53,8 @@
         "Warnings are phrased as evidence (evidence suggests ...), never silently reclassify the plan's group.",
         "Each warning points the reader toward /projects cleanup."
       ],
-      "status": "pending",
-      "passes": false,
+      "status": "complete",
+      "passes": true,
       "attemptCount": 0
     },
     {
@@ -66,8 +66,8 @@
         "When drift warnings are present, the footer notes cleanup will resolve them.",
         "/projects cleanup is recognized and prints a not-yet-available message until projects-cleanup ships."
       ],
-      "status": "pending",
-      "passes": false,
+      "status": "complete",
+      "passes": true,
       "attemptCount": 0
     },
     {
@@ -79,15 +79,15 @@
         "The /projects procedure runs against the real plans/ dir and produces one row per plan directory.",
         "Output matches known ground truth: shipped-clean, drift, and empty-stub cases render correctly."
       ],
-      "status": "pending",
-      "passes": false,
+      "status": "complete",
+      "passes": true,
       "attemptCount": 0
     }
   ],
   "metadata": {
     "createdAt": "2026-07-31T00:00:00Z",
     "totalTasks": 6,
-    "completedTasks": 0,
+    "completedTasks": 6,
     "failedTasks": 0
   }
 }

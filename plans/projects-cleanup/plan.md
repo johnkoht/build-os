@@ -1,7 +1,7 @@
 ---
 title: /projects cleanup — verified grooming of the plan portfolio
 slug: projects-cleanup
-status: in-progress
+status: shipped
 created: 2026-07-31
 has_pre_mortem: true
 has_review: true

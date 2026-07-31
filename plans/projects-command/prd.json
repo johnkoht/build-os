@@ -1,0 +1,93 @@
+{
+  "name": "projects-command",
+  "branchName": "feature/projects-command",
+  "goal": "Add a read-only /projects slash command (commands/projects.md) that prints a grouped, drift-aware status table of every plan in plans/ (and plans/archive/), using cheap deterministic shell signals and never writing or fixing anything.",
+  "userStories": [
+    {
+      "id": "task-1",
+      "title": "Create commands/projects.md skeleton + scan procedure",
+      "description": "Frontmatter (name: projects, description, bucket: mechanical), read-only framing, and a scan procedure over plans/*/ and plans/archive/*/ with explicit shell snippets for each signal (frontmatter extraction, prd.json task counts via python3, build-log ship marker grep, git log --grep merge evidence). Hard rule: no writes, no fixes, warnings only.",
+      "acceptanceCriteria": [
+        "commands/projects.md exists with name: projects and bucket: mechanical frontmatter.",
+        "Body states a hard read-only rule: no writes, no fixes, warnings only.",
+        "Scan procedure covers plans/*/ and plans/archive/*/ with concrete shell snippets per signal (frontmatter, prd.json counts, build-log marker, git evidence).",
+        "prd.json parsing uses python3 (jq-optional) so it works on the guaranteed platform tooling."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-2",
+      "title": "Define the table format",
+      "description": "Grouped by status in lifecycle order (draft, approved, in-progress, shipped, then archived/superseded); columns: slug, title, created, artifacts (PM/R/PRD flags), tasks (N/M from prd.json), drift note. One summary line at top. Archived/superseded rendered as a single count line by default; full rows only on /projects all.",
+      "acceptanceCriteria": [
+        "Table is grouped by status in lifecycle order with columns slug, title, created, artifacts, tasks, drift.",
+        "A one-line portfolio summary precedes the table (counts per status).",
+        "Archived/superseded collapse to a count line by default; /projects all expands them to full rows."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-3",
+      "title": "Edge-case handling",
+      "description": "Directory with no plan.md -> empty/stub warning; missing prd.json -> dash; empty userStories -> 0 tasks warning; unknown status; legacy planned -> draft; missing title/created fall back to dir name and ?; plans/archive/ absent -> skip silently; jq absent -> python3 or degrade tasks column to dash.",
+      "acceptanceCriteria": [
+        "No plan.md renders as an empty/stub warning row (e.g. context-diet-globals).",
+        "Missing prd.json renders tasks as a dash; empty userStories renders 0 tasks with a warning.",
+        "Legacy planned maps to draft; unknown status handled; missing title/created fall back to dir name and ?.",
+        "plans/archive/ not existing is skipped silently; JSON parsing degrades gracefully without jq."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-4",
+      "title": "Drift rules with fixed warning strings",
+      "description": "Enumerate the checks: frontmatter pre-shipped but prd.json all-complete; frontmatter pre-shipped but build-log/git shows merge; frontmatter shipped but no git evidence; superseded without superseded_by. Each maps to a fixed one-clause warning phrased as evidence, never auto-reclassifying.",
+      "acceptanceCriteria": [
+        "All four drift checks are enumerated with a fixed one-clause warning string each.",
+        "Warnings are phrased as evidence (evidence suggests ...), never silently reclassify the plan's group.",
+        "Each warning points the reader toward /projects cleanup."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-5",
+      "title": "Next-actions footer + cleanup arg stub",
+      "description": "After the table: Ask me about any plan for detail and /projects cleanup to verify + groom (noting when drift warnings are present that cleanup will resolve them). /projects cleanup prints 'not yet available' until the projects-cleanup plan ships.",
+      "acceptanceCriteria": [
+        "Footer offers per-plan detail and a /projects cleanup pointer.",
+        "When drift warnings are present, the footer notes cleanup will resolve them.",
+        "/projects cleanup is recognized and prints a not-yet-available message until projects-cleanup ships."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-6",
+      "title": "Sync + acceptance run",
+      "description": "Sync commands/projects.md to ~/.claude/commands/ and verify /projects resolves; run it once against the real plans/ dir and eyeball output vs known ground truth (plan-status-lifecycle shipped clean, worktree-guard drift, context-diet-globals empty). Row count equals plan-dir count.",
+      "acceptanceCriteria": [
+        "commands/projects.md is synced to ~/.claude/commands/projects.md with a body matching the repo source.",
+        "The /projects procedure runs against the real plans/ dir and produces one row per plan directory.",
+        "Output matches known ground truth: shipped-clean, drift, and empty-stub cases render correctly."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-07-31T00:00:00Z",
+    "totalTasks": 6,
+    "completedTasks": 0,
+    "failedTasks": 0
+  }
+}

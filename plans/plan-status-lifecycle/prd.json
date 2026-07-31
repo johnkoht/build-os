@@ -1,0 +1,101 @@
+{
+  "name": "plan-status-lifecycle",
+  "branchName": "feature/plan-status-lifecycle",
+  "goal": "Make plan.md status a pipeline-maintained field (draft → approved → in-progress → shipped, plus terminal archived/superseded) and reconcile prd.json task statuses on the merged branch.",
+  "userStories": [
+    {
+      "id": "task-1",
+      "title": "Document the lifecycle in commands/plan.md",
+      "description": "Add a 'Plan Status Lifecycle' section defining the full vocabulary and transition ownership, plus a drafts-only /plan re-invocation rule. Legacy planned == draft; superseded requires superseded_by.",
+      "acceptanceCriteria": [
+        "commands/plan.md contains a section headed 'Plan Status Lifecycle' naming all six states: draft, approved, in-progress, shipped, archived, superseded.",
+        "The section states superseded requires a superseded_by: {slug} field and legacy planned is treated as draft.",
+        "The /plan re-invocation rule halts (asks) when status is not draft."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-2",
+      "title": "Extend /approve status check in commands/approve.md",
+      "description": "Step 2 status check names the full vocabulary: in-progress/shipped/archived/superseded → explain and halt rather than silently re-approve.",
+      "acceptanceCriteria": [
+        "commands/approve.md step 2 enumerates in-progress, shipped, archived, superseded and halts with an explanation on each.",
+        "draft/planned → approve path and idempotent already-approved path are preserved."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-3",
+      "title": "/ship start transition in commands/ship.md",
+      "description": "Phase 0 sets status: in-progress in plan.md; pre-flight status-routing adds in-progress → proceed (resume).",
+      "acceptanceCriteria": [
+        "ship.md Phase 0 instructs stamping plan.md status: in-progress.",
+        "Pre-flight routing lists in-progress → proceed (resume path)."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-4",
+      "title": "/ship finalize transition in commands/ship.md",
+      "description": "Between 5.4 (/wrap) and the merge gate, add a finalize step: set status: shipped in plan.md AND reconcile prd.json userStories[].status, committed on the branch so the merge carries it.",
+      "acceptanceCriteria": [
+        "ship.md has a finalize step positioned after /wrap and before the merge gate.",
+        "It stamps status: shipped in plan.md and reconciles prd.json task statuses, committed on the worktree branch pre-merge.",
+        "The workflow phase list/diagram reflects the new step."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-5",
+      "title": "/build standalone stamp + completion note in commands/build.md",
+      "description": "Standalone /build stamps status: in-progress at start; a completion note states final status stamping belongs to /ship//wrap (build does not set shipped).",
+      "acceptanceCriteria": [
+        "build.md instructs stamping plan.md status: in-progress at start of a standalone run.",
+        "build.md notes that /build does not set shipped; final status stamping belongs to /ship finalize (and /wrap flags staleness)."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-6",
+      "title": "/wrap checklist row in commands/wrap.md",
+      "description": "Add one checklist row: prd.json task statuses match build completion AND plan.md status is in-progress. Warn only on draft/approved or prd.json mismatch — in-progress is the CORRECT wrap-time value and must NOT warn.",
+      "acceptanceCriteria": [
+        "wrap.md checklist has a row covering plan.md status + prd.json/completion sync.",
+        "The row's Pass condition treats in-progress as correct (no warning); warns on draft/approved or prd.json mismatch.",
+        "Severity is a warning, never a blocking failure.",
+        "Output table includes the new row."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-7",
+      "title": "Grep-based verification pass",
+      "description": "After the edits, a grep assertion pass confirms each edited file contains its expected transition instruction.",
+      "acceptanceCriteria": [
+        "A grep assertion passes for each of the five files (plan.md lifecycle section, approve.md full vocabulary, ship.md both stamps, build.md in-progress stamp, wrap.md status row).",
+        "Results recorded (pass/fail per file)."
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-07-31T00:00:00Z",
+    "totalTasks": 7,
+    "completedTasks": 0,
+    "failedTasks": 0
+  }
+}

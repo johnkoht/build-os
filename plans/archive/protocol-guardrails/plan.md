@@ -1,7 +1,7 @@
 ---
 title: Build OS Protocol Guardrails
 slug: protocol-guardrails
-status: approved
+status: shipped
 created: 2026-07-12
 has_pre_mortem: true
 has_review: true

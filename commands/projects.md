@@ -165,9 +165,9 @@ Additional non-drift flags (rendered in the tasks/row itself, not the drift colu
 - `shipped` **and** prd.json tasks not all complete → `⚠️ evidence suggests shipped but prd.json
   tasks unreconciled — /projects cleanup` (the worktree-guard case).
 
-> During the transition period (before `/projects cleanup` back-fills the six legacy plan dirs),
-> **most rows will legitimately carry a ⚠️**. That is correct behavior, not a bug — the warning
-> is the motivation to run cleanup.
+> During the transition period (before `/projects cleanup` back-fills the legacy plan dirs whose
+> frontmatter predates the lifecycle field), **most rows will legitimately carry a ⚠️**. That is
+> correct behavior, not a bug — the warning is the motivation to run cleanup.
 
 ---
 

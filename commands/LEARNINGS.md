@@ -16,6 +16,27 @@ To propagate a body edit: **delete the target file first** (`rm ~/.claude/comman
 
 The lifecycle (`draft → approved → in-progress → shipped`, + terminal `archived`/`superseded`) is defined ONCE in `plan.md`; every other command references it. Stamps must sit at phase entry/exit points that always run on the happy path (ship Phase 0, ship Phase 5.5), never inside a phase a `/ship resume` might skip — otherwise a shipped plan stays stuck at `in-progress`.
 
+## Verifier subagents: state what is NOT evidence (plan artifacts land on main pre-build)
+
+`/projects cleanup`'s per-plan verifiers judge whether a plan actually SHIPPED. Trap: ship Phase
+2.3 commits `plan.md`/`prd.md`/`review.md` to main BEFORE any build runs, so every plan — even
+one only ever planned — looks partly-present in git. A verifier that checks "does the slug appear
+in `git log`" or "do the plan's files exist" returns false `shipped-confirmed`. `git log --grep
+{slug}` also matches unrelated prose (e.g. a commit saying "until {slug} ships"). Fix: the
+verifier prompt carries an explicit **NOT-evidence** block — plan-artifact commits, plan-file
+existence, and bare grep-prose hits don't count; `shipped-confirmed` must cite a real TARGET
+artifact AND a `feat`/`fix`/merge implementation commit. Put the exclusion IN the prompt template,
+not just the pre-mortem — mitigations only in the doc don't reach the subagent.
+
+## Classification stages may only key off inputs they actually have at that stage
+
+`/projects cleanup` Stage 1 (deterministic scan) first tried to bucket terminal plans as
+`archive-candidate` "if a verifier confirmed it" — but that's a Stage-2 result. It left
+cleanly-shipped no-drift plans in no bucket, so they never reached the archive flow. Fix: route
+ALL terminal-status plans into Stage 2 for confirmation; `archive-candidate` is a Stage-2 *outcome*,
+not a Stage-1 bucket. General rule for staged specs: a stage's classification rule cannot reference
+a later stage's output.
+
 ## Scan-style commands: two zsh traps in prescribed shell snippets
 
 Read-only "scan every plan dir" commands (`/projects`) prescribe shell one-liners the model runs in the user's shell — which is zsh here. Two traps, both invisible on a read and only caught by actually running the snippet:

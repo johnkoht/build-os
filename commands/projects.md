@@ -18,9 +18,9 @@ job is to report. Grooming (the actual back-fill / verification) belongs to `/pr
 - `/projects` — grouped table of the working set (draft / approved / in-progress / shipped);
   archived + superseded collapse to a single count line.
 - `/projects all` — same, but expand archived + superseded to full rows.
-- `/projects cleanup` — hand off to the grooming command (verifies evidence, then stamps).
-  Until the `projects-cleanup` plan has shipped, this prints `⚠️ /projects cleanup is not yet
-  available (projects-cleanup plan not shipped)`.
+- `/projects cleanup` — the grooming mode: verifies evidence with read-only subagents, then
+  presents a propose-then-apply change set (status back-fills, supersede links, fast-follow
+  extractions, archive moves). See **Cleanup Mode** below.
 
 ---
 
@@ -183,6 +183,203 @@ Next:
 
 - If any ⚠️ drift warnings are present, add: `The ⚠️ rows above are what /projects cleanup will
   resolve.`
-- If invoked as `/projects cleanup` and the `projects-cleanup` plan has **not** shipped
-  (no `commands/projects-cleanup.md` / no shipped marker), print instead:
-  `⚠️ /projects cleanup is not yet available (projects-cleanup plan not shipped).`
+- If invoked as `/projects cleanup`, do NOT stop at the table — proceed into **Cleanup Mode**
+  below.
+
+---
+
+# Cleanup Mode
+
+`/projects cleanup` grooms the portfolio: it verifies each drifting plan against reality with
+read-only subagents, then presents ONE consolidated proposal and applies it **only on explicit
+approval**. It is the write-capable counterpart to the read-only table above.
+
+## Contract (state this up front, every run)
+
+- **Propose-then-apply.** Audit → show the full change set → apply only after the builder
+  approves. Nothing is written during the scan or verify stages.
+- **Zero information loss.** Nothing is deleted. Archiving is a **move** (`git mv`), supersession
+  is an **annotation** (frontmatter). **Sole exception:** an *empty stub directory* (no
+  `plan.md`) may be deleted — and only with explicit, per-item builder approval.
+- **Execution context — direct commit on main, no branch/worktree.** Cleanup writes to `plans/`
+  in the shared main checkout. `plans/` is the sanctioned direct-commit surface: isolation-guard
+  allowlists it and worktree-guard hard-blocks branch creation in the shared checkout. So
+  cleanup **MUST NOT** create a branch or worktree — doing so gets denied. Direct-commit-on-main
+  is the only sanctioned path here, not a workflow bypass.
+
+---
+
+## Stage 1 — Scan & classify (inline, cheap)
+
+Run the `/projects` Scan Procedure above, then classify each plan directory deterministically
+into exactly one bucket from its cheap signals (no "read the whole plan" judgment here):
+
+| Bucket | Deterministic condition (from the scan / Drift Rules table) | Routing |
+|--------|-------------------------------------------------------------|---------|
+| `stub` | No `plan.md` in the directory (Drift: `⚠️ empty/stub`). | → Stage 3 disposition (no subagent). |
+| `verify` | Any of: (a) a ⚠️ drift warning fired (Drift Rules #1–#4, or `shipped`+unreconciled prd.json); (b) frontmatter status is pre-`shipped` while prd.json is all-complete / build-log has a ship marker (completion *suggested but not confirmed*); **(c) frontmatter status is already terminal (`shipped` / `superseded`)** — a terminal plan still in the working set must be *confirmed* before it is archived, so it too needs a verifier. | → Stage 2 (per-plan verifier). |
+| `clean` | No drift warning **and** status is non-terminal **and** matches evidence. | → **skip** (no subagent, no proposal row). |
+
+`archive-candidate` is **not** a Stage-1 bucket — it is a Stage-2 *outcome*: any `verify` plan
+whose verdict comes back `shipped-confirmed` (or a `superseded`/`shipped` plan the verifier
+confirms is terminal) becomes an archive move in the Stage-3 proposal. Deciding it needs the
+verifier's confirmation, which Stage 1 does not have — hence terminal-status plans route through
+Stage 2 via rule (c) rather than being pre-judged here.
+
+So: `verify` plans → Stage 2 subagents; `stub` plans → Stage 3 disposition directly (no
+subagent); `clean` plans are dropped from the rest of the flow.
+
+---
+
+## Stage 2 — Verify (parallel, read-only subagents)
+
+All writes happen in Stage 3 from the main session. Stage 2 subagents are **strictly
+read-only** (Explore / general-purpose with no Edit/Write). Dispatch every per-plan verifier
+**in a single message** so they run in parallel, plus the one cross-plan agent.
+
+### 2a. Per-plan verifier (one subagent per `verify` plan)
+
+**Prompt template** (fill `{slug}`, `{goal}`, `{acceptance_criteria}`):
+
+> You are a **read-only** verifier. Do not edit any file. Determine whether the plan `{slug}`
+> was actually **implemented and shipped** — not merely planned.
+>
+> **Plan goal:** {goal}
+> **Acceptance criteria:** {acceptance_criteria}
+>
+> **Required checks — cite concrete evidence for each:**
+> 1. **Target artifacts on main.** Do the files / hooks / command-sections the plan was meant to
+>    *build* actually exist on `main`? (e.g. the new script, the new command section, the hook.)
+>    Cite exact paths.
+> 2. **Implementation commit.** Does `git log` show a `feat`/`fix`/refactor or merge commit that
+>    *implements* the plan? Cite the commit hash(es) and subject.
+> 3. **Build-log conclusion.** Does `plans/{slug}/build-log.md` conclude shipped/merged?
+>
+> **⚠️ CRITICAL — what is NOT evidence of shipping** (ship Phase 2.3 commits plan artifacts to
+> main *before any build runs*, so every plan looks partly present in git):
+> - `plan: {slug} - artifacts` commits — these commit `plan.md`/`prd.md`/`review.md`, not code.
+> - The mere existence of `plan.md` / `prd.md` / `review.md` / `pre-mortem.md` in the plan dir.
+> - Bare slug mentions in unrelated commit prose — e.g. `git log --grep {slug}` matching a commit
+>   whose message only says "…until {slug} ships". A grep hit is NOT an implementation commit.
+>
+> A verdict of `shipped-confirmed` MUST cite a real **target artifact** (check 1) **and** an
+> **implementation/merge commit** (check 2) — never a plan-artifact commit or a prose grep-hit.
+>
+> **Output (structured):**
+> - `verdict:` one of `shipped-confirmed` / `partially-done (open items: …)` / `not-done` /
+>   `superseded-by {other-slug}`
+> - `evidence:` bullet list — target paths that exist, implementation/merge commit hashes,
+>   build-log conclusion. If `partially-done`, list the specific open items.
+>
+> Only emit `superseded-by` if **this plan's own `plan.md` frontmatter/body already declares
+> supersession** — you see one plan, so you cannot discover cross-plan supersession. Detecting
+> *undeclared* duplication/supersession across plans is the job of the cross-plan pass (2b).
+
+### 2b. Cross-plan supersession pass (ONE separate subagent)
+
+Supersession needs *all* plans in one context, so it is a single agent, not bolted onto the
+per-plan verifiers. Read-only; its output is proposal input only — supersession **never
+auto-applies**.
+
+**Prompt template:**
+
+> You are a **read-only** analyst. Given the title, goal, and Stage-2 verdict of every plan
+> below, identify pairs where one plan **supersedes or duplicates** another (later plan replaces
+> an earlier one's intent; two plans target the same outcome).
+>
+> **Inputs:** `[{slug, title, goal, verdict} for every plan]`
+> **Output:** candidate pairs as `{superseded-slug} ← superseded-by ← {winner-slug}: rationale`.
+> Only flag pairs with a concrete overlap in goal/target; when unsure, say so rather than guess.
+
+---
+
+## Stage 3 — Propose, then apply
+
+Consolidate all verdicts into **one proposal**, grouped by action. Apply only after approval.
+
+### Fast-follow extraction (before building the proposal)
+
+For each `shipped-confirmed` plan, scan for un-shipped follow-up work in three places:
+- the plan's `build-log.md` **open items** (unchecked boxes, "follow-up"/"TODO" lines),
+- a `backlog.md` in the plan dir (e.g. `protocol-guardrails/backlog.md`),
+- `review.md` **deferred** items.
+
+For each item found, offer the builder a **three-way choice**: **keep open** (leave it in place),
+**extract** (create a new draft plan stub), or **drop** (explicitly discard). Extraction is
+opt-in per item — never automatic.
+
+**Extracted-stub template** — `plans/{new-slug}/plan.md`:
+
+```markdown
+---
+title: {short title}
+slug: {new-slug}
+status: draft
+created: {today}
+parent_plan: {source-slug}
+---
+
+# {short title}
+
+## Problem
+{the open item, quoted from its source: source-slug/build-log.md or backlog.md}
+
+## Approach
+{one line, or "TBD — needs planning"}
+
+On approval → /approve → /ship {new-slug}
+```
+
+> **`parent_plan:` is the standard key** for linking a follow-up to its origin. The older
+> `parent_prd:` key (used by `profile-auto-load-followups`) is a **legacy synonym** — read either
+> wherever this link is consumed, write `parent_plan:` going forward.
+
+### Archive mechanics
+
+For each `archive-candidate` (terminal status, verifier-confirmed):
+- Create `plans/archive/` on first use.
+- `git mv plans/{slug} plans/archive/{slug}` — move the **whole** directory.
+- Leave frontmatter `status` at its terminal value (`shipped`/`superseded`) — the move is the
+  archival signal, not a status change.
+- **Reference-grep before moving:** `grep -rn "plans/{slug}" memory/ plans/` (a moved slug's old
+  path may be referenced by memory entries or another plan's `parent_plan:`/`parent_prd:` link).
+  Include any needed path/link updates in the same proposal + commit.
+
+`/projects` already collapses `plans/archive/*` into a single count line (`/projects all` expands
+them), so archived plans stay visible as a summary without cluttering the working set.
+
+### Proposal + apply format
+
+Present ONE consolidated, diff-style change set grouped by action:
+
+```
+## Proposed cleanup — {N} plans
+
+### Status stamps  (bulk-approve)
+- {slug}: {old} → shipped   — evidence: {target path}, {impl commit}
+- worktree-guard: prd.json userStories → complete (0/7 → 7/7)   — evidence: {…}
+
+### Supersede links  (per-item)
+- {slug} → superseded_by: {winner}   — rationale: {…}
+
+### Fast-follow extractions  (per-item: keep / extract / drop)
+- [{source-slug}] "{open item}" → propose extract as plans/{new-slug}/  (draft, parent_plan: {source-slug})
+
+### Archive moves  (bulk-approve)
+- git mv plans/{slug} → plans/archive/{slug}   (+ ref updates: {files})
+
+### Stub dispositions  (per-item)
+- context-diet-globals: empty stub — keep / delete?  (delete needs explicit approval)
+```
+
+- **Status stamps and archive moves**: bulk approval (evidence shown per item).
+- **Fast-follow extractions and stub dispositions**: per-item approval (each needs a judgment).
+- **On approval:** apply the writes directly on main, then **re-run `/projects`** to show the
+  clean table as confirmation, and commit:
+  `git commit -m "chore(plans): back-fill statuses + archive shipped plans"`.
+
+> **Sync note (for edits to THIS command file, not to plans).** `commands/projects.md` edits do
+> not propagate to `~/.claude/commands/projects.md` on their own — `bin/build-config sync` reads
+> the body from the existing target. To propagate: delete the target first, then
+> `bin/build-config sync --global`, then `diff` (only the `model:` line should differ). Grooming
+> `plans/` never touches this file, but a future edit to the cleanup mode does.

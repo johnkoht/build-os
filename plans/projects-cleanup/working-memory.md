@@ -14,6 +14,7 @@ Cross-task knowledge. Every developer reads this before starting and updates it 
 
 ## Shared Utilities Created
 *(Add: [Task N] functionName() in path/to/file)*
+- [Tasks 1-8] All implemented in one `# Cleanup Mode` section appended to `commands/projects.md`, plus two pointer edits (the `/projects cleanup` bullet under "When to Use" and the Next-Actions Footer last bullet — removed the "not yet available" guard). Reviewer subagent dispatched against PRD ACs.
 
 ## Context Corrections
 *(Add: [Task N] MISSING_CONTEXT: what was missing and where to find it)*

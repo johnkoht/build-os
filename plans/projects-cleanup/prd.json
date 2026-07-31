@@ -11,9 +11,9 @@
         "A ## Cleanup Mode section exists in commands/projects.md, triggered on the cleanup arg.",
         "The section states the propose-then-apply contract, the zero-deletion rule with the single empty-stub exception, and the no-branch/worktree direct-commit-on-main execution context."
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-2",
@@ -23,9 +23,9 @@
         "Stage 1 defines all four buckets and the deterministic signal-to-bucket mapping, referencing the existing /projects drift signals.",
         "The mapping is deterministic (no read-the-whole-plan judgment at stage 1)."
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-3",
@@ -36,9 +36,9 @@
         "The template contains an explicit 'NOT implementation evidence' exclusion naming plan-artifact commits, plan.md/prd.md existence, and bare slug-grep prose matches.",
         "Read-only constraint and parallel single-message dispatch are stated."
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-4",
@@ -48,9 +48,9 @@
         "A single cross-plan subagent spec exists, distinct from the per-plan verifiers, taking all titles+goals+verdicts and emitting candidate pairs + rationale.",
         "It is stated as read-only / report-only (supersession never auto-applies)."
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-5",
@@ -60,9 +60,9 @@
         "The procedure names the three source locations, the three-way per-item choice, and the stub template with status: draft + parent_plan: link.",
         "parent_prd: is documented as a legacy synonym of parent_plan: (both read)."
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-6",
@@ -72,9 +72,9 @@
         "Archive mechanics specify git mv plans/{slug} plans/archive/{slug}, first-use dir creation, terminal-status retention, and the reference-grep over memory/ + plans/.",
         "States that /projects collapses archived plans to a count line."
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-7",
@@ -84,9 +84,9 @@
         "The proposal format groups changes by action with a per-item evidence line for status stamps.",
         "Specifies per-item approval for fast-follows, bulk approval for status stamps, and a post-apply /projects re-render + commit."
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     },
     {
       "id": "task-8",
@@ -96,15 +96,15 @@
         "The cleanup section documents that its sync follows the delete-then-resync procedure so future edits propagate.",
         "Post-merge sync produces a body-identical ~/.claude/commands/projects.md (only model: line added)."
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     }
   ],
   "metadata": {
     "createdAt": "2026-07-31T00:00:00Z",
     "totalTasks": 8,
-    "completedTasks": 0,
+    "completedTasks": 8,
     "failedTasks": 0
   }
 }

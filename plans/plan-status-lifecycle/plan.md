@@ -1,7 +1,7 @@
 ---
 title: Plan Status Lifecycle — make plan.md status a maintained field
 slug: plan-status-lifecycle
-status: in-progress
+status: shipped
 created: 2026-07-31
 has_pre_mortem: true
 has_review: true

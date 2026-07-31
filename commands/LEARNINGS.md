@@ -15,3 +15,10 @@ To propagate a body edit: **delete the target file first** (`rm ~/.claude/comman
 ## Plan status is pipeline-maintained — stamp at always-execute phase boundaries
 
 The lifecycle (`draft → approved → in-progress → shipped`, + terminal `archived`/`superseded`) is defined ONCE in `plan.md`; every other command references it. Stamps must sit at phase entry/exit points that always run on the happy path (ship Phase 0, ship Phase 5.5), never inside a phase a `/ship resume` might skip — otherwise a shipped plan stays stuck at `in-progress`.
+
+## Scan-style commands: two zsh traps in prescribed shell snippets
+
+Read-only "scan every plan dir" commands (`/projects`) prescribe shell one-liners the model runs in the user's shell — which is zsh here. Two traps, both invisible on a read and only caught by actually running the snippet:
+
+- **Bare unmatched glob aborts the loop.** `for d in plans/*/ plans/archive/*/` fails with `no matches found` in zsh the moment `plans/archive/` is absent — *before* any `[ -d "$d" ] || continue` guard runs (bash with nullglob-off would instead pass the literal string, which the guard catches; zsh does neither by default). Fix: enumerate with `find plans -mindepth 1 -maxdepth 1 -type d` (+ a second `find plans/archive … 2>/dev/null`) — no shell glob, missing dir skipped silently in any shell.
+- **`status` is a read-only special var in zsh** (`$status` == `$?`). `status=$(grep …)` dies with `read-only variable: status`. Never name a scan var `status` (or `path`, `argv`, `cdpath`, `fpath` — all zsh specials). Use `pstatus` etc.

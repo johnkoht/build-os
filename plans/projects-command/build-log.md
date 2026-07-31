@@ -25,3 +25,8 @@
 ## Notes
 
 Shipped as read-only slash command. No product code paths touched.
+
+Two zsh bugs in the prescribed scan snippets, caught by the Phase 4.2 acceptance dry-run:
+1. `plans/archive/*/` bare glob aborts the loop in zsh when the dir is absent → switched to `find`.
+2. `status=$(…)` fails — `status` is a read-only special var in zsh → renamed to `pstatus`.
+Both fixed in commands/projects.md; captured in commands/LEARNINGS.md.

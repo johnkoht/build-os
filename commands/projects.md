@@ -35,6 +35,30 @@ job is to report. Grooming (the actual back-fill / verification) belongs to `/pr
 
 ---
 
+## Execution Model (Table Mode)
+
+> **Skills/commands that run inline ignore their `model:` frontmatter** — it is only honored
+> inside a forked subagent. `/projects` can't use `context: fork` (cleanup mode below needs to
+> pause for builder approval, which a fork can't do), so table mode gets its cost control a
+> different way: by dispatching the scan itself to a cheap subagent via the Agent tool.
+
+When invoked as plain `/projects` or `/projects all` (i.e. **not** `cleanup`): dispatch the
+entire **Scan Procedure** + **Table Format** + **Drift Rules** work below as **ONE subagent
+call** via the Agent tool — `subagent_type: "Explore"`, `model: "haiku"` — passing those three
+sections verbatim as the subagent's instructions, plus the invoking arg (`all` or not, to decide
+whether archived/superseded rows expand). The subagent is strictly read-only and returns the
+assembled table exactly as specified in **Table Format**.
+
+The main session then **relays the returned table verbatim** — no re-running the shell checks,
+no re-deriving drift warnings, no re-formatting — and appends the **Next-Actions Footer** (cheap,
+stays inline).
+
+Cleanup mode (`/projects cleanup`) does **not** use this dispatch: its Stage 1 runs the same Scan
+Procedure inline in the main session (see **Stage 1** below), because the raw per-plan evidence
+feeds directly into that stage's classification pass rather than a table.
+
+---
+
 ## Scan Procedure
 
 Run the checks below per plan directory. They are deterministic-first: prescribed shell
@@ -234,10 +258,16 @@ subagent); `clean` plans are dropped from the rest of the flow.
 ## Stage 2 — Verify (parallel, read-only subagents)
 
 All writes happen in Stage 3 from the main session. Stage 2 subagents are **strictly
-read-only** (Explore / general-purpose with no Edit/Write). Dispatch every per-plan verifier
+read-only** (Explore / general-purpose with no Edit/Write) and every Agent call in this stage
+MUST set `model: "haiku"` explicitly — verification is read-only evidence-gathering, not
+judgment work, and a skill/command's own `model:` frontmatter is ignored for inline execution, so
+the override has to be passed on the Agent tool call itself. Dispatch every per-plan verifier
 **in a single message** so they run in parallel, plus the one cross-plan agent.
 
 ### 2a. Per-plan verifier (one subagent per `verify` plan)
+
+Dispatch via the Agent tool with `subagent_type: "Explore"` (or `general-purpose` if the verifier
+needs broader tool access) and `model: "haiku"`.
 
 **Prompt template** (fill `{slug}`, `{goal}`, `{acceptance_criteria}`):
 
@@ -279,7 +309,8 @@ read-only** (Explore / general-purpose with no Edit/Write). Dispatch every per-p
 
 Supersession needs *all* plans in one context, so it is a single agent, not bolted onto the
 per-plan verifiers. Read-only; its output is proposal input only — supersession **never
-auto-applies**.
+auto-applies**. Dispatch via the Agent tool with `subagent_type: "Explore"` and `model: "haiku"`
+— same reasoning as 2a, this is evidence cross-referencing, not judgment work.
 
 **Prompt template:**
 

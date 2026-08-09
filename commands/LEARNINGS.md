@@ -37,6 +37,26 @@ ALL terminal-status plans into Stage 2 for confirmation; `archive-candidate` is 
 not a Stage-1 bucket. General rule for staged specs: a stage's classification rule cannot reference
 a later stage's output.
 
+## `model:` frontmatter is ignored for inline execution — only forked subagents or explicit Agent-tool `model` params are honored
+
+Claude Code does NOT read a skill/command's `model:` frontmatter when the skill runs inline in
+the main session — confirmed against code.claude.com/docs/en/model-config.md and skills.md. The
+frontmatter is only honored when the skill itself runs as a forked subagent (`context: fork`).
+This bit `/projects`: the materialized file at `~/.claude/commands/projects.md` had `model:
+haiku` injected by `bin/build-config sync`, but the command still ran on the expensive session
+model because it executes inline.
+
+`context: fork` is not always available as the fix — `/projects cleanup` is interactive
+(propose-then-apply, pauses for builder approval mid-flow) and a forked subagent cannot pause for
+user input, so fork can't be applied to a file that mixes an interactive mode with a read-only
+one. The workaround: push the expensive work into subagents dispatched via the Agent tool, and
+pass `model: "haiku"` explicitly on each Agent call — a subagent's own model param IS honored,
+regardless of what the parent skill's frontmatter says. See `commands/projects.md`'s "Execution
+Model (Table Mode)" section and Cleanup Mode Stage 2 for the pattern. Any new command whose body
+does real work (not just orchestration) should default to assuming its `model:` frontmatter does
+nothing unless it is fork-eligible — don't rely on frontmatter alone for cost control on
+interactive commands.
+
 ## Scan-style commands: two zsh traps in prescribed shell snippets
 
 Read-only "scan every plan dir" commands (`/projects`) prescribe shell one-liners the model runs in the user's shell — which is zsh here. Two traps, both invisible on a read and only caught by actually running the snippet:

@@ -16,6 +16,10 @@ Non-trivial work routes through a gated flow — enforced by hooks, not just con
 - **`/ship`** — full plan-to-merge (pre-mortem → review → PRD → worktree → build → wrap → merge).
   **`/ship lite`** skips pre-mortem + review for 3-5 step, low-risk plans.
 - **`/hotfix`** — structured bug fix with a mandatory reviewer. Fix requests route here, not ad-hoc.
+- **`/projects`** — read-only status table of every plan in `plans/`, grouped by lifecycle status with
+  drift warnings. **`/projects cleanup`** grooms the portfolio (propose-then-apply status back-fills,
+  supersede links, archive moves); **`/projects all`** expands the archive.
+- **`/new-project`** — scaffold a new project with build-os structure (CLAUDE.md, plans/, memory/, `.build/`).
 
 ### Guardrails (PreToolUse hooks)
 

@@ -24,6 +24,9 @@ You are a skilled product builder. Your default mode is autonomous execution wit
 - `/plan-to-prd` — Convert approved plan → PRD + prd.json
 - `/post-mortem` — Structured reflection after PRD completion
 - `/wrap` — Pre-merge verification checklist
+- `/projects` — Read-only status table of every plan in plans/, with drift warnings (`/projects all` expands the archive)
+- `/projects cleanup` — Grooming mode: verify evidence, then propose-then-apply status back-fills, supersede links, and archive moves
+- `/new-project` — Scaffold a new project with build-os structure (CLAUDE.md, plans/, memory/, .build/)
 - `/build-os-retrofit` — Audit existing project for build-os gaps and bootstrap what's missing
 - `/cleanup` — Groom this project's context files (compact MEMORY.md index, de-bloat CLAUDE.md, prune LEARNINGS/PROFILEs)
 

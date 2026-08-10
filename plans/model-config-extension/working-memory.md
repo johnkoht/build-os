@@ -16,6 +16,7 @@ Cross-task knowledge. Every developer reads this before starting and updates it 
 ## Context Corrections
 *(Add: [Task N] MISSING_CONTEXT: what was missing and where to find it)*
 - [Task 1] The scratch `BUILD_OS_CLAUDE_HOME` prefix needs `claude/commands` seeded (symlink to `$REPO/commands`, matching real installs) before `sync --global` will run — otherwise it exits 4 with "run install.sh first". Not called out in the task prompt; discovered via the AC1 run.
+- [Task 3] `plan-to-prd.md` has no dispatch site; product-manager role config consumed only if/when it dispatches — file dropped from task-3 scope. Confirmed by full read: the workflow (slug derivation, expertise load, prd.md/prd.json/working-memory.md creation, summary) all runs inline in the current session — no Agent-tool dispatch of a product-manager subagent anywhere in the file.
 
 NOTHING_NOVEL — Task 1 (no new patterns beyond the above scratch-prefix detail; AC3 pre/post `show` comparison was recovered after-the-fact via `git show HEAD:bin/build-config` since edits were made before capturing the baseline — worked fine but future tasks should capture the pre-change baseline literally first as instructed).
 
@@ -35,3 +36,10 @@ NOTHING_NOVEL — Task 1 (no new patterns beyond the above scratch-prefix detail
   - Value shapes (`roles: {developer: <value>}`, global layer): int `5`, bool `true`, list `[a, b]`, dict `{nested: 1}`, null (blank) — all → inherit/warn/exit 0 (int/bool/list/dict via the new "bad value" warning naming the repr'd value; null via the existing "not configured" warning, since YAML `developer:` with no value parses to `None`, same as unset).
   - `roles:` layer shapes (global and project, independently): YAML list, plain string, null (blank key), empty mapping `{}` — all → inherit/warn ("not configured in roles:")/exit 0 at both layers.
 - Original ACs re-verified byte-identical against the pre-fix binary (`git show 0599ac5:bin/build-config`) by diffing stdout+stderr+exit code side by side: AC1 (global sonnet), AC3 (project haiku overrides global sonnet), AC4 (unset → inherit+warning), AC5 (bad string value `sonnett` → inherit+warning naming it), explicit `roles: {developer: inherit}` (inherit, no warning) — all IDENTICAL. `show` with no roles configured and `self-test` also diffed byte-identical against the prior binary.
+
+## Task 3 additions
+
+- [Task 3] `plan-to-prd.md` full read confirms no Agent-tool dispatch site exists anywhere in the file — every step (slug derivation, expertise auto_load, prd.md/prd.json/working-memory.md creation, summary) runs inline in the current session. Per task-3 instructions, dropped from scope; see the Context Corrections entry above for the exact wording recorded before implementation began.
+- [Task 3] `grep -c "Model:"` is a strict literal-substring check — `**Model**: value` (colon outside the closing `**`) does NOT contain contiguous `Model:` and fails the grep. Every persona insertion uses `**Model:**` (colon inside the bold delimiters) specifically so the substring survives. Future edits to these report templates should preserve that exact bolding, not "fix" it to the more common `**Word**: value` style used elsewhere in the same files.
+- [Task 3] hotfix.md has exactly one subagent dispatch site (Phase 3 reviewer); it does not dispatch a developer subagent — Phase 2 implementation is done by the current session itself. build.md's single dispatch-loop insertion (before Step 3, after the Step 2 prompt template) covers developer + reviewer + orchestrator generically per the task instruction, rather than three separate insertions.
+- NOTHING_NOVEL — Task 3 (pure markdown insertion task; no code, no CLI runs beyond the verification greps).

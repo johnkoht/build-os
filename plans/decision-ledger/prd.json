@@ -15,7 +15,8 @@
       ],
       "status": "complete",
       "passes": true,
-      "attemptCount": 1
+      "attemptCount": 1,
+      "commitSha": "9a5e892f38e66b771b5d741edf10779b34abd842"
     },
     {
       "id": "task-2-plan-to-prd-ledger",
@@ -29,7 +30,8 @@
       ],
       "status": "complete",
       "passes": true,
-      "attemptCount": 1
+      "attemptCount": 1,
+      "commitSha": "7b19ab6"
     },
     {
       "id": "task-3-build-capture-drain-pushback",
@@ -43,7 +45,8 @@
       ],
       "status": "complete",
       "passes": true,
-      "attemptCount": 1
+      "attemptCount": 1,
+      "commitSha": "ad49726"
     },
     {
       "id": "task-4-wrap-ledger-gate",
@@ -56,7 +59,8 @@
       ],
       "status": "complete",
       "passes": true,
-      "attemptCount": 1
+      "attemptCount": 1,
+      "commitSha": "3bbe0d5"
     },
     {
       "id": "task-5-hotfix-supersession",
@@ -69,13 +73,14 @@
       ],
       "status": "complete",
       "passes": true,
-      "attemptCount": 1
+      "attemptCount": 1,
+      "commitSha": "5afb5a9"
     }
   ],
   "metadata": {
     "createdAt": "2026-08-09T00:00:00Z",
     "totalTasks": 5,
-    "completedTasks": 0,
+    "completedTasks": 5,
     "failedTasks": 0
   }
 }

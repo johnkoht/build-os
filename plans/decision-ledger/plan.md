@@ -1,7 +1,7 @@
 ---
 title: Decision Ledger & Write-Back
 slug: decision-ledger
-status: in-progress
+status: shipped
 created: 2026-08-09
 has_pre_mortem: true
 has_review: true

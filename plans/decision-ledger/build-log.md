@@ -12,6 +12,8 @@ Started: 2026-08-09
 - [x] Phase 3: worktree `.claude/worktrees/decision-ledger` (branch worktree-decision-ledger, from HEAD incl. artifacts)
 - [x] Phase 4: build — 5/5 tasks, 100% first-attempt, all per-task reviews APPROVED; holistic final review READY. Step-3 prompt sanity done inline by orchestrator (prompts carried literal insertion text). Models: dev/reviewer/orchestrator sonnet per build-config.
 - [x] Phase 5.1–5.5: memory entry + index, LEARNINGS (ensure_ascii gotcha), CHANGELOG entry, /wrap all-pass (decision ledger: 1 folded entry — gate dogfooded), status → shipped, prd.json reconciled (completedTasks 5, commitShas added)
-- [ ] Phase 5.7: merge gate (gitboss)
-- [ ] Phase 6: cleanup (ExitWorktree remove)
-- [ ] POST-MERGE: sync (see step above)
+- [x] Phase 5.7: merge gate (gitboss, haiku) — all pre-merge checks passed, merged to main `301e80d` (--no-ff), not pushed
+- [x] Phase 6: cleanup (ExitWorktree remove)
+- [x] POST-MERGE: sync done from main checkout — 4 targets deleted, `bin/build-config sync`, diff-verified: plan-to-prd/build/hotfix differ only by `model:` line, wrap byte-identical (no model configured); AGENTS.md live via symlink
+
+COMPLETE — shipped 2026-08-10, merge 301e80d

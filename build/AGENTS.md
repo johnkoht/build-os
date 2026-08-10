@@ -60,8 +60,8 @@
 |index_hygiene:MEMORY.md is an INDEX — one line per entry (date · slug · link · one clause + any load-bearing status). Detail lives in the linked entries/*.md, NEVER inline in the index. If it drifts to multi-line paragraphs, run /cleanup.
 |learnings:LEARNINGS.md = component-local gotchas/invariants; create in any directory where recurring patterns emerge
 
-[Config]|per-skill model selection for build-os slash commands
-|summary:Layered YAML (`~/.claude/build/config.yaml` global, `<project>/.build/config.yaml` project) sets which model each skill's `bucket` (planning|execution|mechanical) runs on. `bin/build-config sync` writes `model:` into `~/.claude/commands/*.md` (re-run after `git pull` in build-os). Full precedence chain + sync/symlink details → `~/.claude/build/internals.md#config`.
+[Config]|per-skill and per-role model selection for build-os slash commands and dispatched subagents
+|summary:Layered YAML (`~/.claude/build/config.yaml` global, `<project>/.build/config.yaml` project) sets which model each skill's `bucket` (planning|execution|mechanical) runs on, and which model each dispatched role subagent (developer, reviewer, orchestrator, gitboss, product-manager) gets via `bin/build-config role <name>`. `bin/build-config sync` writes `model:` into `~/.claude/commands/*.md` (re-run after `git pull` in build-os). Full precedence chains + sync/symlink details → `~/.claude/build/internals.md#config`.
 
 [Context Stack]|4-layer composition for subagents
 |layer_1:System awareness — this file (AGENTS.md)

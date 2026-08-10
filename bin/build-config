@@ -31,6 +31,14 @@ Then re-run.
 try:
     import yaml
 except ImportError:
+    if len(sys.argv) > 1 and sys.argv[1] == "role":
+        # `role` backs a dispatch-time never-blocks contract (see plan.md Pinned
+        # semantics) — missing pyyaml must not hard-fail dispatch. Same install
+        # hint as every other command, but stdout/exit stay in the "inherit"
+        # contract instead of the usual exit(2).
+        print("inherit")
+        print(PYYAML_MISSING_MSG, file=sys.stderr)
+        sys.exit(0)
     print(PYYAML_MISSING_MSG, file=sys.stderr)
     sys.exit(2)
 
@@ -237,6 +245,23 @@ def resolve_model(name, bucket, global_cfg, project_cfg, scope):
         if value is not None:
             return value, source
     return None, "(session model)"
+
+
+def resolve_role(name, global_cfg, project_cfg):
+    """Resolve a `roles.<name>` value: project > global > unset.
+
+    Deliberately separate from resolve_model(): roles are a distinct
+    vocabulary (dispatch-time subagent models) and do NOT fall back to
+    default_model/task_models — that chain is skill vocabulary only.
+    Returns (value|None, source_str|None).
+    """
+    project_roles = project_cfg.get("roles") or {}
+    if name in project_roles:
+        return project_roles[name], f"project.roles.{name}"
+    global_roles = global_cfg.get("roles") or {}
+    if name in global_roles:
+        return global_roles[name], f"global.roles.{name}"
+    return None, None
 
 
 def validate_model(value, source, force=False):
@@ -548,6 +573,47 @@ def _comment_all(text: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+def cmd_role(name) -> int:
+    """Resolve a role's configured dispatch model — never-blocks contract.
+
+    Every failure mode (unset, unknown role, resolved value not a legal
+    DISPATCHABLE_MODELS entry) prints exactly "inherit" to stdout, one
+    warning line to stderr, and exits 0 — callers (skill dispatch steps)
+    treat any non-model stdout as "omit the model param", never a hard
+    failure. Explicitly-configured "inherit" is legal config: prints
+    "inherit", exit 0, no warning.
+    """
+    global_cfg = load_yaml_file(global_config_path())
+    project_cfg = load_yaml_file(project_config_path())
+    value, source = resolve_role(name, global_cfg, project_cfg)
+
+    if value is None:
+        print("inherit")
+        print(
+            f'warning: role "{name}" is not configured in roles: '
+            f"(project or global) — falling back to inherit",
+            file=sys.stderr,
+        )
+        return 0
+
+    if value == "inherit":
+        print("inherit")
+        return 0
+
+    if value not in DISPATCHABLE_MODELS:
+        print("inherit")
+        print(
+            f'warning: role "{name}" resolves to "{value}" at {source}, which is '
+            f"not a dispatchable model (legal values: "
+            f"{', '.join(sorted(DISPATCHABLE_MODELS))}) — falling back to inherit",
+            file=sys.stderr,
+        )
+        return 0
+
+    print(value)
+    return 0
+
+
 def cmd_show(skill_name=None) -> int:
     global_cfg = load_yaml_file(global_config_path())
     project_cfg = load_yaml_file(project_config_path())
@@ -570,6 +636,13 @@ def cmd_show(skill_name=None) -> int:
         meta = source_skills[name]
         model, source = resolve_model(name, meta["bucket"], global_cfg, project_cfg, scope)
         _print_show_line(name, meta, model, source)
+
+    global_roles = global_cfg.get("roles") or {}
+    project_roles = project_cfg.get("roles") or {}
+    if global_roles or project_roles:
+        for name in sorted(set(global_roles) | set(project_roles)):
+            value, source = resolve_role(name, global_cfg, project_cfg)
+            _print_role_show_line(name, value, source)
     return 0
 
 
@@ -577,6 +650,11 @@ def _print_show_line(name, meta, model, source):
     bucket = meta["bucket"] or "-"
     display_model = model if model is not None else "(session model)"
     print(f"{name} [{bucket}] → {display_model} (source: {source})")
+
+
+def _print_role_show_line(name, value, source):
+    display_model = value if value is not None else "(session model)"
+    print(f"{name} [role] → {display_model} (source: {source})")
 
 
 # ---------------------------------------------------------------------------
@@ -649,6 +727,12 @@ def build_parser():
     show = sub.add_parser("show", help="Print resolved model per skill.")
     show.add_argument("skill", nargs="?", help="Skill name (optional — omit for full table)")
 
+    role = sub.add_parser(
+        "role",
+        help="Resolve a role's configured dispatch model (never blocks — prints 'inherit' on any failure).",
+    )
+    role.add_argument("name", help="Role name (e.g. developer, reviewer, orchestrator)")
+
     sub.add_parser("self-test", help=argparse.SUPPRESS)
 
     return p
@@ -672,6 +756,9 @@ def main(argv=None):
 
     if args.cmd == "show":
         return cmd_show(args.skill)
+
+    if args.cmd == "role":
+        return cmd_role(args.name)
 
     if args.cmd == "self-test":
         return cmd_self_test()

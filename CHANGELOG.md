@@ -2,6 +2,20 @@
 
 Notable changes to build-os. Newest first.
 
+## 2026-08-10 — decision-ledger
+
+Rulings that supersede documented rules (PROFILE/LEARNINGS) now get captured, drained back into the docs, and gated — closing the stale-by-supersession gap where agents quote partially-outdated docs as ground truth (motivated by a kohbo-dashboard incident: three wrong ACs written from a 679-line PROFILE that a ruling had updated in one section but not another).
+
+### Added
+- **Decision Ledger** — `## Decision Ledger` section in the `/plan-to-prd` working-memory template (canonical entry format + ledger-worthiness threshold: "an agent would later quote the old rule and be wrong"). `/build` captures builder rulings mid-build and drains open entries into PROFILE/LEARNINGS (or attaches them as ACs); `/wrap` gains a checklist row + check section (⚠️ on open entries, N/A for legacy plans).
+- **`decision_writeback`** principle (AGENTS.md `[Build Principles]`) — a superseding ruling updates EVERY statement of the old rule in the same turn, dated.
+- **`docs_are_claims`** principle (AGENTS.md `[Expertise]`) — PROFILEs/LEARNINGS are claims to verify against shipped code; `last_validated` covers the file, not every line.
+- **Subagent pushback** — `/build`'s developer prompt template now instructs: if an AC contradicts shipped code or a loaded PROFILE line appears superseded, STOP and report "this AC is wrong" with evidence; orchestrator adjudicates.
+- **`/hotfix` supersession check** — Phase 4 routing pass asks whether any conversation ruling superseded a documented rule; report gains a `Superseded rules:` line.
+
+### Changed
+- `/plan-to-prd` AC quality check: documented rules cited in ACs are claims — verify against shipped code before quoting.
+
 ## 2026-08-09 — model-config-extension
 
 Dispatch-time model config for role subagents — closes the gap left by `model:` frontmatter, which Claude Code ignores for inline skill execution.

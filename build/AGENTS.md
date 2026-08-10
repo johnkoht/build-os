@@ -19,6 +19,7 @@
 |zero_context_switching:When given a bug, fix it via /hotfix — point at logs/errors/failing tests, then resolve. Don't ask for hand-holding. Features still route through /plan → /approve → /ship.
 |elegance_balanced:For non-trivial changes, ask "is there a more elegant way?" For simple fixes, don't over-engineer. Challenge your own work before presenting.
 |self_improve:After ANY correction, update nearest LEARNINGS.md with the pattern. Ruthlessly iterate until mistake rate drops.
+|decision_writeback:When a builder ruling supersedes or refines a documented rule, grep PROFILE.md / LEARNINGS.md / project CLAUDE.md for EVERY statement of the old rule and update them ALL in the same turn, dating the ruling. Never assume a rule lives in one place — partial write-back leaves stale lines agents will later quote as ground truth.
 |isolation_gate:NEVER edit source in the main-repo checkout. After a plan is approved, route through /ship (or /ship lite) — that gives isolation AND review AND a PRD. A hand-made worktree is NOT a substitute (skips review/PRD). Beginning ad-hoc implementation on main after approval is a protocol violation. Allowed on main: plans/, memory/, LEARNINGS.md.
 |one_task_one_subagent:Use subagents liberally for research/exploration/parallel work. Keep each focused on a single task.
 
@@ -38,6 +39,7 @@
 |frontmatter:Each PROFILE.md declares `domain`, `scope` (git-pathspec globs), and `last_validated` (date) — `/wrap` reads these to detect drift and staleness
 |bootstrap:Projects retrofitted with build-os start with empty `.build/expertise/` — run `/build-os-retrofit` to audit gaps and bootstrap profiles
 |auto_load:Before editing domain code, load ≤3 scope-matched PROFILE bodies (longest-glob wins); skip for docs-only / test-only / single-token edits, and skip silently if `.build/expertise/` is empty. Full trigger/skip/match/cap/fallback procedure → `~/.claude/build/internals.md#expertise-auto-load`.
+|docs_are_claims:PROFILEs and LEARNINGS are claims to verify against shipped code, not uniformly-current ground truth — `last_validated` covers the file, not every line. When an AC or task quotes a documented rule, check the shipped code still agrees before relying on it.
 
 [Skills]|root:~/.claude/commands|bucket:planning|execution|mechanical declared per skill; drives task_models resolution in `bin/build-config`
 |plan:{triggers:"/plan, plan this, let's plan, non-trivial work (3+ steps) in a build-os project",does:"Plan-mode replacement: explore read-only, discuss trade-offs, write plans/{slug}/plan.md (draft), end with keep-editing / /approve. Never auto-executes."}
@@ -49,7 +51,7 @@
 |pre-mortem:{triggers:"Before executing approved plans (3+ steps), before large refactors, before new systems",does:"Pre-mortem risk analysis with actionable mitigations."}
 |plan-to-prd:{triggers:"Convert to PRD, after plan approval",does:"Convert approved plan → PRD + prd.json for autonomous execution."}
 |post-mortem:{triggers:"After PRD completion, Create the post-mortem, Extract learnings",does:"Systematic post-mortem: outcomes, learnings, memory entry."}
-|wrap:{triggers:"Before merge, Verify before ship, wrap up",does:"Pre-merge checklist: quality gates, uncommitted changes, memory entry, LEARNINGS.md, expertise profile drift."}
+|wrap:{triggers:"Before merge, Verify before ship, wrap up",does:"Pre-merge checklist: quality gates, uncommitted changes, memory entry, LEARNINGS.md, expertise profile drift, decision-ledger drain."}
 |build-os-retrofit:{triggers:"retrofit this project, my project missing profiles, bootstrap build-os here, audit my build-os setup",does:"Audit existing project for build-os gaps and bootstrap missing pieces — expertise profiles, memory/, CLAUDE.md wiring."}
 |cleanup:{triggers:"/cleanup, clean up my context/memory, compact MEMORY.md, my CLAUDE.md is bloated, groom the project",does:"Groom a project's own context files — compact a bloated MEMORY.md index, relocate reference material out of always-load CLAUDE.md, prune stale LEARNINGS/PROFILEs. Audits → shows diffs → applies on approval. Zero information loss."}
 

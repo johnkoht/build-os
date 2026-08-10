@@ -13,9 +13,10 @@
         "[Skills] wrap one-liner mentions the decision-ledger drain/gate",
         "New lines follow exact |key:value pipe-format; diff shows only the insertions plus the one edited wrap one-liner"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "9a5e892f38e66b771b5d741edf10779b34abd842"
     },
     {
       "id": "task-2-plan-to-prd-ledger",
@@ -27,9 +28,10 @@
         "AC quality check gains: documented rules cited in ACs are claims — verify against shipped code before quoting",
         "The full entry format appears ONLY in this file"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "7b19ab6"
     },
     {
       "id": "task-3-build-capture-drain-pushback",
@@ -41,9 +43,10 @@
         "Phase 3 Holistic Review gains: Decision Ledger drained (no open entries)?",
         "Diff is additive-only; existing steps not renumbered or reflowed"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "ad49726"
     },
     {
       "id": "task-4-wrap-ledger-gate",
@@ -54,9 +57,10 @@
         "Logic below table: N/A when working-memory.md or the section is absent/empty (legacy plans never warn); warning lists each open ruling + affected docs",
         "Severity is always warning, never fail — matches existing profile-check language"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "3bbe0d5"
     },
     {
       "id": "task-5-hotfix-supersession",
@@ -67,15 +71,16 @@
         "Phase 4 report template accommodates the supersession outcome (updated at N sites / none)",
         "No new parallel close-phase step; ledger entry format not restated"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "5afb5a9"
     }
   ],
   "metadata": {
     "createdAt": "2026-08-09T00:00:00Z",
     "totalTasks": 5,
-    "completedTasks": 0,
+    "completedTasks": 5,
     "failedTasks": 0
   }
 }

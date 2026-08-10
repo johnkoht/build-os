@@ -2,6 +2,10 @@
 
 Component-local gotchas for authoring and syncing the slash-command skill files.
 
+## Editing prd.json with Python's json module: use `ensure_ascii=False`
+
+The default `json.dump(..., ensure_ascii=True)` re-escapes every non-ASCII character in the file — em-dashes and arrows in *unrelated* tasks' text become `\uXXXX` sequences, turning a 3-field status update into a whole-file diff. Caught in the decision-ledger build (2026-08-10) before commit; every subsequent task prompt carried the mitigation. Any command that prescribes a programmatic prd.json update should assume `ensure_ascii=False` + verify the diff touches only the intended fields.
+
 ## Editing a command body does NOT propagate to ~/.claude/commands/ on its own
 
 `bin/build-config sync --global` reads each command's BODY from the EXISTING target file in `~/.claude/commands/` (see build-config, the `with open(target_file)` read), then only re-applies the `model:` frontmatter. So re-running sync after a body edit keeps the STALE body.

@@ -52,6 +52,7 @@ Each task must have: title, description, at least one acceptance criterion.
 - Testable: verifiable with code or observation
 - Specific: "returns 200 on success" not "works properly"
 - Bounded: clear scope, not open-ended
+- Verified: documented rules cited in ACs are claims — check the shipped code still agrees before quoting a PROFILE/LEARNINGS line; accumulated docs can be partially superseded
 
 ### 4. Generate prd.json
 
@@ -109,6 +110,9 @@ Cross-task knowledge. Every developer reads this before starting and updates it 
 
 ## Context Corrections
 *(Add: [Task N] MISSING_CONTEXT: what was missing and where to find it)*
+
+## Decision Ledger
+*(Builder rulings that supersede or refine a documented rule. Ledger-worthy = an agent would later quote the old rule and be wrong — changed invariants, behaviors, standards; not micro-preferences. Entry: `[YYYY-MM-DD] ruling — docs affected: <paths or none-yet> — status: open|folded`. /build drains open entries into the affected docs; /wrap warns on any left open.)*
 ```
 
 ### 6. Present Summary

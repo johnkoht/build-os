@@ -72,6 +72,8 @@ Present risks + mitigations to builder. Wait for approval before proceeding.
 
 > Fix requests during execution → `/hotfix` (mandatory reviewer + tests), never ad-hoc patches.
 
+> **Decision capture:** When a builder ruling lands mid-build that supersedes or refines a documented rule, append it to `plans/{slug}/working-memory.md` `## Decision Ledger` immediately — entry format and ledger-worthiness threshold per the working-memory template in `commands/plan-to-prd.md` (do not restate them here). Drain every `open` entry before the build completes: fold the ruling into the affected PROFILE.md/LEARNINGS.md now — updating EVERY statement of the old rule, not just one — or attach it as an AC to the next relevant task; then mark the entry `folded`.
+
 For each pending task (in dependency order):
 
 ### Step 1: Prepare Context (Orchestrator)
@@ -109,6 +111,8 @@ After completing, add entries to relevant sections. If nothing new: write NOTHIN
 - [Pattern]: See [specific file]
 
 **Reuse & Design**: Use existing services, helpers, and abstractions. Do not reimplement what exists.
+
+**Docs vs. shipped code**: Documented rules (PROFILE/LEARNINGS lines, rules quoted in ACs) are claims, not ground truth. If an acceptance criterion contradicts shipped code, or a loaded PROFILE/LEARNINGS line appears superseded, STOP and report "this AC is wrong" with concrete evidence — the file path + observed behavior, or a dated superseding ruling. Do not silently comply. Do not rewrite the AC yourself: the orchestrator adjudicates.
 
 **Pre-Mortem Mitigations Applied**:
 - [Mitigation 1]
@@ -166,6 +170,7 @@ Output `[DONE:N]` after each task.
 1. Does this solve the PRD's problem statement?
 2. Anything missing that the task-level ACs didn't cover?
 3. Any docs now stale?
+4. Decision Ledger drained — no `open` entries left in `plans/{slug}/working-memory.md`?
 
 ### Memory Entry (MANDATORY before final report)
 

@@ -20,6 +20,7 @@ Pre-merge verification. Run before merging or as the final step in /ship Phase 5
 | MEMORY.md indexed | check memory/MEMORY.md | entry listed |
 | LEARNINGS.md | check working-memory.md signals | regressions/first-use documented |
 | Expertise profiles | scope-filtered drift + stale check | up to date, N/A, or ⚠️ |
+| Decision ledger | plans/{slug}/working-memory.md `## Decision Ledger` | no `open` entries, N/A, or ⚠️ |
 | PRD complete | check `plans/{slug}/prd.json` | all tasks `"complete"` |
 | Plan status sync | plan.md `status` vs. lifecycle stage; prd.json vs. build completion | `in-progress` (correct at wrap time — see note); ⚠️ on `draft`/`approved` or prd.json mismatch |
 | Commit hygiene | `git log origin/main..HEAD --oneline` | no "wip"/"temp" commits |
@@ -50,6 +51,15 @@ If a touched domain has no PROFILE.md → ⚠️ "consider `/build-os-retrofit` 
 
 Severity is always ⚠️ (warning, builder's call) — never ✗. False positives need to be cheap to dismiss.
 
+### Decision ledger check
+
+Read `plans/{slug}/working-memory.md` → `## Decision Ledger` (entry format defined in the plan-to-prd working-memory template).
+
+- working-memory.md absent, section absent, or section empty → **N/A**. Legacy plans predate the ledger and must not warn.
+- Any entry with `status: open` → ⚠️ listing each open ruling and its affected docs: fold them back before merge — update EVERY statement of the old rule in the affected PROFILE.md/LEARNINGS.md, not just one.
+
+Severity is always ⚠️ (warning, builder's call) — never ✗. False positives need to be cheap to dismiss.
+
 ---
 
 ## Output
@@ -66,6 +76,7 @@ Severity is always ⚠️ (warning, builder's call) — never ✗. False positiv
 | MEMORY.md | ✅/⚠️ | |
 | LEARNINGS.md | ✅/⚠️ | files updated |
 | Expertise profiles | ✅/⚠️/N/A | domains touched + drift/staleness findings |
+| Decision ledger | ✅/⚠️/N/A | open rulings + affected docs |
 | PRD complete | ✅/⚠️/N/A | |
 | Plan status sync | ✅/⚠️ | `in-progress` = ✅; draft/approved or prd.json mismatch = ⚠️ |
 | Commit hygiene | ✅/⚠️ | |

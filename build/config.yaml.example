@@ -41,3 +41,30 @@
 #   ship:   opus       # spans planning+execution+mechanical; force one model
 #   review: opus       # judgment-heavy even though "review" reads mechanical
 #   wrap:   inherit    # explicit: use whatever /model is set to in the session
+
+# ---------------------------------------------------------------------------
+# roles — model for subagents dispatched via the Agent tool (developer,
+# orchestrator, reviewer, gitboss, product-manager). Resolved at DISPATCH
+# TIME by `build-config role <name>` — nothing here is synced into a file,
+# unlike skills above.
+#
+# Precedence: project.roles.<name> > global.roles.<name> > unset. Roles do
+# NOT fall back to default_model/task_models — that chain is skill-only
+# vocabulary; roles have their own.
+#
+# An unset role, an unknown role name, or a configured value outside the
+# model allowlist all resolve the same way: the dispatching skill OMITS the
+# Agent tool's `model` parameter for that dispatch, so the subagent inherits
+# the session model. (The Agent tool's `model` param has a fixed enum with
+# no `inherit` value, so passing the literal string `inherit` would fail the
+# dispatch — omitting the parameter is the only way to get inherited
+# behavior.)
+#
+# Values: opus, sonnet, haiku, fable, or inherit.
+# ---------------------------------------------------------------------------
+# roles:
+#   developer:       sonnet  # implementation work — execution-bucket economics
+#   orchestrator:    sonnet  # dispatch loop bookkeeping
+#   reviewer:        sonnet  # per-task code review; bump to opus for judgment-heavy plans
+#   gitboss:         haiku   # mechanical pre-merge checks
+#   product-manager: opus    # plan/PRD shaping — currently forward-looking; /plan-to-prd runs inline today

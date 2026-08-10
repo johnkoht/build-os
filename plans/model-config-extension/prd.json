@@ -34,8 +34,8 @@
       ],
       "status": "complete",
       "passes": true,
-      "attemptCount": 1,
-      "commitSha": "0599ac5"
+      "attemptCount": 2,
+      "commitSha": "0599ac5, cb4aaf6"
     },
     {
       "id": "task-3",

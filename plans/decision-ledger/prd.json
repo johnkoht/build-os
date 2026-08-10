@@ -1,0 +1,81 @@
+{
+  "name": "decision-ledger",
+  "branchName": "feature/decision-ledger",
+  "goal": "Capture rulings that supersede documented rules the moment they land, drain them back into PROFILE/LEARNINGS before the build completes, gate at /wrap, and instruct subagents to treat docs as claims and push back on ACs contradicting shipped code.",
+  "userStories": [
+    {
+      "id": "task-1-agents-principles",
+      "title": "AGENTS.md: write-back + docs-are-claims principles",
+      "description": "Add decision_writeback: line to [Build Principles], docs_are_claims: line to [Expertise], and mention the decision-ledger gate in the [Skills] wrap one-liner. Single pipe-format lines matching existing style; no other lines change.",
+      "acceptanceCriteria": [
+        "[Build Principles] has decision_writeback: — on a superseding builder ruling, grep PROFILE/LEARNINGS/project CLAUDE.md for EVERY statement of the old rule and update all in the same turn, dating the ruling",
+        "[Expertise] has docs_are_claims: — accumulated docs are claims to verify against shipped code, not uniformly-current ground truth; last_validated covers the file, not every line",
+        "[Skills] wrap one-liner mentions the decision-ledger drain/gate",
+        "New lines follow exact |key:value pipe-format; diff shows only the insertions plus the one edited wrap one-liner"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-2-plan-to-prd-ledger",
+      "title": "plan-to-prd.md: canonical Decision Ledger section + AC posture",
+      "description": "Add ## Decision Ledger to the working-memory.md template (step 5) with the canonical entry format and ledger-worthiness threshold; add docs-are-claims line to the AC quality check (step 3).",
+      "acceptanceCriteria": [
+        "working-memory template contains ## Decision Ledger with entry format: [YYYY-MM-DD] ruling — docs affected: <paths or none-yet> — status: open|folded",
+        "Threshold stated inline: ledger-worthy = an agent would later quote the old rule and be wrong (invariants/behaviors/standards, not micro-preferences)",
+        "AC quality check gains: documented rules cited in ACs are claims — verify against shipped code before quoting",
+        "The full entry format appears ONLY in this file"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-3-build-capture-drain-pushback",
+      "title": "build.md: capture, drain, pushback, holistic check",
+      "description": "Orchestrator-level ledger capture/drain guidance in Phase 2; pushback block in the Step 2 subagent prompt template; ledger-drained check in Phase 3 Holistic Review. Additive only; no renumbering.",
+      "acceptanceCriteria": [
+        "Phase 2 guidance: builder ruling mid-build → append to working-memory ## Decision Ledger immediately (format per plan-to-prd template, referenced not restated); drain by folding into PROFILE/LEARNINGS now or attaching as AC to the next relevant task, then mark folded",
+        "Step 2 prompt template gains pushback block: AC contradicts shipped code or a loaded PROFILE/LEARNINGS line appears superseded → STOP and report 'this AC is wrong' with concrete evidence (file path + behavior, or dated ruling); no silent compliance, no AC rewrite; orchestrator adjudicates",
+        "Phase 3 Holistic Review gains: Decision Ledger drained (no open entries)?",
+        "Diff is additive-only; existing steps not renumbered or reflowed"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-4-wrap-ledger-gate",
+      "title": "wrap.md: decision-ledger checklist row",
+      "description": "Add Decision Ledger row to the /wrap checklist with N/A-when-absent semantics and warning-only severity, matching the profile-check convention.",
+      "acceptanceCriteria": [
+        "Checklist table gains: Decision ledger | read plans/{slug}/working-memory.md ## Decision Ledger | no open entries, or N/A",
+        "Logic below table: N/A when working-memory.md or the section is absent/empty (legacy plans never warn); warning lists each open ruling + affected docs",
+        "Severity is always warning, never fail — matches existing profile-check language"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-5-hotfix-supersession",
+      "title": "hotfix.md: supersession check in Phase 4 close",
+      "description": "Extend Phase 4 Close step 1 (routing decision) with the supersession question and grep-all-statements instruction; update the report template. No new parallel step; no ledger format restatement.",
+      "acceptanceCriteria": [
+        "Phase 4 step 1 extended: 'did any ruling in this conversation supersede a documented rule?' → grep PROFILE/LEARNINGS/project CLAUDE.md for every statement, update all, date the change",
+        "Phase 4 report template accommodates the supersession outcome (updated at N sites / none)",
+        "No new parallel close-phase step; ledger entry format not restated"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-08-09T00:00:00Z",
+    "totalTasks": 5,
+    "completedTasks": 0,
+    "failedTasks": 0
+  }
+}

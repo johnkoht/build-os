@@ -256,9 +256,13 @@ def resolve_role(name, global_cfg, project_cfg):
     Returns (value|None, source_str|None).
     """
     project_roles = project_cfg.get("roles") or {}
+    if not isinstance(project_roles, dict):
+        project_roles = {}
     if name in project_roles:
         return project_roles[name], f"project.roles.{name}"
     global_roles = global_cfg.get("roles") or {}
+    if not isinstance(global_roles, dict):
+        global_roles = {}
     if name in global_roles:
         return global_roles[name], f"global.roles.{name}"
     return None, None
@@ -600,10 +604,11 @@ def cmd_role(name) -> int:
         print("inherit")
         return 0
 
-    if value not in DISPATCHABLE_MODELS:
+    if not isinstance(value, str) or value not in DISPATCHABLE_MODELS:
         print("inherit")
+        display_value = value if isinstance(value, str) else repr(value)
         print(
-            f'warning: role "{name}" resolves to "{value}" at {source}, which is '
+            f'warning: role "{name}" resolves to "{display_value}" at {source}, which is '
             f"not a dispatchable model (legal values: "
             f"{', '.join(sorted(DISPATCHABLE_MODELS))}) — falling back to inherit",
             file=sys.stderr,

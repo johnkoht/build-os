@@ -16,8 +16,8 @@
   - [x] task-1 allowlists+fable — dev ef64718/544890a (sonnet), review APPROVED first attempt
   - [x] task-2 roles+role subcommand — dev 0599ac5 (sonnet), review ITERATE (2 traceback paths in never-blocks contract), fix cb4aaf6/fed46e0, orchestrator spot-verified. 2 attempts.
   - [x] task-3 dispatch rule in skills — dev 4a80371 (sonnet), placement per plan; plan-to-prd.md dropped (no dispatch site, recorded in working-memory). 1 attempt.
-  - [ ] task-4 docs
-  - [ ] task-5 config.yaml.example
+  - [x] task-4 docs — dev f39e20c/eba7739 (sonnet), orchestrator inline review + precision fix cbac637 (plan-to-prd inline today). 1 attempt.
+  - [x] task-5 config.yaml.example — dev 5587fce/6ec4096 (sonnet), ACs double-verified. 1 attempt.
   - [ ] task-6 verification-manual
 - [ ] Phase 5: Wrap
 - [ ] Phase 6: Cleanup

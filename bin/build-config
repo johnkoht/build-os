@@ -35,7 +35,16 @@ except ImportError:
     sys.exit(2)
 
 
-KNOWN_MODELS = {"opus", "sonnet", "haiku", "inherit"}
+KNOWN_MODELS = {"opus", "sonnet", "haiku", "fable", "inherit"}
+
+# Two distinct vocabularies:
+#   KNOWN_MODELS        — legal values for config.yaml (default_model, task_models,
+#                          skills overrides). Includes "inherit" (meaning: don't set
+#                          a model, use the caller's session model).
+#   DISPATCHABLE_MODELS  — legal `model:` values for the Agent tool when dispatching a
+#                          subagent. The Agent tool has no "inherit" concept — you either
+#                          pass a concrete model or omit the param — so this excludes it.
+DISPATCHABLE_MODELS = KNOWN_MODELS - {"inherit"}
 
 
 class _IndentDumper(yaml.SafeDumper):
@@ -234,7 +243,7 @@ def validate_model(value, source, force=False):
     """Emit warning for unknown values. Return True if a blocking warning fired."""
     if value in KNOWN_MODELS:
         return False
-    matches = difflib.get_close_matches(value, list(KNOWN_MODELS), n=1, cutoff=0.5)
+    matches = difflib.get_close_matches(value, sorted(KNOWN_MODELS), n=1, cutoff=0.5)
     hint = f' — did you mean "{matches[0]}"?' if matches else ""
     print(f'warning: unknown model "{value}" at {source}{hint}', file=sys.stderr)
     return not force

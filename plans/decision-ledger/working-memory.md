@@ -25,3 +25,4 @@ Cross-task knowledge. Every developer reads this before starting and updates it 
 
 NOTHING_NOVEL — Task 1
 NOTHING_NOVEL — Task 2
+NOTHING_NOVEL — Task 3

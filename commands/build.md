@@ -127,6 +127,8 @@ REUSE / MISSING_CONTEXT / NEW_PATTERN / BLOCKER_RESOLVED / NOTHING_NOVEL / OTHER
 Proceed.
 ```
 
+**Role model resolution** (applies to every subagent dispatch in this loop — developer, reviewer, orchestrator): Before dispatching, run `build-config role <role>` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
+
 ### Step 3: Reviewer Pre-Work Sanity Check
 
 Validate the task prompt: AC clear and testable? Context sufficient? Dependencies available?
@@ -135,7 +137,7 @@ If **NEEDS REFINEMENT** → refine prompt, then dispatch developer.
 
 ### Step 4: Dispatch Developer Subagent
 
-Wait for completion report (Completed, Files Changed, Documentation Updated, Quality Checks, Commit, Signals).
+Wait for completion report (Completed, Files Changed, Documentation Updated, Quality Checks, Commit, Model, Signals).
 
 ### Step 5: Reviewer Code Review
 

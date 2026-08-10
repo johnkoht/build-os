@@ -108,6 +108,9 @@ Return a completion report using this exact format:
 ## Commit
 abc1234
 
+## Model
+**Model:** [model you ran on, e.g. sonnet — or `inherit` if the Orchestrator passed no `model` parameter]
+
 ## Signals
 - REUSE: [what you reused]
 - MISSING_CONTEXT: [what you had to discover that wasn't in the prompt]

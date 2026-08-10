@@ -86,7 +86,7 @@
     {
       "id": "task-6",
       "title": "verification-manual.md",
-      "description": "Post-merge manual checklist: (1) add roles: to live ~/.claude/build/config.yaml; (2) rm ~/.claude/commands/{build,ship,hotfix,plan-to-prd}.md && build-config sync --global; (3) live dispatch shows Model: line with configured model; (4) build-config role developer resolves via PATH from outside build-os. File: plans/model-config-extension/verification-manual.md. Read first: plan.md task 6, memory/entries/2026-07-21_context-diet-learnings.md (sync gotcha wording).",
+      "description": "Post-merge manual checklist: (1) add roles: to live ~/.claude/build/config.yaml; (2) rm ~/.claude/commands/{build,ship,hotfix}.md (plan-to-prd.md dropped in task-3: no dispatch site) && build-config sync --global; (3) live dispatch shows Model: line with configured model; (4) build-config role developer resolves via PATH from outside build-os. File: plans/model-config-extension/verification-manual.md. Read first: plan.md task 6, memory/entries/2026-07-21_context-diet-learnings.md (sync gotcha wording).",
       "acceptanceCriteria": [
         "File exists with four copy-pasteable steps (real commands, no placeholders except user's model choices)",
         "Step 2 lists exactly the command files edited in task-3"

@@ -2,6 +2,18 @@
 
 Notable changes to build-os. Newest first.
 
+## 2026-08-09 — model-config-extension
+
+Dispatch-time model config for role subagents — closes the gap left by `model:` frontmatter, which Claude Code ignores for inline skill execution.
+
+### Added
+- **`roles:`** config (global + project) + **`build-config role <name>`** — resolves project > global > unset, never blocks (bad/missing config → `inherit`, warn, exit 0).
+- **`fable`** added to the model allowlist.
+- Dispatch rule + **`Model:`** completion-report line in `/build`, `/ship`, `/hotfix` and all five build/agents personas.
+
+### Changed
+- `internals.md#config` is now the single canonical precedence reference for both skills and roles; `AGENTS.md` `[Config]` line updated to point there.
+
 ## 2026-07-12 — protocol-guardrails
 
 Make routing through the build protocol structurally hard to skip (hooks + skills, not just docs).

@@ -170,6 +170,9 @@ Run `/build` with PRD at `plans/{slug}/prd.md`.
 | Task fails (2 attempts) | → **PAUSE** |
 
 ### 4.2 Final Review
+
+**Role model resolution**: Before dispatching, run `build-config role orchestrator` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
+
 Dispatch orchestrator: Does implementation match PRD intent? All ACs met?
 
 | Condition | Action |
@@ -217,6 +220,9 @@ This runs AFTER 5.4 (`/wrap` sees the correct `in-progress`) and BEFORE the 5.7 
 ```
 
 ### 5.7 Merge Gate
+
+**Role model resolution**: Before dispatching, run `build-config role gitboss` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
+
 Dispatch gitboss for: pre-merge checks → diff review → builder prompt → merge → version decision.
 
 ---

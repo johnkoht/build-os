@@ -88,7 +88,9 @@ Before writing any code, understand the problem deeply.
 
 ## Phase 3: Review
 
-**A reviewer subagent is required.** Dispatch it now:
+**A reviewer subagent is required.** Dispatch it now.
+
+**Role model resolution**: Before dispatching, run `build-config role reviewer` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
 
 ```
 Code review for hotfix: [bug summary]

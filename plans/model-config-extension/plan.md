@@ -1,7 +1,7 @@
 ---
 title: Model Config Extension
 slug: model-config-extension
-status: in-progress
+status: shipped
 created: 2026-08-09
 has_pre_mortem: true
 has_review: true

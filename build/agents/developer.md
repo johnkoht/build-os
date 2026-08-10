@@ -108,6 +108,9 @@ Return a completion report using this exact format:
 ## Commit
 abc1234
 
+## Model
+**Model:** [the model you are running on, per your system prompt — e.g. sonnet]
+
 ## Signals
 - REUSE: [what you reused]
 - MISSING_CONTEXT: [what you had to discover that wasn't in the prompt]

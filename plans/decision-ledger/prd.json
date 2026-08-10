@@ -67,9 +67,9 @@
         "Phase 4 report template accommodates the supersession outcome (updated at N sites / none)",
         "No new parallel close-phase step; ledger entry format not restated"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1
     }
   ],
   "metadata": {

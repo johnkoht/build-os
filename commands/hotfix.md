@@ -128,6 +128,7 @@ Reviewer output adds one line:
    - If `PROFILE.md ({domain})`: update `.build/expertise/{domain}/PROFILE.md` with the new invariant, anti-pattern, or architectural rule. Bump `last_validated:` to today's date.
    - If `LEARNINGS.md ({file})`: update the nearest LEARNINGS.md to that file with the regression, first-use pattern, or non-obvious design decision.
    - If `none`: skip.
+   - **Supersession check** (same routing pass): did any ruling in this conversation supersede or refine a documented rule? If yes, grep PROFILE.md / LEARNINGS.md / project CLAUDE.md for EVERY statement of the old rule, update them all, and date the change — partial write-back leaves stale lines future agents will quote as ground truth.
 
 2. **Optional secondary route.** Both can fire: a fix may produce both an architectural invariant (PROFILE.md) AND a file-local gotcha (LEARNINGS.md). Apply both if Phase 3 flagged both.
 
@@ -142,6 +143,7 @@ Reviewer output adds one line:
    **Commit**: [sha]
    **PROFILE.md**: [domains touched / none]
    **LEARNINGS.md**: [updated / not applicable — reason]
+   **Superseded rules**: [updated at N sites / none]
    ```
 
 ---

@@ -80,9 +80,10 @@ incident write-up and the `/projects` case that surfaced it: `commands/LEARNINGS
    The skill pushes the expensive work into subagents dispatched via the Agent tool and passes
    `model` explicitly on each call.
 2. **Configured role models via `build-config role <name>`** — for build-pipeline subagents
-   (`/build`, `/ship`, `/hotfix`, `/plan-to-prd` dispatching developer/reviewer/orchestrator/
-   gitboss/product-manager). The skill resolves the role's model at dispatch time and passes it as
-   the Agent tool's `model` parameter, per the omit-param rule above.
+   (`/build`, `/ship`, `/hotfix` dispatching developer/reviewer/orchestrator/gitboss). The skill
+   resolves the role's model at dispatch time and passes it as the Agent tool's `model` parameter,
+   per the omit-param rule above. (`product-manager` is configurable for when `/plan-to-prd` gains
+   a dispatch site; today it runs inline.)
 
 ### Notes
 

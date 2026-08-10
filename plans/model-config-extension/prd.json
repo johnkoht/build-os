@@ -91,15 +91,16 @@
         "File exists with four copy-pasteable steps (real commands, no placeholders except user's model choices)",
         "Step 2 lists exactly the command files edited in task-3"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "b82d4be"
     }
   ],
   "metadata": {
     "createdAt": "2026-08-09T00:00:00Z",
     "totalTasks": 6,
-    "completedTasks": 5,
+    "completedTasks": 6,
     "failedTasks": 0
   }
 }

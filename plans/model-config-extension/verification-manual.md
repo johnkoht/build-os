@@ -62,6 +62,12 @@ merge lands on `main`; there's no materialized copy to go stale.
 
 ## Step 3 — Live dispatch check
 
+Before running the live check, set `/model` in the current session to something **different**
+from the role model you configured in step 1 (e.g. if step 1 set `developer: sonnet`, switch the
+session to `opus` or `haiku`). The `Model:` line only proves the dispatch rule fired if the
+dispatched subagent's model differs from the session's — if they happen to match, the check passes
+vacuously even when the rule never engaged.
+
 In any build-os-enabled project session, run a skill that dispatches a role subagent — e.g. `/hotfix`
 on something small, or a `/build` task that reaches a developer/reviewer/orchestrator dispatch.
 
@@ -92,3 +98,23 @@ cd ~ && build-config role nonexistent
 
 Expected: stdout `inherit`, a warning on stderr, exit code `0` (never blocks a dispatch, even for
 role names that don't exist).
+
+---
+
+## Step 5 — Permission allowlist
+
+Autonomous loops (`/build`, `/ship`, `/hotfix`) now shell out to `build-config role <name>` once
+per subagent dispatch. Without an allowlist entry, each call prompts for Bash permission,
+interrupting the loop. Add an entry to `permissions.allow` in `~/.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Bash(build-config role:*)"
+    ]
+  }
+}
+```
+
+Merge this into the existing `allow` list rather than overwriting it.

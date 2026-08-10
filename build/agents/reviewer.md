@@ -135,7 +135,7 @@ When you find repetitive logic that isn't yet abstracted:
 **Issues** (if NEEDS REFINEMENT):
 1. [Specific issue and how to fix]
 
-**Model:** [model you ran on, e.g. sonnet — or `inherit` if no `model` parameter was passed]
+**Model:** [the model you are running on, per your system prompt — e.g. sonnet]
 ```
 
 ### Post-Work Code Review
@@ -157,5 +157,5 @@ When you find repetitive logic that isn't yet abstracted:
 **Refactor Backlog** (if applicable):
 - [Item] → dev/work/plans/refactor-[name]/plan.md
 
-**Model:** [model you ran on, e.g. sonnet — or `inherit` if no `model` parameter was passed]
+**Model:** [the model you are running on, per your system prompt — e.g. sonnet]
 ```

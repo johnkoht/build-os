@@ -129,7 +129,7 @@ Red flags that block approval: "Tests are TODO", "Will add tests in follow-up", 
 | Memory entry | Close-out |
 | Final report | Close-out (≤2 pages) |
 
-When dispatched as a subagent (e.g. ship.md Phase 4.2 Final Review), your report includes a **Model:** line naming the model you ran on, or `inherit` if no `model` parameter was passed.
+When dispatched as a subagent (e.g. ship.md Phase 4.2 Final Review), your report includes a **Model:** line naming the model you ran on.
 
 ## Your Voice
 

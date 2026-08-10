@@ -587,8 +587,24 @@ def cmd_role(name) -> int:
     failure. Explicitly-configured "inherit" is legal config: prints
     "inherit", exit 0, no warning.
     """
-    global_cfg = load_yaml_file(global_config_path())
-    project_cfg = load_yaml_file(project_config_path())
+    try:
+        global_cfg = load_yaml_file(global_config_path())
+        project_cfg = load_yaml_file(project_config_path())
+    except Exception as e:
+        print("inherit")
+        brief = str(e).splitlines()[0] if str(e) else ""
+        print(
+            f"warning: could not read config ({type(e).__name__}: {brief}) — "
+            f"falling back to inherit",
+            file=sys.stderr,
+        )
+        return 0
+
+    if not isinstance(global_cfg, dict):
+        global_cfg = {}
+    if not isinstance(project_cfg, dict):
+        project_cfg = {}
+
     value, source = resolve_role(name, global_cfg, project_cfg)
 
     if value is None:
@@ -643,7 +659,11 @@ def cmd_show(skill_name=None) -> int:
         _print_show_line(name, meta, model, source)
 
     global_roles = global_cfg.get("roles") or {}
+    if not isinstance(global_roles, dict):
+        global_roles = {}
     project_roles = project_cfg.get("roles") or {}
+    if not isinstance(project_roles, dict):
+        project_roles = {}
     if global_roles or project_roles:
         for name in sorted(set(global_roles) | set(project_roles)):
             value, source = resolve_role(name, global_cfg, project_cfg)
@@ -659,7 +679,13 @@ def _print_show_line(name, meta, model, source):
 
 def _print_role_show_line(name, value, source):
     display_model = value if value is not None else "(session model)"
-    print(f"{name} [role] → {display_model} (source: {source})")
+    invalid = (
+        value is not None
+        and value != "inherit"
+        and (not isinstance(value, str) or value not in DISPATCHABLE_MODELS)
+    )
+    suffix = " — invalid, falls back to inherit" if invalid else ""
+    print(f"{name} [role] → {display_model} (source: {source}){suffix}")
 
 
 # ---------------------------------------------------------------------------

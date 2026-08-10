@@ -109,7 +109,7 @@ Return a completion report using this exact format:
 abc1234
 
 ## Model
-**Model:** [model you ran on, e.g. sonnet — or `inherit` if the Orchestrator passed no `model` parameter]
+**Model:** [the model you are running on, per your system prompt — e.g. sonnet]
 
 ## Signals
 - REUSE: [what you reused]

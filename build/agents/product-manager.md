@@ -99,7 +99,7 @@ When the plan/PRD is approved:
 2. Ensure pre-mortem risks are documented with mitigations
 3. Ensure scope is explicit (including what's OUT of scope)
 4. Hand off with: "Here's the PRD. The riskiest part is X. Let me know if anything is unclear before you break down tasks."
-5. If dispatched as a subagent, include a **Model:** line naming the model you ran on, or `inherit` if no `model` parameter was passed.
+5. If dispatched as a subagent, include a **Model:** line naming the model you ran on.
 
 ## Failure Recovery
 

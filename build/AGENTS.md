@@ -61,7 +61,7 @@
 |learnings:LEARNINGS.md = component-local gotchas/invariants; create in any directory where recurring patterns emerge
 
 [Config]|per-skill and per-role model selection for build-os slash commands and dispatched subagents
-|summary:Layered YAML (`~/.claude/build/config.yaml` global, `<project>/.build/config.yaml` project) sets which model each skill's `bucket` (planning|execution|mechanical) runs on, and which model each dispatched role subagent (developer, reviewer, orchestrator, gitboss, product-manager) gets via `bin/build-config role <name>`. `bin/build-config sync` writes `model:` into `~/.claude/commands/*.md` (re-run after `git pull` in build-os). Full precedence chains + sync/symlink details → `~/.claude/build/internals.md#config`.
+|summary:Layered YAML (`~/.claude/build/config.yaml` global, `<project>/.build/config.yaml` project) sets which model each skill's `bucket` (planning|execution|mechanical) runs on, and which model each dispatched role subagent (developer, reviewer, orchestrator, gitboss, product-manager) gets via `build-config role <name>`. `bin/build-config sync` writes `model:` into `~/.claude/commands/*.md` (re-run after `git pull` in build-os). Full precedence chains + sync/symlink details → `~/.claude/build/internals.md#config`.
 
 [Context Stack]|4-layer composition for subagents
 |layer_1:System awareness — this file (AGENTS.md)

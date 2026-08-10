@@ -111,7 +111,7 @@ Merge complete. Ready to release?
 
 **Branch**: feature/{slug} → main
 **Commit**: {sha}
-**Model:** [model you ran on, e.g. haiku — or `inherit` if no `model` parameter was passed]
+**Model:** [the model you are running on, per your system prompt — e.g. sonnet]
 
 **Next**: Ready to release? (P/M/S)
 ```

@@ -127,7 +127,7 @@ REUSE / MISSING_CONTEXT / NEW_PATTERN / BLOCKER_RESOLVED / NOTHING_NOVEL / OTHER
 Proceed.
 ```
 
-**Role model resolution** (applies to every subagent dispatch in this loop — developer, reviewer, orchestrator): Before dispatching, run `build-config role <role>` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
+**Role model resolution** (Steps 3 and 5 dispatch `reviewer` → `build-config role reviewer`; Step 4 dispatches `developer` → `build-config role developer`): Before dispatching, run `build-config role <role>` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
 
 ### Step 3: Reviewer Pre-Work Sanity Check
 

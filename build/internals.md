@@ -52,7 +52,7 @@ Config → skill frontmatter is bridged by `bin/build-config sync` (not runtime)
 
 ### Roles
 
-Config → role model is resolved at dispatch time by `bin/build-config role <name>` — nothing is
+Config → role model is resolved at dispatch time by `build-config role <name>` — nothing is
 synced into a file for roles.
 
 - **precedence** — `project.roles.<name> → global.roles.<name> → unset`. Roles never fall back

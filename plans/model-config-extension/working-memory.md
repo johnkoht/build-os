@@ -15,3 +15,6 @@ Cross-task knowledge. Every developer reads this before starting and updates it 
 
 ## Context Corrections
 *(Add: [Task N] MISSING_CONTEXT: what was missing and where to find it)*
+- [Task 1] The scratch `BUILD_OS_CLAUDE_HOME` prefix needs `claude/commands` seeded (symlink to `$REPO/commands`, matching real installs) before `sync --global` will run — otherwise it exits 4 with "run install.sh first". Not called out in the task prompt; discovered via the AC1 run.
+
+NOTHING_NOVEL — Task 1 (no new patterns beyond the above scratch-prefix detail; AC3 pre/post `show` comparison was recovered after-the-fact via `git show HEAD:bin/build-config` since edits were made before capturing the baseline — worked fine but future tasks should capture the pre-change baseline literally first as instructed).

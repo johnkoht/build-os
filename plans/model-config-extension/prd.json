@@ -78,9 +78,10 @@
         "git diff for this task touches only build/config.yaml.example",
         "self-test passes"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "5587fce"
     },
     {
       "id": "task-6",
@@ -98,7 +99,7 @@
   "metadata": {
     "createdAt": "2026-08-09T00:00:00Z",
     "totalTasks": 6,
-    "completedTasks": 4,
+    "completedTasks": 5,
     "failedTasks": 0
   }
 }

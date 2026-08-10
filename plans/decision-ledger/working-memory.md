@@ -21,3 +21,5 @@ Cross-task knowledge. Every developer reads this before starting and updates it 
 *(This build dogfoods the feature it ships. Entry format per the plan-to-prd template being added in task-2: `[YYYY-MM-DD] ruling — docs affected: <paths> — status: open|folded`)*
 
 - [2026-08-09] `docs_are_claims` principle placed in AGENTS.md `[Expertise]` (next to `auto_load`), NOT `[Build Principles]` — profile-loading agents read [Expertise]; review.md concern 4 flagged this as builder's-call and the orchestrator ruled pre-dispatch — docs affected: build/AGENTS.md (task-1), plans/decision-ledger/prd.md — status: folded (encoded in task-1 AC)
+
+NOTHING_NOVEL — Task 1

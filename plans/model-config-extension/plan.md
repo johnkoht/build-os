@@ -1,58 +1,61 @@
 ---
 title: Model Config Extension
 slug: model-config-extension
-status: approved
+status: in-progress
 created: 2026-08-09
-has_pre_mortem: false
-has_review: false
-has_prd: false
+has_pre_mortem: true
+has_review: true
+has_prd: true
 ---
 
 # Model Config Extension
 
+> **Revised 2026-08-09** after cross-model review (opus, verdict: Revise — see review.md). Fork support was cut per builder decision: it had zero consumers (every build-os skill is interactive) and its tasks targeted a sync path that never executes on this machine. Cost control for interactive skills uses the proven body-level dispatch pattern instead (see commands/LEARNINGS.md). Fork is deferred to the backlog, triggered by a non-interactive skill actually existing.
+
 ## Problem
 
-The skill-model-config system (shipped 2026-07-08) writes `model:` frontmatter into materialized `~/.claude/commands/*.md`, but Claude Code now ignores that field for skills that run inline — the session model executes them anyway (confirmed against official docs: model-config.md, skills.md). Result: `/projects` ran on Fable despite `model: haiku` in its frontmatter. The frontmatter is only honored when a skill runs in a forked subagent (`context: fork`).
+The skill-model-config system (shipped 2026-07-08) writes `model:` frontmatter into materialized `~/.claude/commands/*.md`, but Claude Code ignores that field for skills that run inline — the session model executes them anyway (confirmed against official docs: model-config.md, skills.md). Result: `/projects` ran on Fable despite `model: haiku` in its frontmatter.
 
-Separately, the config has no coverage for subagent roles. `/build` and `/ship` dispatch orchestrator/developer/reviewer/gitboss subagents with no model override, so they all inherit the parent skill's model — and those role subagents are where most of a `/ship` run's tokens are actually burned.
+The effective cost lever is subagent dispatch: the Agent tool's per-invocation `model` parameter IS honored. A hotfix (merged 2026-08-09) applied this to `/projects` by hand. But the config has no coverage for subagent *roles* — `/build`, `/ship`, `/hotfix`, and `/plan-to-prd` dispatch orchestrator/developer/reviewer/gitboss/product-manager subagents with no model override, so they all inherit the session model — and those role subagents are where most of a `/ship` run's tokens are actually burned.
 
-A hotfix (in flight on a separate branch) patches `projects.md` to delegate its scan work to a haiku subagent in the skill body. That's a stopgap for one skill; this plan makes the config system effective again across the board.
+Also: `fable` is not in the CLI's model allowlist (predates the Claude 5 family), and the docs still imply `model:` frontmatter controls inline skills.
 
 ## Goal
 
-Setting a model in `config.yaml` reliably controls what actually burns tokens: forked skills run on their configured model, and every role subagent dispatched by `/build`/`/ship`/`/hotfix` runs on its configured model. Fable is a valid config value. The docs tell the truth about inline skills.
+Every role subagent dispatched by build-os skills runs on the model configured in `config.yaml` (project over global), with a fallback that can never break a build. `fable` is a valid config value. The docs tell the truth about inline skills and document the two working cost-control patterns.
 
 ## Approach
 
-Three mechanisms, all building on the existing `bin/build-config` CLI and layered YAML (project `.build/config.yaml` over global `~/.claude/build/config.yaml`):
+**Role models resolved at dispatch time — no new synced files.** Add a `roles:` section to config.yaml and a `build-config role <name>` subcommand that prints the resolved model. Skills resolve the role's model via the PATH-installed CLI and pass it as the Agent tool's `model` parameter. This deliberately avoids syncing `model:` into `~/.claude/build/agents/*.md`: those role files are prompt personas (Context Stack Layer 3), not harness agent definitions — frontmatter there is inert — and `~/.claude/build` is a live symlink into the repo, so writing user-specific values would commit personal config. Dispatch-time resolution means no second managed-file target, no hand-edit protection surface, no removal-path CRUD bugs.
 
-**1. Fork support for non-interactive skills.** Extend the `skills:` config entry to accept a mapping form — `projects: {model: haiku, fork: true, agent: Explore}` alongside the existing scalar shorthand. When `fork: true`, sync emits `context: fork`, `agent:`, and `background: false` into the materialized command frontmatter, which is the only way the harness honors `model:`. Fork is strictly opt-in per skill: most build-os skills are interactive (approval gates, propose-then-apply flows) and must stay inline — a forked subagent cannot pause for user input. Nothing gets forked by default.
+**Pinned semantics (from review):**
 
-**2. Role models resolved at dispatch time — no new synced files.** Add a `roles:` section to config.yaml (`orchestrator`, `developer`, `reviewer`, `gitboss`, `product-manager`) and a `bin/build-config role <name>` subcommand that prints the resolved model (project > global > `inherit`). `/build`, `/ship`, and `/hotfix` get a one-line dispatch rule: resolve the role's model via the CLI and pass it as the Agent tool's `model` parameter — which the harness does honor for subagents. This deliberately avoids syncing `model:` into `~/.claude/build/agents/*.md`: those role files are prompt personas (Context Stack Layer 3), not harness agent definitions, so frontmatter there is inert — and `~/.claude/build` is a live symlink into the repo, so writing user-specific values into it would commit personal config. Dispatch-time resolution means no second managed-file target, no hand-edit protection, no removal-path CRUD bugs (the exact bug class from the last plan's mid-task fix). If the CLI is unavailable (no pyyaml), dispatch falls back to `inherit` with a one-line warning — never blocks a build.
+- Two allowlists: `KNOWN_MODELS` (config vocabulary, includes `inherit`) and `DISPATCHABLE_MODELS = KNOWN_MODELS - {"inherit"}` (legal Agent-tool values). `role` validates its output against `DISPATCHABLE_MODELS` before printing, so a config typo surfaces at resolution time, not as a tool error mid-build.
+- Roles do NOT fall back to `default_model` (that's skill vocabulary). Precedence: project `roles.<name>` > global `roles.<name>` > unset. Unset, unknown role, missing pyyaml, or any CLI failure all resolve to: print `inherit`, warn on stderr, exit 0.
+- The dispatch rule in skills is verbatim: run bare `build-config role <name>` (PATH-installed by install.sh — the repo-relative `bin/build-config` does not exist in project worktrees); if the command is not found, exits non-zero, or prints `inherit` → **omit the `model` parameter entirely** (Agent tool has no `inherit` value; passing it would hard-fail the dispatch). Otherwise pass the output as the Agent tool's `model` parameter.
+- Role subagent completion reports gain a `Model:` line so drift (a session forgetting the rule) is visible in every build-log.
 
-*Considered and rejected:* converting role personas into real `.claude/agents/` definitions (harness-honored `model:` frontmatter). It's the "native" mechanism but a larger refactor — moves the Context Stack composition into agent definitions, changes how Layer 4 profiles attach, and creates another materialization/sync surface. Revisit if dispatch-time resolution proves clunky.
+*Considered and rejected:* converting role personas into real `.claude/agents/` definitions (harness-honored `model:` frontmatter). Larger refactor — moves Context Stack composition into agent definitions, changes Layer 4 attachment, creates another materialization surface. Revisit if dispatch-time resolution proves clunky.
 
-**3. Housekeeping.** Add `fable` to `KNOWN_MODELS`. Update AGENTS.md `[Config]` and `internals.md#config` to state plainly: inline skills always run on the session model; `model:` frontmatter only works via fork or subagent dispatch; the mitigation for interactive skills is configured role models (most tokens) or `/model` before invoking (the thin orchestration layer).
+**Housekeeping.** Add `fable` to `KNOWN_MODELS`; make did-you-mean hints deterministic (`sorted()`). Update AGENTS.md `[Config]` and `internals.md#config`: inline skills always run on the session model; the two working patterns are (a) body-level Agent dispatch with explicit model (interactive skills — reference the commands/LEARNINGS.md entry, don't duplicate it) and (b) configured role models (this plan). Note that `/projects` cleanup verifiers stay hardcoded `haiku` deliberately.
 
-**Explicit non-goal:** splitting `/projects` table mode into a separate forkable skill. The hotfix's body-level haiku delegation already gets the economics; a mode split adds command surface for marginal gain. Reconsider only if the delegation pattern proves unreliable.
+**Explicit non-goals:** fork support (`context: fork` emission) — backlogged until a non-interactive skill exists to consume it; splitting `/projects` table mode into a forkable skill; editing the live `~/.claude/build/config.yaml` during the build (post-merge user step — a worktree edit would silently no-op through the symlink).
 
 ## Tasks
 
-1. **Add `fable` to model allowlist** — extend `KNOWN_MODELS` in `bin/build-config`, verify validation + "did you mean" hints still work, extend `self-test`.
-2. **Mapping form for `skills:` entries** — parse `{model, fork, agent}` alongside scalar shorthand; validate `agent` values; scalar and mapping forms coexist in one file.
-3. **Fork emission in sync** — `_build_managed_content` emits `context: fork` / `agent:` / `background: false` when configured; hand-edit compare stays correct for both generated shapes; removal path (fork flag deleted from config) regenerates without the fork lines — explicit test for this, per the last plan's learnings.
-4. **`roles:` config section + `role` subcommand** — schema, precedence (project > global > inherit), `bin/build-config role <name>` prints resolved model, `show` includes a roles table, graceful no-pyyaml fallback.
-5. **Dispatch rule in skills** — edit `commands/build.md`, `ship.md`, `hotfix.md`: before dispatching a role subagent, resolve its model via the CLI and pass it as the Agent tool `model` parameter; include the fallback-to-inherit behavior.
-6. **Docs** — AGENTS.md `[Config]` block and `internals.md#config`: inline-ignore behavior, fork mechanism, roles resolution, updated precedence chain.
-7. **`config.yaml.example` + live config update** — document the new sections with rationale comments; set sensible starting values (roles: sonnet for developer/orchestrator/reviewer, haiku for gitboss).
-8. **Verification** — extend `self-test` fixtures for mapping-form round-trip; scratch-prefix run (`BUILD_OS_CLAUDE_HOME`) covering sync with fork on/off and role resolution; manual live-session checklist (fork actually switches model, dispatched role reports its model).
+1. **Allowlists + fable** — **File:** `bin/build-config`. Add `fable` to `KNOWN_MODELS`; add `DISPATCHABLE_MODELS = KNOWN_MODELS - {"inherit"}`; change `list(KNOWN_MODELS)` → `sorted(KNOWN_MODELS)` in `validate_model` for deterministic hints. ACs (all under `BUILD_OS_REPO`/`BUILD_OS_CLAUDE_HOME` scratch prefixes): `default_model: fable` validates; `fabel` → "did you mean fable" deterministically; a copy of the current live global config resolves identically pre/post change; `self-test` passes.
+2. **`roles:` section + `role` subcommand** — **File:** `bin/build-config`. Parse optional `roles:` mapping (scalar values only) from both config layers; `build-config role <name>` prints the resolved model. ACs: exact stdout/stderr/exit-code for: configured role (prints model, exit 0); project overrides global; unset role → `inherit` + stderr warning, exit 0; unknown role name → same; value not in `DISPATCHABLE_MODELS` (e.g. `sonnett`, or literal `inherit` configured) → `inherit` + warning naming the bad value, exit 0; pyyaml missing → `inherit` + install-hint warning, exit 0. `show` gains a roles table; `show` with no roles configured prints nothing extra. `self-test` passes.
+3. **Dispatch rule in skills** — **Files:** `commands/build.md`, `commands/ship.md`, `commands/hotfix.md`, `commands/plan-to-prd.md`. Inside each dispatch step (where the subagent prompt is assembled, not a preamble): the verbatim rule from Approach (bare `build-config role <name>`; not-found/non-zero/`inherit` → omit the param). Extend the completion-report contract in build.md Step 4 with a `Model:` line, and add the same line to the report templates in `build/agents/{developer,reviewer,orchestrator,gitboss,product-manager}.md`. ACs: grep confirms rule text in all four command files at the dispatch step; grep confirms `Model:` in build.md Step 4 and all five personas; no other sections modified (diff review).
+4. **Docs** — **Files:** `build/AGENTS.md` `[Config]` block, `build/internals.md#config`. Canonical precedence chain updated in internals.md only (skills chain unchanged; roles chain added), AGENTS.md summary line points to it. Document: inline-ignore behavior (pointer to commands/LEARNINGS.md entry — no duplication), the two cost-control patterns, roles-don't-use-default_model, the omit-param fallback, deliberate hardcoded-haiku verifiers in /projects, fork deferral. AC: exactly one precedence chain exists across the three doc surfaces (grep); no contradiction between AGENTS.md summary and internals.md.
+5. **config.yaml.example** — **File:** `build/config.yaml.example`. Add commented `roles:` section with rationale (developer/orchestrator/reviewer: sonnet, gitboss: haiku, product-manager: opus as suggested starting values); note roles ignore `default_model`. AC: uncommenting the section in a scratch config makes `role developer` print `sonnet`; example parses clean. Live `~/.claude/build/config.yaml` is NOT touched in-build (see non-goals).
+6. **Verification artifacts** — **File:** `plans/model-config-extension/verification-manual.md`. Post-merge user steps: (1) edit live global config: add `roles:` section; (2) `rm ~/.claude/commands/{build,ship,hotfix,plan-to-prd}.md && build-config sync --global` (body edits don't propagate otherwise — established gotcha); (3) live-session check: run a `/hotfix` or `/build` dispatch and confirm the completion report's `Model:` line shows the configured model; (4) `build-config role developer` from a non-build-os directory resolves via PATH. AC: file exists with these steps; ship report repeats step 2.
 
 ## Risks
 
-- **Harness behavior drift**: fork/`model:` semantics were verified against docs today but Claude Code moves fast. Mitigation: the manual verification checklist includes a live-session check; docs cite the source pages so future drift is diagnosable.
-- **Hand-edit false positives after fork emission changes generated content**: existing materialized files will differ from newly generated shapes on first re-sync. Mitigation: task 3 explicitly tests the transition; sync messaging tells the user this is expected once and `--force` is safe here.
-- **Dispatch rule is prompt-enforced, not harness-enforced**: a skill could forget to pass the model param. Mitigation: the rule lives in each skill's dispatch step (the same place the subagent prompt is built), and role subagent completion reports include the model they ran on so drift is visible.
-- **CLI dependency at dispatch time (pyyaml)**: mitigation is the explicit `inherit` fallback — a missing dependency degrades to today's behavior, never blocks.
-- **Overlap with the in-flight projects.md hotfix**: this plan touches `commands/build.md`/`ship.md`/`hotfix.md` but not `projects.md`. No file conflict; the hotfix's delegation pattern stays as-is per the non-goal.
+- **Dispatch rule is prompt-enforced, not harness-enforced**: a future session could skip it. Mitigation: rule lives inside each dispatch step; `Model:` report line makes drift visible; internals.md documents the failure mode.
+- **Live-state contamination during build**: any AC running the CLI uses `BUILD_OS_REPO`/`BUILD_OS_CLAUDE_HOME` scratch prefixes — never bare `sync --global` from the worktree, never editing live config through the symlink (silent no-op). Embedded in every CLI task AC.
+- **Propagation**: command-body edits are inert until the user's post-merge rm+re-sync (verification-manual step; repeated in ship report).
+- **Backward compat**: existing scalar `skills:` entries and the live global config must resolve identically pre/post (task 1 AC); `roles:` is purely additive.
+- **Harness drift**: Agent-tool model enum or frontmatter behavior may change again; docs cite sources, and the `Model:` report line gives a live signal if dispatch overrides stop working.
 
 On approval → /approve → /ship model-config-extension

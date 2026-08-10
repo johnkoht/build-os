@@ -1,0 +1,100 @@
+{
+  "name": "model-config-extension",
+  "branchName": "feature/model-config-extension",
+  "goal": "Role subagents dispatched by build-os skills run on models configured in config.yaml, resolved at dispatch time via `build-config role <name>` with a never-blocks fallback; fable joins the allowlist; docs document why inline model: frontmatter is inert.",
+  "userStories": [
+    {
+      "id": "task-1",
+      "title": "Allowlists + fable",
+      "description": "Add fable to KNOWN_MODELS; add DISPATCHABLE_MODELS = KNOWN_MODELS - {inherit} as a distinct documented constant; sorted(KNOWN_MODELS) in validate_model for deterministic hints. File: bin/build-config. Read first: bin/build-config (full), memory/entries/2026-07-08_skill-model-config-learnings.md, plans/model-config-extension/review.md (Concerns 5,6,11). All verification under BUILD_OS_REPO/BUILD_OS_CLAUDE_HOME scratch prefixes.",
+      "acceptanceCriteria": [
+        "Scratch config with default_model: fable passes sync --global validation, exit 0",
+        "default_model: fabel fails with hint containing 'fable', non-zero exit without --force; hint identical across 3 runs",
+        "Current example + live-global config content copied to scratch produce identical `show` output pre/post change",
+        "build-config self-test passes"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-2",
+      "title": "roles: section + role subcommand",
+      "description": "Parse optional roles: mapping (scalar values) from both layers; `build-config role <name>` resolves project > global > unset with NO default_model/task_models fallback; validate output against DISPATCHABLE_MODELS before printing; all failure modes (unset, unknown role, bad value, missing pyyaml) print 'inherit' to stdout + one stderr warning, exit 0; `show` gains a roles table when roles configured. File: bin/build-config. Read first: resolve_model/load_yaml_file/cmd_show/build_parser in bin/build-config, review.md Concerns 2/5/6, plan.md Pinned semantics. Scratch prefixes mandatory.",
+      "acceptanceCriteria": [
+        "Global roles {developer: sonnet}: `role developer` prints 'sonnet', empty stderr, exit 0",
+        "Project roles {developer: haiku} over global sonnet: prints 'haiku', exit 0",
+        "Unset role: stdout 'inherit', one stderr warning, exit 0",
+        "Bad value (sonnett): stdout 'inherit', stderr names 'sonnett', exit 0",
+        "Explicit roles {developer: inherit}: stdout 'inherit', exit 0, no bad-value warning",
+        "Missing pyyaml simulation: stdout 'inherit', stderr install hint, exit 0",
+        "`show` with roles prints role/model/source-layer table; without roles byte-identical to pre-change",
+        "self-test passes"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-3",
+      "title": "Dispatch rule in skills + Model: report line",
+      "description": "Insert verbatim dispatch rule (bare `build-config role <role>`; not-found/non-zero/'inherit' -> omit the Agent tool model parameter; else pass value) inside each dispatch step of commands/build.md (developer, reviewer, orchestrator), ship.md (orchestrator 4.2, gitboss 5.7), hotfix.md, plan-to-prd.md (or record no-dispatch-site in working-memory.md and drop it). Add Model: line to build.md Step 4 completion-report contract and all five build/agents/*.md persona report templates. Read first: all nine target files, commands/LEARNINGS.md model-frontmatter entry, plan.md Pinned semantics.",
+      "acceptanceCriteria": [
+        "grep 'build-config role' matches build.md, ship.md, hotfix.md, plan-to-prd.md (or 3 + working-memory note)",
+        "grep 'bin/build-config role' across the four files matches nothing",
+        "Each rule occurrence contains 'omit' and names all three fallback triggers",
+        "grep 'Model:' >=1 in build.md Step 4 and each of the five persona files",
+        "Diff contains no hunks outside dispatch steps, report contracts, persona report templates"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-4",
+      "title": "Docs: canonical config chain + patterns",
+      "description": "internals.md#config becomes the single precedence reference (skills chain unchanged + new roles chain, no default_model participation); document inline-ignore behavior (pointer to commands/LEARNINGS.md, no duplication), the two cost-control patterns, omit-param rationale, hardcoded-haiku /projects verifiers, fork deferral. AGENTS.md [Config] summary mentions roles, points to internals, restates no chain. Files: build/AGENTS.md [Config] block, build/internals.md#config. Read first: both sections, commands/LEARNINGS.md entry, plan.md Approach.",
+      "acceptanceCriteria": [
+        "Exactly one full precedence chain across AGENTS.md + internals.md (in internals.md)",
+        "AGENTS.md [Config] line mentions roles, contains no numbered chain",
+        "internals.md contains omit-fallback rule and a pointer to commands/LEARNINGS.md; LEARNINGS phrase not duplicated",
+        "AGENTS.md diff confined to [Config] block"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-5",
+      "title": "config.yaml.example roles section",
+      "description": "Commented-out roles: section in build/config.yaml.example matching existing comment style: dispatch-time resolution, no default_model fallback, unset -> session model; suggested values developer/orchestrator/reviewer sonnet, gitboss haiku, product-manager opus with one-line rationales. Never touch build/config.yaml (live symlinked user config). Read first: config.yaml.example (full), task-2 implementation.",
+      "acceptanceCriteria": [
+        "Scratch copy with roles uncommented: `role developer` prints 'sonnet', exit 0",
+        "Fully-commented example: `role developer` prints 'inherit', exit 0",
+        "git diff for this task touches only build/config.yaml.example",
+        "self-test passes"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    },
+    {
+      "id": "task-6",
+      "title": "verification-manual.md",
+      "description": "Post-merge manual checklist: (1) add roles: to live ~/.claude/build/config.yaml; (2) rm ~/.claude/commands/{build,ship,hotfix,plan-to-prd}.md && build-config sync --global; (3) live dispatch shows Model: line with configured model; (4) build-config role developer resolves via PATH from outside build-os. File: plans/model-config-extension/verification-manual.md. Read first: plan.md task 6, memory/entries/2026-07-21_context-diet-learnings.md (sync gotcha wording).",
+      "acceptanceCriteria": [
+        "File exists with four copy-pasteable steps (real commands, no placeholders except user's model choices)",
+        "Step 2 lists exactly the command files edited in task-3"
+      ],
+      "status": "pending",
+      "passes": false,
+      "attemptCount": 0
+    }
+  ],
+  "metadata": {
+    "createdAt": "2026-08-09T00:00:00Z",
+    "totalTasks": 6,
+    "completedTasks": 0,
+    "failedTasks": 0
+  }
+}

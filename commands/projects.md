@@ -6,7 +6,8 @@ bucket: mechanical
 
 # Projects
 
-Print a portfolio view of every plan under `plans/` (and `plans/archive/`): one grouped,
+Print a portfolio view of every plan under `plans/` (and the archive dir — `plans/archive/`, or `plans/_archive/` in
+projects that use that name): one grouped,
 readable table answering "what's in flight, what's done, what's stale?" at a glance.
 
 **This command is strictly read-only.** It runs cheap shell checks, assembles a table, and
@@ -69,11 +70,15 @@ platform); `jq` is optional.
 
 Use `find`, not a shell glob — a bare `plans/archive/*/` glob **aborts the loop in zsh**
 (`no matches found`) when the archive dir is absent, before any `[ -d ]` guard can run. `find`
-with stderr suppressed skips a missing `plans/archive/` silently in any shell:
+with stderr suppressed skips a missing `plans/archive/` silently in any shell.
+
+Some projects name the archive `plans/_archive/` instead. Accept either name: enumerate both,
+and exclude both from the top-level pass so the archive dir itself never renders as a
+`⚠️ empty/stub` plan row:
 
 ```bash
-{ find plans -mindepth 1 -maxdepth 1 -type d
-  find plans/archive -mindepth 1 -maxdepth 1 -type d 2>/dev/null
+{ find plans -mindepth 1 -maxdepth 1 -type d -not -name archive -not -name _archive
+  find plans/archive plans/_archive -mindepth 1 -maxdepth 1 -type d 2>/dev/null
 } | while read -r d; do
   slug=$(basename "$d")
   echo "$slug :: $d"
@@ -368,15 +373,17 @@ On approval → /approve → /ship {new-slug}
 ### Archive mechanics
 
 For each `archive-candidate` (terminal status, verifier-confirmed):
-- Create `plans/archive/` on first use.
-- `git mv plans/{slug} plans/archive/{slug}` — move the **whole** directory.
+- Use the project's existing archive dir — `plans/_archive/` if that is what the project
+  already has, else `plans/archive/` (create `plans/archive/` on first use). Never start a
+  second archive dir alongside an existing one.
+- `git mv plans/{slug} plans/{archive-dir}/{slug}` — move the **whole** directory.
 - Leave frontmatter `status` at its terminal value (`shipped`/`superseded`) — the move is the
   archival signal, not a status change.
 - **Reference-grep before moving:** `grep -rn "plans/{slug}" memory/ plans/` (a moved slug's old
   path may be referenced by memory entries or another plan's `parent_plan:`/`parent_prd:` link).
   Include any needed path/link updates in the same proposal + commit.
 
-`/projects` already collapses `plans/archive/*` into a single count line (`/projects all` expands
+`/projects` already collapses the archive dir's contents into a single count line (`/projects all` expands
 them), so archived plans stay visible as a summary without cluttering the working set.
 
 ### Proposal + apply format
@@ -397,7 +404,7 @@ Present ONE consolidated, diff-style change set grouped by action:
 - [{source-slug}] "{open item}" → propose extract as plans/{new-slug}/  (draft, parent_plan: {source-slug})
 
 ### Archive moves  (bulk-approve)
-- git mv plans/{slug} → plans/archive/{slug}   (+ ref updates: {files})
+- git mv plans/{slug} → plans/{archive-dir}/{slug}   (+ ref updates: {files})
 
 ### Stub dispositions  (per-item)
 - context-diet-globals: empty stub — keep / delete?  (delete needs explicit approval)

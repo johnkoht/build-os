@@ -25,7 +25,7 @@
 - Do not modify real global installations or stage unrelated main-checkout changes.
 - Original main HEAD: 9bb1d00. Initial unrelated dirty-file hashes: /var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-ship-baseline-c1zk__je/unrelated-files.json.
 - No .build expertise profiles exist. Read component LEARNINGS and shipped code instead.
-- Legacy sonnet role preference is not a supported model override in this runtime; inherit rather than invent a mapping. User explicitly requested GPT-6.1 Sol for independent review.
+- User correction: explicitly use gpt-6.1-sol for ALL build subagents (orchestrator, developers, reviewers). Do not inherit Astra for building. This is a current-run model preference, not a change to portable config fallback semantics.
 - A native managed worktree is available; its returned path must be used in every implementation tool call.
 
 ## Shared Utilities Created
@@ -41,7 +41,7 @@
 
 ## Decision Ledger
 
-No open builder rulings. Review refinements were folded into plan/PRD before execution.
+- [2026-11-01] Use GPT-6.1 Sol for building as well as reviews; Astra is unnecessary for build subagents — docs affected: prd.md execution contract, working-memory.md, build-log.md, task-3-prompt.md — status: folded. Earlier task reports retain their historical model provenance.
 
 ## Task 3 configuration handoff
 
@@ -54,4 +54,4 @@ No open builder rulings. Review refinements were folded into plan/PRD before exe
 
 ### Task3 R1 correction
 
-Both selected project/global mapping scopes must validate before either resolver returns an override, even when the project selects a concrete model or inherit. ConfigResolutionError preserves candidate/source only for diagnostics; role dispatch always inherits on shape errors. Diagnostics enumerate skills/roles independently, retain all five roles and explicit per-entry error/effective fields, and cannot lose role results because no project skill default exists. The 80-case production matrix failed before the fix and passes after it. Final gates: 60 tests, 92 hook assertions, 2 fixtures, compile/whitespace. Re-review pending.
+Both selected project/global mapping scopes must validate before either resolver returns an override, even when the project selects a concrete model or inherit. ConfigResolutionError preserves candidate/source only for diagnostics; role dispatch always inherits on shape errors. Diagnostics enumerate skills/roles independently, retain all five roles and explicit per-entry error/effective fields, and cannot lose role results because no project skill default exists. The 80-case production matrix failed before the fix and passes after it. Final gates: 60 tests, 92 hook assertions, 2 fixtures, compile/whitespace. Independent Sol re-review APPROVED with 16 additional production CLI cases; Task3 accepted after one iteration.

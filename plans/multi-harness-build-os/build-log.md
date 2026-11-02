@@ -8,7 +8,7 @@
 - Preserve existing unrelated modifications: `CLAUDE.md`, `build/hooks/LEARNINGS.md`, `build/hooks/README.md`, `build/hooks/isolation-guard.sh`; untracked hook pause/PII files and `plans/memory-budget-check/`. Never stage these in the planning artifact commit.
 - Development and tests must use isolated worktree and scratch installation/config roots. No real global sync/install/activation.
 - Native Claude EnterWorktree is unavailable in this runtime. A native Codex managed-worktree tool is available; use it with explicit artifact-commit HEAD, then run all implementation tools with the returned workspace path. This preserves `/ship` isolation rather than skipping the workflow.
-- Legacy role resolver returned `sonnet` for orchestrator/reviewer, which is not a valid runtime model override here. Do not invent a mapping; inherit runtime model unless an explicitly requested supported model is used. GPT-6.1 Sol remains the user-requested independent review model.
+- Legacy role resolver returned `sonnet` for orchestrator/reviewer, which is not a valid runtime model override here. Initial dispatch inherited the runtime for developers/orchestration and explicitly used GPT-6.1 Sol for review. Superseded by the builder correction recorded below: all build roles now explicitly use GPT-6.1 Sol.
 
 ## Phase 1 — Pre-build
 
@@ -38,6 +38,10 @@ Task 2 implementation `925828e`: 31 tests, 92 hook assertions, two config fixtur
 
 [DONE:2] Task 2 approved after one iteration. Commits `925828e` + `f999221`; independent Sol verified 34 tests, 92 hook assertions, two config fixtures, compilation/whitespace. Native metadata validates before any generated-target mutation. PRD consistent: 2/8 complete. Task 3 context preparation starts.
 
+## Builder Model Correction
+
+User clarified that Astra is unnecessary for building and Sol is sufficient. Interrupted inherited-model orchestrator and Task 3 developer before Task 3 source edits (only task prompt changed). Tasks 1–2 remain committed/accepted. Replacement orchestration, development, and review all explicitly use `gpt-6.1-sol`; this does not alter the library's portable model-fallback contract. Continue Task 3 from its approved sanity check and existing prompt.
+
 ## Task 3 implementation — independent review pending
 
 Extended build-config with neutral roots/config, explicit adapter selectors, scoped native model validation, robust role/skill resolution and read-only diagnostics. Preserved no-selector Claude behavior, parser/serializer, native metadata pre-publication checks and custom instructions. Personal conflicts fail safely; unsupported Codex/Pi generation does not write Claude outputs. Configured catalog membership remains separate from observed model identity.
@@ -49,3 +53,5 @@ Reflection: production CLI fixtures cover shapes, precedence, selectors and conf
 ### Task3 independent review R1 correction
 
 First review requested iteration: project overrides bypassed malformed global mapping validation while diagnostics blocked or lost entries. Established 80 failing CLI matrix subcases before fixing. Both chains now validate all selected scopes before success; diagnostic entry handling preserves candidate/source/error and effective inherit for all roles. Final correction gates: 60/60 unittest methods, 92/92 hook assertions, 2/2 round-trip fixtures, compilation and whitespace passed. Logs: /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task3-r1-gates-sz7nwceu. No live changes or PRD completion stamp; independent re-review pending.
+
+[DONE:3] Task3 approved after one iteration. Commits `3acf180` + `a1b2e25`; independent Sol re-review passed 60 tests, 92 hook assertions, two round-trip fixtures, compilation/whitespace, and 16 additional production CLI cases. Both selected config scopes validate before override resolution; diagnostics retain candidate/source/error and agree with dispatch. PRD Markdown/JSON consistent: 3/8 complete. All new build roles use explicit GPT-6.1 Sol. Task4 prompt prepared for sanity review.

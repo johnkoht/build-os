@@ -6,7 +6,7 @@ One Build OS process and artifact model across Claude Code, Codex and Pi, with t
 
 ## Execution Contract
 
-Use full `/ship` then `/build`; only isolated worktree source edits. Execute tasks sequentially with reviewer pre-work sanity checks, developer implementation, independent post-work review, and recorded tests/commits. Do not invent runtime success when credentials or native support are unavailable. Preserve existing dirty main-worktree changes. Native Claude tools/model aliases are unavailable here; use documented Codex equivalents and inherited supported models, with the user-requested Sol independent reviewer.
+Use full `/ship` then `/build`; only isolated worktree source edits. Execute tasks sequentially with reviewer pre-work sanity checks, developer implementation, independent post-work review, and recorded tests/commits. Do not invent runtime success when credentials or native support are unavailable. Preserve existing dirty main-worktree changes. Native Claude tools/model aliases are unavailable here; use documented Codex equivalents and explicitly select gpt-6.1-sol for orchestration, development, and review per the builder's model correction. Do not inherit Astra for build work.
 
 ## Memory Synthesis
 
@@ -55,6 +55,8 @@ Keep commands/ as canonical workflows and build/ as shared roles/standards. Move
 - Touched stale dev/work/plans and worktree-recommended instructions are reconciled; source lint plus fixture generation verifies bodies/reference wiring rather than just file presence.
 
 ### task-3: Add neutral configuration, paths and diagnostics
+
+**Status:** complete; independent review approved after one iteration. Implementation: `3acf180`, correction: `a1b2e25`.
 
 **File:** `bin/build-config`, `build/config.yaml.example`, `build/internals.md`, `adapters/`, `tests/`
 

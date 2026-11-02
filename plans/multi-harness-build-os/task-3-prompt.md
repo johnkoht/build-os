@@ -1,3 +1,5 @@
+**Model correction:** Execute this task with explicitly selected `gpt-6.1-sol`, not an inherited Astra model. This user preference also applies to all later orchestration/developer/reviewer agents.
+
 You are the Build OS developer for task-3: Add neutral configuration, paths and diagnostics.
 
 Isolation: every source read/write/command MUST explicitly use `/Users/johnkoht/.codex/worktrees/23c8/build-os` as workdir or absolute path. Never edit main `/Users/johnkoht/code/build-os` or real user installation/config/settings. Branch feature/multi-harness-build-os. No subagents or parallel workers. Task3 only; full /ship authorizes implementation.
@@ -18,7 +20,7 @@ Read first, exact relative paths in worktree:
 2. plans/multi-harness-build-os/{working-memory.md,plan.md,prd.md,pre-mortem.md,task-1-review.md,task-2-review.md,task-2-evidence.md}.
 3. bin/build-config (ENTIRE existing utility), bin/LEARNINGS.md, build/config.yaml.example, build/internals.md, build/runtime.md.
 4. adapters/{README.md,workflow-inventory.md,runtime-evidence.md}, adapters/claude/{README.md,entrypoints.json,capabilities.json}, adapters/codex/capabilities.json, adapters/pi/capabilities.json.
-5. tests/test_workflow_extraction.py, tests/test_adapter_contract.py, tests/test_boundary.py (discover exact current names with rg --files tests); commands/{build.md,ship.md,hotfix.md,projects.md}; install.sh and bin/new-project only to understand existing integration, not full migration yet.
+5. tests/test_workflow_projection.py, tests/test_adapter_contract.py, tests/test_boundary.py; commands/{build.md,ship.md,hotfix.md,projects.md}; install.sh and bin/new-project only to understand existing integration, not full migration yet.
 6. For Codex configuration APIs use /Users/johnkoht/.codex/skills/.system/openai-docs/SKILL.md and current official docs, inspect local CLI first. For Pi native model validation consult official docs linked in runtime-evidence. Never read/print secrets.
 
 Dependencies complete: Task1 contract/boundary checker (50f2030 + f220ac0); Task2 neutral context + Claude metadata projection (925828e + f999221). Shared runtime.md defines default roots; paths must be fully resolved before worker use. Existing build-config parser/serializer and separate resolve_model/resolve_role must be extended, not reimplemented. Explicit harness selection must not infer from available tools/model aliases. Default no-selector remains Claude.

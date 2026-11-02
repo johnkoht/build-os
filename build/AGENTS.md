@@ -1,8 +1,8 @@
 # Build OS — Agent Operating Instructions
 
-> System awareness for build mode agents.
-> For coding standards and quality gates, see `~/.claude/build/standards/build-standards.md`.
-> For personal preferences and corrections, see `~/.claude/build/memory/collaboration.md`.
+> System awareness for build mode agents. Resolve `BUILD_OS_HOME` to an absolute root (default `$HOME/.local/share/build-os`), then read `$BUILD_OS_HOME/build/runtime.md` for personal-path defaults and explicit adapter selection.
+> For coding standards and quality gates, see `$BUILD_OS_HOME/build/standards/build-standards.md`.
+> For personal preferences and corrections, see `$BUILD_OS_CONFIG_HOME/collaboration.md`.
 
 ---
 
@@ -19,13 +19,13 @@
 |zero_context_switching:When given a bug, fix it via /hotfix — point at logs/errors/failing tests, then resolve. Don't ask for hand-holding. Features still route through /plan → /approve → /ship.
 |elegance_balanced:For non-trivial changes, ask "is there a more elegant way?" For simple fixes, don't over-engineer. Challenge your own work before presenting.
 |self_improve:After ANY correction, update nearest LEARNINGS.md with the pattern. Ruthlessly iterate until mistake rate drops.
-|decision_writeback:When a builder ruling supersedes or refines a documented rule, grep PROFILE.md / LEARNINGS.md / project CLAUDE.md for EVERY statement of the old rule and update them ALL in the same turn, dating the ruling. Never assume a rule lives in one place — partial write-back leaves stale lines agents will later quote as ground truth.
-|isolation_gate:NEVER edit source in the main-repo checkout. After a plan is approved, route through /ship (or /ship lite) — that gives isolation AND review AND a PRD. A hand-made worktree is NOT a substitute (skips review/PRD). Beginning ad-hoc implementation on main after approval is a protocol violation. Allowed on main: plans/, memory/, LEARNINGS.md.
-|one_task_one_subagent:Use subagents liberally for research/exploration/parallel work. Keep each focused on a single task.
+|decision_writeback:When a builder ruling supersedes or refines a documented rule, grep PROFILE.md / LEARNINGS.md / project AGENTS.md (or existing CLAUDE.md) for EVERY statement of the old rule and update them ALL in the same turn, dating the ruling. Never assume a rule lives in one place — partial write-back leaves stale lines agents will later quote as ground truth.
+|isolation_gate:NEVER edit source in the main-repo checkout. After a plan is approved, route through /ship (or /ship lite) — that gives isolation AND review AND a PRD. A hand-made worktree is NOT a substitute (skips review/PRD). Beginning ad-hoc implementation on main after approval is a protocol violation. Allowed metadata on main: plans/, memory/, .build/, LEARNINGS.md; approved context cleanup keeps its scoped exception. This never permits source edits outside isolation.
+|one_task_one_subagent:Use focused subagents for research and execution. Run workers sequentially in a codebase; keep each focused on a single task.
 
 [Roles]|behavioral definitions for subagent personas
-|global:~/.claude/build/agents/{role}.md — available in every project
-|project:project-local .build/agents/{role}.md — custom personas for this project (declare in project CLAUDE.md)
+|global:$BUILD_OS_HOME/build/agents/{role}.md — available in every project
+|project:project-local .build/agents/{role}.md — custom personas for this project (declare in project AGENTS.md (or existing CLAUDE.md))
 |orchestrator:Sr. Eng Manager — owns PRD execution, task breakdown, context assembly, holistic review
 |reviewer:Sr. Engineer — code review, AC verification, quality gates
 |developer:Task executor — implements one task from PRD
@@ -38,12 +38,12 @@
 |location:Each project provides its own profiles; none are global
 |frontmatter:Each PROFILE.md declares `domain`, `scope` (git-pathspec globs), and `last_validated` (date) — `/wrap` reads these to detect drift and staleness
 |bootstrap:Projects retrofitted with build-os start with empty `.build/expertise/` — run `/build-os-retrofit` to audit gaps and bootstrap profiles
-|auto_load:Before editing domain code, load ≤3 scope-matched PROFILE bodies (longest-glob wins); skip for docs-only / test-only / single-token edits, and skip silently if `.build/expertise/` is empty. Full trigger/skip/match/cap/fallback procedure → `~/.claude/build/internals.md#expertise-auto-load`.
+|auto_load:Before editing domain code, load ≤3 scope-matched PROFILE bodies (longest-glob wins); skip for docs-only / test-only / single-token edits, and skip silently if `.build/expertise/` is empty. Full trigger/skip/match/cap/fallback procedure → `$BUILD_OS_HOME/build/internals.md#expertise-auto-load`.
 |docs_are_claims:PROFILEs and LEARNINGS are claims to verify against shipped code, not uniformly-current ground truth — `last_validated` covers the file, not every line. When an AC or task quotes a documented rule, check the shipped code still agrees before relying on it.
 
-[Skills]|root:~/.claude/commands|bucket:planning|execution|mechanical declared per skill; drives task_models resolution in `bin/build-config`
+[Skills]|source:$BUILD_OS_HOME/commands|bucket:planning|execution|mechanical declared per skill; drives task_models resolution in `bin/build-config`
 |plan:{triggers:"/plan, plan this, let's plan, non-trivial work (3+ steps) in a build-os project",does:"Plan-mode replacement: explore read-only, discuss trade-offs, write plans/{slug}/plan.md (draft), end with keep-editing / /approve. Never auto-executes."}
-|approve:{triggers:"/approve (user-only — Claude cannot invoke)",does:"Mark the pending plan approved (status: approved) and print the next-step menu (/ship | /ship lite | /build)."}
+|approve:{triggers:"/approve (user-only — agents cannot invoke)",does:"Mark the pending plan approved (status: approved) and print the next-step menu (/ship | /ship lite | /build)."}
 |ship:{triggers:"/ship after plan approval, ship this plan, build autonomously, go ahead, build it, lgtm (after a plan)",does:"Full plan-to-merge workflow. Pre-mortem, review, PRD, worktree, build, wrap, merge — with intelligent gates."}
 |build:{triggers:"Execute this PRD, Build everything in prd.json, multi-task PRDs (3+)",does:"Autonomous PRD execution with Orchestrator + Reviewer. Includes pre-mortem, structured feedback, holistic review."}
 |hotfix:{triggers:"bug, fix, broken, not working, fix this, regression",does:"Structured bug fix process with diagnosis, implementation, review, and documentation."}
@@ -53,22 +53,22 @@
 |post-mortem:{triggers:"After PRD completion, Create the post-mortem, Extract learnings",does:"Systematic post-mortem: outcomes, learnings, memory entry."}
 |wrap:{triggers:"Before merge, Verify before ship, wrap up",does:"Pre-merge checklist: quality gates, uncommitted changes, memory entry, LEARNINGS.md, expertise profile drift, decision-ledger drain."}
 |build-os-retrofit:{triggers:"retrofit this project, my project missing profiles, bootstrap build-os here, audit my build-os setup",does:"Audit existing project for build-os gaps and bootstrap missing pieces — expertise profiles, memory/, CLAUDE.md wiring."}
-|cleanup:{triggers:"/cleanup, clean up my context/memory, compact MEMORY.md, my CLAUDE.md is bloated, groom the project",does:"Groom a project's own context files — compact a bloated MEMORY.md index, relocate reference material out of always-load CLAUDE.md, prune stale LEARNINGS/PROFILEs. Audits → shows diffs → applies on approval. Zero information loss."}
+|cleanup:{triggers:"/cleanup, clean up my context/memory, compact MEMORY.md, my CLAUDE.md is bloated, groom the project",does:"Groom a project's own context files — compact a bloated MEMORY.md index, relocate reference material out of always-load project guidance, prune stale LEARNINGS/PROFILEs. Audits → shows diffs → applies on approval. Zero information loss."}
 
 [Memory]|entry:memory/MEMORY.md (project-local)
-|personal:~/.claude/build/memory/collaboration.md (cross-project preferences)
-|before_work:scan memory/MEMORY.md + collaboration.md
+|personal:$BUILD_OS_CONFIG_HOME/collaboration.md (cross-project preferences)
+|before_work:scan memory/MEMORY.md + $BUILD_OS_CONFIG_HOME/collaboration.md
 |after_work:add entry to memory/entries/, update index
 |index_hygiene:MEMORY.md is an INDEX — one line per entry (date · slug · link · one clause + any load-bearing status). Detail lives in the linked entries/*.md, NEVER inline in the index. If it drifts to multi-line paragraphs, run /cleanup.
 |learnings:LEARNINGS.md = component-local gotchas/invariants; create in any directory where recurring patterns emerge
 
 [Config]|per-skill and per-role model selection for build-os slash commands and dispatched subagents
-|summary:Layered YAML (`~/.claude/build/config.yaml` global, `<project>/.build/config.yaml` project) sets which model each skill's `bucket` (planning|execution|mechanical) runs on, and which model each dispatched role subagent (developer, reviewer, orchestrator, gitboss, product-manager) gets via `build-config role <name>`. `bin/build-config sync` writes `model:` into `~/.claude/commands/*.md` (re-run after `git pull` in build-os). Full precedence chains + sync/symlink details → `~/.claude/build/internals.md#config`.
+|summary:Shared skill and separate role model precedence are defined in `$BUILD_OS_HOME/build/internals.md#config`; the selected adapter resolves native values and dispatches with an omitted override for inherit. Personal configuration is outside the replaceable core.
 
 [Context Stack]|4-layer composition for subagents
 |layer_1:System awareness — this file (AGENTS.md)
-|layer_2:Coding standards — ~/.claude/build/standards/build-standards.md
-|layer_3:Role behavior — ~/.claude/build/agents/{role}.md
+|layer_2:Coding standards — $BUILD_OS_HOME/build/standards/build-standards.md
+|layer_3:Role behavior — $BUILD_OS_HOME/build/agents/{role}.md
 |layer_4:Domain expertise — project-local .build/expertise/{domain}/PROFILE.md (when available; loaded by main agent AND subagents via `auto_load`)
 
 [Project Structure]|standard layout expected by build skills

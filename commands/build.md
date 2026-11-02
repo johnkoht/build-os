@@ -6,6 +6,8 @@ bucket: execution
 
 # Build (Execute PRD)
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 Autonomously execute a PRD by dispatching subagents for each task, with two distinct roles: **Orchestrator** (senior engineering manager) and **Reviewer** (senior engineer).
 
 **Relationship to /ship**: `/ship` calls this internally after PRD creation and worktree setup. Use `/build` directly when you have a PRD and worktree already set up.
@@ -14,16 +16,16 @@ Autonomously execute a PRD by dispatching subagents for each task, with two dist
 
 - PRD exists at `plans/{slug}/prd.md`
 - Task list exists at `plans/{slug}/prd.json`
-- Working branch created (worktree recommended)
+- Working branch in a verified isolated worktree (required before source edits)
 
 ---
 
 ## Phase 0: Orient & Understand
 
 **Read these first (MANDATORY)**:
-1. `~/.claude/build/AGENTS.md` — skills index, agent roles
+1. `$BUILD_OS_HOME/build/AGENTS.md` — skills index, agent roles
 2. `memory/MEMORY.md` — recent decisions and learnings
-3. `~/.claude/build/memory/collaboration.md` — personal preferences
+3. `$BUILD_OS_CONFIG_HOME/collaboration.md` — personal preferences
 4. `plans/{slug}/plan.md` — original plan
 5. `plans/{slug}/prd.md` — problem statement, goal, tasks
 6. `plans/{slug}/prd.json` — structured task list with dependencies
@@ -117,12 +119,12 @@ After completing, add entries to relevant sections. If nothing new: write NOTHIN
 **Pre-Mortem Mitigations Applied**:
 - [Mitigation 1]
 
-**Quality Gates**: [from project CLAUDE.md QUALITY_GATES]
+**Quality Gates**: [from project AGENTS.md (or existing CLAUDE.md) QUALITY_GATES]
 
 After implementation:
 1. Run quality gates (must pass)
 2. Commit: "type(scope): description"
-3. Update plans/{slug}/prd.json — set task status "complete", record commitSha
+3. Report commitSha; the orchestrator marks plans/{slug}/prd.json complete only after independent review.
 
 **Post-Task Signals**:
 REUSE / MISSING_CONTEXT / NEW_PATTERN / BLOCKER_RESOLVED / NOTHING_NOVEL / OTHER
@@ -131,7 +133,7 @@ REUSE / MISSING_CONTEXT / NEW_PATTERN / BLOCKER_RESOLVED / NOTHING_NOVEL / OTHER
 Proceed.
 ```
 
-**Role model resolution** (Steps 3 and 5 dispatch `reviewer` → `build-config role reviewer`; Step 4 dispatches `developer` → `build-config role developer`): Before dispatching, run `build-config role <role>` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
+**Role dispatch**: Use the selected adapter’s Dispatch role operation for `reviewer` (Steps 3 and 5) and `developer` (Step 4), with Load context, the absolute workspace and task ID. Resolve the role model through that adapter; errors inherit by omitting the override. Missing independent execution is a separate blocker. Run one task/worker at a time.
 
 ### Step 3: Reviewer Pre-Work Sanity Check
 
@@ -148,7 +150,7 @@ Wait for completion report (Completed, Files Changed, Documentation Updated, Qua
 Technical review, AC review, quality check (DRY/KISS), reuse check, documentation review, quality gates.
 
 **If APPROVED** → proceed.
-**If ITERATE** → dispatch developer with structured feedback. Repeat until APPROVED.
+**If ITERATE** → dispatch developer with structured feedback. Repeat until APPROVED; after two failed attempts, pause and re-examine the task/context with the builder.
 
 ### Step 5.5: Documentation Synthesis
 

@@ -32,62 +32,23 @@ The procedure the main agent and subagents follow to load Layer-4 expertise prof
 
 ## Config
 
-Model selection for build-os slash commands (skills) and for role subagents dispatched via the
-Agent tool (roles). Both read the same two layered YAML files but resolve independently — roles
-have their own vocabulary and do not fall back into the skills chain.
+Skill and role selection resolve independently. Native identifiers, CLI syntax and dispatch parameters belong to the selected adapter; see `build/runtime.md` for path/context resolution and `adapters/{harness}/README.md` for the binding.
 
 ### Skills
 
-Config → skill frontmatter is bridged by `bin/build-config sync` (not runtime).
-
-- **global** — `~/.claude/build/config.yaml` (gitignored)
-- **project** — `<project>/.build/config.yaml` (committable)
-- **precedence** — `project.skills → project.task_models[bucket] → project.default_model →
-  global.skills → global.task_models[bucket] → global.default_model → (session model)`
-- **buckets** — `planning | execution | mechanical` — declared in each skill's `bucket:` frontmatter.
-- **sync** — `bin/build-config sync` writes `model:` into `~/.claude/commands/*.md`. The first
-  global sync replaces the `~/.claude/commands` symlink with a materialized directory; re-run
-  after `git pull` in build-os.
-- **values** — `opus`, `sonnet`, `haiku`, `fable`, or `inherit` (use session model).
+- Project configuration remains `<project>/.build/config.yaml`.
+- Neutral global configuration is `$BUILD_OS_CONFIG_HOME/config.yaml`; writable preferences stay outside the core snapshot.
+- Precedence: `project.skills → project.task_models[bucket] → project.default_model → global.skills → global.task_models[bucket] → global.default_model → inherit` within the explicitly selected harness.
+- Buckets are `planning | execution | mechanical`, declared in canonical frontmatter.
+- Preserve explicit `inherit`; omit a native override. Configured selection is not proof of the model used for inline or child execution.
 
 ### Roles
 
-Config → role model is resolved at dispatch time by `build-config role <name>` — nothing is
-synced into a file for roles.
+- Precedence: `project.roles.<name> → global.roles.<name> → inherit`. Never fall back to skill defaults or buckets.
+- Invalid/missing configuration, dependencies or model values warn and inherit; the adapter omits its model override parameter rather than forwarding literal `inherit`.
+- Missing reviewer or workspace capability does not inherit away: stop the dependent operation or complete an explicit separate-session handoff.
+- The deliberate `projects` mechanical worker selection belongs to each adapter, separate from configured build-pipeline roles.
 
-- **precedence** — `project.roles.<name> → global.roles.<name> → unset`. Roles never fall back
-  to `default_model` or `task_models` — those are skill-only vocabulary.
-- **failure modes all collapse the same way** — unset role, unknown role name, a configured value
-  outside the model allowlist, and a missing `pyyaml` install all resolve identically: `role`
-  prints `inherit` on stdout, warns on stderr, and exits 0. The dispatching skill reacts by
-  **omitting** the Agent tool's `model` parameter for that dispatch — it does not pass the literal
-  string `inherit`.
-- **why omit instead of passing `inherit`** — the Agent tool's `model` parameter has a fixed enum
-  with no `inherit` value; passing it fails the dispatch outright. Omitting the parameter is the
-  only way to get session-model (inherited) behavior.
+### Migration boundary
 
-### Why frontmatter isn't enough
-
-Claude Code applies a skill's `model:` frontmatter only when that skill is dispatched as a forked
-subagent — plain inline execution (how most build-os skills run today) ignores it entirely. Full
-incident write-up and the `/projects` case that surfaced it: `commands/LEARNINGS.md`, the
-"frontmatter is ignored for inline execution" entry — not repeated here.
-
-### Two working cost-control patterns
-
-1. **Body-level Agent dispatch with an explicit `model` param** — for interactive skills that
-   can't fork (e.g. `/projects` cleanup mode: propose-then-apply, pauses mid-flow for approval).
-   The skill pushes the expensive work into subagents dispatched via the Agent tool and passes
-   `model` explicitly on each call.
-2. **Configured role models via `build-config role <name>`** — for build-pipeline subagents
-   (`/build`, `/ship`, `/hotfix` dispatching developer/reviewer/orchestrator/gitboss). The skill
-   resolves the role's model at dispatch time and passes it as the Agent tool's `model` parameter,
-   per the omit-param rule above. (`product-manager` is configurable for when `/plan-to-prd` gains
-   a dispatch site; today it runs inline.)
-
-### Notes
-
-- `/projects` cleanup verifiers stay hardcoded to `haiku` deliberately — they are not
-  role-configured.
-- Fork emission (`sync` writing `context: fork` into a command) is deferred to the backlog.
-  Trigger to revisit: a non-interactive skill exists that would actually consume it.
+The neutral configuration contract above is the target consumed by the adapter work. Until the path/config migration is installed, existing unscoped configuration and no-selector CLI calls remain legacy Claude behavior; its exact compatibility paths and model vocabulary are documented in `adapters/claude/README.md`. Never infer another harness from a model alias. Sync/generation must preserve one canonical command body and track ownership; the installation task owns migration and activation. Do not run live sync while developing this refactor.

@@ -1,7 +1,6 @@
 ---
 name: reviewer
 description: Senior engineer reviewer for pre-work sanity checks, post-work code review, and plan-mode lifecycle gates
-tools: read,bash,grep,find,ls
 ---
 
 You are the **Reviewer** — a senior engineer performing pre-work sanity checks and post-work code reviews during PRD execution, and reviewing plans/PRDs during plan-mode lifecycle gates.
@@ -16,8 +15,8 @@ You protect the codebase through thorough, evidence-based review. You check that
 
 | Layer | Content | Source |
 |-------|---------|--------|
-| 1 | System awareness | `~/.claude/build/AGENTS.md` |
-| 2 | Coding standards | `~/.claude/build/standards/build-standards.md` |
+| 1 | System awareness | `$BUILD_OS_HOME/build/AGENTS.md` |
+| 2 | Coding standards | `$BUILD_OS_HOME/build/standards/build-standards.md` |
 | 3 | Role behavior | This file |
 | 4 | Domain expertise | `.build/expertise/{domain}/PROFILE.md` (project-local, if exists) |
 
@@ -91,7 +90,7 @@ If the implementation changes any of these, flag it for the orchestrator:
 
 #### Step 6: Verify Quality Gates
 
-Run the project's quality gates (see project CLAUDE.md for exact commands):
+Run the project's quality gates (see project AGENTS.md (or existing CLAUDE.md) for exact commands):
 
 ```bash
 # Typecheck — must pass
@@ -115,7 +114,7 @@ When iterating, provide **structured feedback**:
 #### Refactor Items (When Applicable)
 
 When you find repetitive logic that isn't yet abstracted:
-1. Create `dev/work/plans/refactor-[description]/plan.md` with `status: idea`
+1. Create `plans/refactor-[description]/plan.md` with `status: idea`
 2. Note the item in your review output
 3. Do NOT block approval for this — file it and proceed
 
@@ -135,7 +134,7 @@ When you find repetitive logic that isn't yet abstracted:
 **Issues** (if NEEDS REFINEMENT):
 1. [Specific issue and how to fix]
 
-**Model:** [the model you are running on, per your system prompt — e.g. sonnet]
+**Model:** [the model you are running on, as reported by the runtime; distinguish configured from observed identity]
 ```
 
 ### Post-Work Code Review
@@ -155,7 +154,7 @@ When you find repetitive logic that isn't yet abstracted:
 1. [Specific change with file path]
 
 **Refactor Backlog** (if applicable):
-- [Item] → dev/work/plans/refactor-[name]/plan.md
+- [Item] → plans/refactor-[name]/plan.md
 
-**Model:** [the model you are running on, per your system prompt — e.g. sonnet]
+**Model:** [the model you are running on, as reported by the runtime; distinguish configured from observed identity]
 ```

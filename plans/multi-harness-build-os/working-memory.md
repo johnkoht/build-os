@@ -2,6 +2,9 @@
 
 ## Discovered Patterns
 
+- [Task 2] Shared runtime operations/path defaults live in build/runtime.md; canonical workflows load it and an explicitly selected adapter. Root AGENTS preserves project rules; CLAUDE is a thin binding bridge.
+- [Task 2] Claude entrypoints.json holds only native approve metadata; existing build-config global/project generation applies it with a thin adapter prefix and unchanged canonical body.
+
 - [Task 1] Contract/inventory: adapters/README.md and workflow-inventory.md own operation boundaries and all 14 workflows; runtime manifests separate six capabilities per surface, with no native shipping verification yet.
 - [Task 1] Merge boundary: ship finalization precedes merge consent; read-only bin/build-boundary captures/inspects saved evidence, preserving pending state and checking actual mainline ancestry.
 
@@ -9,6 +12,9 @@
 - Installed command bodies can be stale; canonical source plus provenance must drive sync.
 
 ## Active Gotchas
+
+- [Task 2] Native projection is implemented, but legacy global sync still preserves installed bodies and installation still uses legacy paths until Tasks 3–4. Do not activate this intermediate checkout. Missing metadata fails generation; removing the shared approve flag without projection would weaken user-only invocation.
+- [Task 2] Expand BUILD_OS_HOME/BUILD_OS_CONFIG_HOME to absolute paths before worker read lists; defaults are defined before loading runtime.md. Future scaffold migration should rename/reuse templates/project-claude.md as shared content, not duplicate it.
 
 - [Task 1] Codex native custom-agent model can supersede spawn model; Task 6 must test actual conflict. Pi current official package namespace is @earendil-works/pi-coding-agent; verify/pin installed version in Task 7.
 - [Task 1 review iteration] Finalization ancestry alone is insufficient: reconcile surviving branch/workspace drift. Only this plan's boundary/log files count as evidence; outstanding evidence stays pending, source corrections are incomplete until reviewed. Inspect staged and unstaged changes separately to avoid cancellation.
@@ -21,6 +27,8 @@
 - A native managed worktree is available; its returned path must be used in every implementation tool call.
 
 ## Shared Utilities Created
+
+- [Task 2] project_claude_entrypoint() in bin/build-config reuses parser/serializer and is called by global sync and _build_managed_content; extend explicit harness selection in Task 3 without changing legacy Claude defaults.
 
 - [Task 1] bin/build-boundary: stdlib-only capture/inspect CLI, production caller commands/ship.md. Installer Task 4 must include this bin helper in snapshots. No YAML dependency for lifecycle safety.
 

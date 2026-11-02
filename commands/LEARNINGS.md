@@ -6,11 +6,12 @@ Component-local gotchas for authoring and syncing the slash-command skill files.
 
 The default `json.dump(..., ensure_ascii=True)` re-escapes every non-ASCII character in the file — em-dashes and arrows in *unrelated* tasks' text become `\uXXXX` sequences, turning a 3-field status update into a whole-file diff. Caught in the decision-ledger build (2026-08-10) before commit; every subsequent task prompt carried the mitigation. Any command that prescribes a programmatic prd.json update should assume `ensure_ascii=False` + verify the diff touches only the intended fields.
 
-## Editing a command body does NOT propagate to ~/.claude/commands/ on its own
+## Legacy sync bodies are stale until canonical generation migration
 
-`bin/build-config sync --global` reads each command's BODY from the EXISTING target file in `~/.claude/commands/` (see build-config, the `with open(target_file)` read), then only re-applies the `model:` frontmatter. So re-running sync after a body edit keeps the STALE body.
-
-To propagate a body edit: **delete the target file first** (`rm ~/.claude/commands/<name>.md`), THEN run `bin/build-config sync` — the missing target triggers `copy2` of the repo source, and sync re-adds the `model:` line. Verify with `diff repo/commands/<name>.md ~/.claude/commands/<name>.md` — expect ONLY the `model:` line to differ. (Cross-ref: memory `reference_build_config_sync_body`.)
+**What**: Legacy global `build-config sync` reads the existing installed body. Task 2 now projects native metadata and the adapter selection prefix, but full canonical regeneration/ownership migration belongs to Task 4.
+**Why this matters**: A successful metadata sync is not proof that a workflow body updated. Historical advice to delete installed files can destroy user-authored content.
+**Details**: Verify the actual source and installed body; do not delete an unknown target or run global sync during development. Scratch generation tests cover bindings. After migration, ownership-aware canonical generation must replace this legacy path.
+**Source**: multi-harness-build-os, 2026-11-01.
 
 ## /wrap runs BEFORE the /ship finalize stamp — `in-progress` is correct at wrap time
 
@@ -55,8 +56,7 @@ model because it executes inline.
 user input, so fork can't be applied to a file that mixes an interactive mode with a read-only
 one. The workaround: push the expensive work into subagents dispatched via the Agent tool, and
 pass `model: "haiku"` explicitly on each Agent call — a subagent's own model param IS honored,
-regardless of what the parent skill's frontmatter says. See `commands/projects.md`'s "Execution
-Model (Table Mode)" section and Cleanup Mode Stage 2 for the pattern. Any new command whose body
+regardless of what the parent skill's frontmatter says. See `adapters/claude/README.md` for the native mapping and `commands/projects.md` for the canonical scan/cleanup flow. Any new command whose body
 does real work (not just orchestration) should default to assuming its `model:` frontmatter does
 nothing unless it is fork-eligible — don't rely on frontmatter alone for cost control on
 interactive commands.
@@ -74,3 +74,10 @@ Read-only "scan every plan dir" commands (`/projects`) prescribe shell one-liner
 **Why this matters**: Terminal-only preflight previously prevented safe resume and invited rerunning completed work.
 **Details**: Save `merge-boundary.json` after finalization; `bin/build-boundary inspect` checks commit ancestry plus surviving branch/workspace drift before any completion claim. Unmerged or dirty boundary/log evidence remains merge-pending; source corrections require review and reconciliation. Resume only wrap/gitboss and explicit user consent. Missing evidence is incomplete, never a reason to reset lifecycle status. The finalization commit precedes the boundary-record commit to avoid self-reference.
 **Source**: multi-harness-build-os task-1, 2026-11-01.
+
+## Canonical operations and native metadata stay separate
+
+**What**: Workflow bodies load the shared runtime convention and call the selected adapter’s operations; Claude-specific approval metadata lives in adapters/claude/entrypoints.json.
+**Why this matters**: Removing a native flag from shared YAML without reapplying it during generation weakens the real user-only entrypoint.
+**Details**: Production global/project generation reapplies approve’s disable-model-invocation and a thin explicit adapter prefix while preserving the canonical body. Runtime path variables must be resolved to absolute values before passing worker read lists. All fourteen workflows retain their own arguments, gates and reports. The existing hotfix self-review fallback remains hotfix-only.
+**Source**: multi-harness-build-os Task 2, 2026-11-01.

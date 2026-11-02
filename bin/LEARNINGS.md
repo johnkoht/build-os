@@ -41,3 +41,10 @@ missing-pyyaml path is testable by overriding `builtins.__import__` to raise Imp
 **Why this matters**: A valid saved commit proves inclusion of that snapshot, not completion of subsequent work.
 **Details**: Five regression cases failed before the fix. Inspect surviving branch changes and index/worktree/untracked paths before terminal classification; evidence-only changes keep merge pending, while source corrections return incomplete for review. Never expand the two-file evidence allowance to whole plan directories.
 **Source**: multi-harness-build-os Task 1 independent-review iteration, 2026-11-01.
+
+## Native approval metadata is a projection, not shared workflow policy
+
+**What**: project_claude_entrypoint applies adapter-owned metadata and a binding prefix at both existing generation paths.
+**Why this matters**: Shared approve semantics cannot replace the native user-only invocation flag.
+**Details**: Missing/invalid metadata must fail generation, never emit an automatically invocable approve command. The body remains canonical; legacy no-selector generation is Claude. Future harness generation should reuse the parser/serializer and select its own binding explicitly.
+**Source**: multi-harness-build-os Task 2, 2026-11-01.

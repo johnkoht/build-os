@@ -1,10 +1,12 @@
 ---
 name: cleanup
-description: Groom a project's own context files — compact a bloated MEMORY.md index, move reference material out of always-load CLAUDE.md, prune stale LEARNINGS/PROFILEs. Audits first, shows diffs, applies on approval. Zero information loss.
+description: Groom a project's own context files — compact a bloated MEMORY.md index, move reference material out of always-load project guidance, prune stale LEARNINGS/PROFILEs. Audits first, shows diffs, applies on approval. Zero information loss.
 bucket: planning
 ---
 
 # Cleanup
+
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
 
 Keep a project's **always-loaded context lean** so every session starts with orientation, not reference dumps. This is the maintenance loop that stops context files from drifting into bloat (the way a MEMORY.md index turns into a pile of inline post-mortems).
 
@@ -13,7 +15,7 @@ Keep a project's **always-loaded context lean** so every session starts with ori
 ## When to Use
 
 - `/cleanup` — full pass over this project's context files.
-- `/cleanup memory` · `/cleanup claude` · `/cleanup learnings` · `/cleanup profiles` — one target.
+- `/cleanup memory` · `/cleanup agents` (legacy `/cleanup claude` alias) · `/cleanup learnings` · `/cleanup profiles` — one target.
 - Periodically, or when a session feels front-loaded with reference material, or as an optional step after `/wrap`.
 
 Always **audit → report → approve → apply**. Never rewrite silently.
@@ -47,19 +49,23 @@ For each entry line longer than ~1 line / ~40 words:
 
 If an entry has **no** linked file, that's a real finding — propose creating the entry file (move the detail there), don't just truncate.
 
-### 2. `CLAUDE.md` — always-load
+### 2. Project guidance — `AGENTS.md` and existing `CLAUDE.md`
 
 - Apply the altitude test to each section. Propose relocating reference-heavy blocks to `docs/<topic>.md` or the matching `.build/expertise/{domain}/PROFILE.md`, replaced by a one-line pointer.
 - **Never touch safety-critical rules** (hard rules, "never" constraints, auth/securing invariants). If in doubt whether a rule is safety-critical, keep it and flag it — don't move it.
-- Remove content that merely **restates the build-os global layer** (principles already in `~/.claude/build/AGENTS.md`); replace with the AGENTS.md pointer.
+- Remove content that merely **restates the build-os global layer** (principles already in `$BUILD_OS_HOME/build/AGENTS.md`); replace with the AGENTS.md pointer.
 - Preserve standing directives that shape *how* work is done here even if verbose in spirit — keep their actionable core inline, move only rationale/history to a profile.
+
+Preserve authored instructions in both files. Propose moving shared rules into root `AGENTS.md` and a thin native bridge only as an explicit reviewed migration; never overwrite either file or quality gates. The legacy `claude` selector audits this same shared guidance surface.
 
 **Normalize the `## Build OS` stanza** to the canonical form below (normalize terse stanzas *up* and verbose ones *down* — projects drift both ways):
 
 ```markdown
 ## Build OS
 
-**At the start of development work, read `~/.claude/build/AGENTS.md`** (operating instructions, skills index, agent roles, memory protocol) and `~/.claude/build/memory/collaboration.md` (how to work with this builder).
+Resolve `BUILD_OS_HOME` (default `$HOME/.local/share/build-os`) and load `$BUILD_OS_HOME/build/runtime.md` for adapter selection and personal config-path defaults.
+
+**At the start of development work, read `$BUILD_OS_HOME/build/AGENTS.md`** (operating instructions, skills index, agent roles, memory protocol) and `$BUILD_OS_CONFIG_HOME/collaboration.md` (how to work with this builder).
 
 `memory/MEMORY.md` is the project's **index** — one line per entry (date · slug · link · one clause). Open the linked `entries/*.md` for detail.
 ```
@@ -88,7 +94,7 @@ If an entry has **no** linked file, that's a real finding — propose creating t
 4. **Report** (format below) with the proposed **diffs inline** and a before→after token estimate per file.
 5. **Approve.** Wait for the builder. For judgment-heavy rewrites (MEMORY.md compaction especially), show the **full proposed file** or the complete set of rewritten lines — no silent or partial-and-assumed rewrites.
 6. **Apply + relocate.** Make the edits. When relocating, create/append the destination (`docs/*.md` or `PROFILE.md`), add the pointer, and verify the moved content actually landed before removing it from the source.
-7. **Commit in isolation.** Commit only the files this cleanup touched, as one focused commit (`chore(context): cleanup <targets>`). These are docs/memory/CLAUDE edits — allowed on `main` under the isolation gate. Do **not** sweep unrelated working-tree changes into the commit.
+7. **Commit in isolation.** Commit only the files this cleanup touched, as one focused commit (`chore(context): cleanup <targets>`). These are approved context-document/memory edits — allowed on `main` under the isolation gate. Do **not** sweep unrelated working-tree changes into the commit.
 
 ---
 
@@ -100,7 +106,7 @@ If an entry has **no** linked file, that's a real finding — propose creating t
 | File | Always-load before | after | Action |
 |------|-------------------:|------:|--------|
 | memory/MEMORY.md | ~4,400 | ~600 | 18 index lines compacted (detail already in entries/) |
-| CLAUDE.md | ~3,400 | ~1,300 | env/VM tables + test manifest → docs/; principles → AGENTS.md pointer |
+| AGENTS.md / existing CLAUDE.md | ~3,400 | ~1,300 | env/VM tables + test manifest → docs/; principles → AGENTS.md pointer |
 | LEARNINGS.md (×N) | — | — | 3 dupes merged, 1 stale note pruned |
 | PROFILEs | — | — | 1 ⚠️ stale (last_validated 96d) |
 

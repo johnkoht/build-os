@@ -6,6 +6,8 @@ bucket: execution
 
 # Ship
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 Automate the complete build workflow from approved plan to merged code. Say `/ship` and walk away. Pauses only at intelligent gates when human judgment is truly needed.
 
 **Relationship to /build**: Ship is end-to-end (plan → merge). It calls `/plan-to-prd` and `/build` internally. Use `/build` directly when you have a PRD and worktree already set up.
@@ -34,7 +36,7 @@ fi
 echo "✅ Worktree: $(git branch --show-current)"
 ```
 
-> Note: This guard passes correctly from `.claude/worktrees/` paths — `git rev-parse --git-dir` returns an absolute `.../.git/worktrees/<name>` there, never the literal string `.git`.
+> Verify the actual tool and child-session workspace through the selected adapter as well; a branch name alone does not establish isolation.
 
 ---
 
@@ -86,7 +88,7 @@ Declined/failed merge retains the workspace, branch, finalized commit and bounda
   2.2 Convert to PRD                   → /plan-to-prd
   2.3 Commit Artifacts
 [PHASE 3] Worktree Setup
-  3.1 Create Worktree                  → EnterWorktree
+  3.1 Create Worktree                  → adapter Enter workspace
   3.2 Switch to Worktree
 [PHASE 4] Build (worktree branch)
   4.1 Execute PRD                      → GATE: Task failures
@@ -100,7 +102,7 @@ Declined/failed merge retains the workspace, branch, finalized commit and bounda
   5.6 Generate Ship Report
   5.7 Merge Gate (via Gitboss)         → INTERACTIVE
 [PHASE 6] Cleanup
-  6.1 Remove Worktree & Branch         → ExitWorktree
+  6.1 Remove Worktree & Branch         → adapter Exit workspace
 ```
 
 ---
@@ -148,7 +150,7 @@ Run `/review` against plan + pre-mortem. Save to `plans/{slug}/review.md`.
 ## Phase 2: Memory & PRD
 
 ### 2.1 Memory Review
-Search `memory/entries/` (last 14 days + plan keywords). Check `~/.claude/build/memory/collaboration.md`. Synthesize 3-5 actionable bullets for the PRD prompt.
+Search `memory/entries/` (last 14 days + plan keywords). Check `$BUILD_OS_CONFIG_HOME/collaboration.md`. Synthesize 3-5 actionable bullets for the PRD prompt.
 
 ### 2.2 Convert to PRD
 Run `/plan-to-prd` with memory synthesis. Validates prd.json has name, branchName, tasks array.
@@ -163,16 +165,10 @@ git add plans/{slug}/ && git commit -m "plan: {slug} - artifacts"
 ## Phase 3: Worktree Setup
 
 ### 3.1 Create Worktree
-Use the native `EnterWorktree` tool. The worktree lands in `.claude/worktrees/{slug}` on a new branch.
-
-```
-EnterWorktree(name: "{slug}")
-```
-
-> Requires `worktree.baseRef: head` in settings.json (set by install.sh / task-8) so the worktree branches from local HEAD and includes the Phase 2.3 artifact commit — not from `origin/main`.
+Use the selected adapter’s Enter workspace operation with the intended current committed HEAD (including Phase 2.3 artifacts). Record the base commit, explicit mainline ref, branch and returned absolute workspace in build-log. Preserve unrelated main-checkout changes.
 
 ### 3.2 Switch
-`EnterWorktree` changes the working context to the new worktree. Verify the worktree is active and the branch is correct before proceeding to Phase 4.
+Use the returned workspace for every subsequent tool call and worker. Verify actual Git root, isolated git-dir, branch and base before Phase 4; stop if the binding cannot establish isolation.
 
 ---
 
@@ -190,7 +186,7 @@ Run `/build` with PRD at `plans/{slug}/prd.md`.
 
 ### 4.2 Final Review
 
-**Role model resolution**: Before dispatching, run `build-config role orchestrator` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
+**Role dispatch**: Use the selected adapter’s Dispatch role operation for `orchestrator`, including Load context, absolute workspace, task/diff identity and resolved role model. Omit the override on inherit/error; unavailable independent execution stops the dependent step.
 
 Dispatch orchestrator: Does implementation match PRD intent? All ACs met?
 
@@ -248,7 +244,7 @@ python3 "$BUILD_OS_HOME/bin/build-boundary" capture --plan "plans/$slug" --base 
 
 ### 5.7 Merge Gate
 
-**Role model resolution**: Before dispatching, run `build-config role gitboss` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
+**Role dispatch**: Use the selected adapter’s Dispatch role operation for `gitboss`, including Load context, absolute workspace, task/diff identity and resolved role model. Omit the override on inherit/error; unavailable independent execution stops the dependent step.
 
 Dispatch gitboss for: pre-merge checks → diff review → builder prompt → merge → version decision.
 
@@ -256,11 +252,7 @@ Dispatch gitboss for: pre-merge checks → diff review → builder prompt → me
 
 ## Phase 6: Cleanup
 
-Only after confirmed mainline inclusion (not a shipped stamp or declined/failed merge), use the native `ExitWorktree` tool to remove the worktree and its branch:
-
-```
-ExitWorktree(action: "remove")
-```
+Only after confirmed mainline inclusion (not a shipped stamp or declined/failed merge), use the selected adapter’s Exit workspace operation to remove the recorded worktree and branch. Preserve the workspace whenever merge remains pending or evidence is incomplete.
 
 ---
 
@@ -270,7 +262,7 @@ Follow-up work after a ship — UI nitpicks, polish, small tweaks — is a diffe
 
 End the ship by recommending a clean break:
 
-> ✅ Shipped. For follow-up tweaks/nitpicks, I'd recommend starting a **fresh chat** (`/clear`) — this session is carrying the full ship context and will bloat fast on small edits.
+> ✅ Shipped. For follow-up tweaks/nitpicks, I'd recommend starting a **fresh chat** (use the harness’s new-session control) — this session is carrying the full ship context and will bloat fast on small edits.
 >
 > Want me to write a **handoff doc** first so the new session starts with what it needs?
 

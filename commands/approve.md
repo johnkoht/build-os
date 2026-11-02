@@ -1,13 +1,14 @@
 ---
 name: approve
-description: User-only gate. Marks the pending plan approved and prints the next-step menu. Claude cannot invoke this — only the builder typing /approve triggers it.
+description: User-only gate. Marks the pending plan approved and prints the next-step menu. An agent cannot approve its own plan; explicit user invocation is required.
 bucket: planning
-disable-model-invocation: true
 ---
 
 # Approve
 
-Mark the current draft plan as approved and surface the next-step menu. This skill is user-only: it cannot be invoked by Claude automatically. Only the builder explicitly typing `/approve` triggers it.
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
+Mark the current draft plan as approved and surface the next-step menu. This skill is user-only: an agent suggestion or dispatch cannot approve a plan. Use the selected adapter’s Confirm intent operation to verify explicit user invocation of Build OS approve; if user origin cannot be established, stop for a direct user handoff.
 
 ## Behavior
 
@@ -26,7 +27,7 @@ Match against the full lifecycle vocabulary (defined in `/plan` → Plan Status 
 - `status: approved` already → skip to step 4 (idempotent path).
 - `status: draft` or `status: planned` (legacy `planned` == `draft`) → proceed to step 3.
 - `status: in-progress` → **HALT**: this plan is already being shipped/built. Explain and do not re-approve — approval already happened; use `/ship resume` if a build stalled.
-- `status: shipped` → **HALT**: this plan already shipped to main. Explain; a further change needs a NEW plan, not re-approval.
+- `status: shipped` → **HALT**: this plan is finalized; use `/ship` merge-boundary checks for a pending merge. A genuinely merged plan needs a NEW plan, not re-approval.
 - `status: archived` → **HALT**: this plan is terminal (archived). Explain; do not re-approve — create a fresh plan if the work is being revived.
 - `status: superseded` → **HALT**: this plan was superseded (see its `superseded_by`). Explain; approve the superseding plan instead.
 
@@ -63,4 +64,4 @@ then print the menu above.
 - Does not implement anything
 - Does not invoke `/ship`, `/build`, or any other skill automatically
 - Does not modify the plan body, tasks, or any file other than the plan frontmatter
-- Does not run if invoked by Claude — only fires when the builder types `/approve`
+- Does not run on agent-generated approval — requires explicit user invocation through the selected adapter

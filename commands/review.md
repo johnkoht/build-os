@@ -6,6 +6,8 @@ bucket: planning
 
 # Review
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 Provide a rigorous quality gate for plans, PRDs, or completed work. Applies tiered checklists, validates acceptance criteria, and outputs actionable refinements.
 
 ## When to Use
@@ -155,7 +157,7 @@ This adversarial thinking surfaces what checklists miss. Do not skip this.
 **Recommended execution track:**
 | Complexity | Track |
 |------------|-------|
-| Tiny/Small | `express` — developer + reviewer, no worktree |
+| Tiny/Small | `express` — developer + reviewer; isolated workspace for source edits |
 | Medium | `standard` — full /ship flow |
 | Large | `full` — /ship with multi-phase if needed |
 
@@ -214,6 +216,6 @@ This adversarial thinking surfaces what checklists miss. Do not skip this.
 ## Step 9: Save and Discuss
 
 If in plan mode with a saved plan:
-- Save to `dev/work/plans/{slug}/review.md`
+- Save to `plans/{slug}/review.md`
 
 Present to builder, discuss concerns, specify what must change before approval.

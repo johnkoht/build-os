@@ -13,6 +13,8 @@ triggers:
 
 # Hotfix
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 A structured process for fixing bugs that prevents "quick fixes" from creating more problems.
 
 ## When to Use
@@ -36,7 +38,7 @@ Before writing any code, understand the problem deeply.
    - What are the reproduction steps?
 
 2. **Load relevant expertise**
-   - Resolve affected files from the bug report, then follow the `auto_load` procedure in `~/.claude/build/AGENTS.md` `[Expertise]` with those paths as targets. Loads scope-matched PROFILE.md bodies. Separately, read any LEARNINGS.md in affected directories.
+   - Resolve affected files from the bug report, then follow the `auto_load` procedure in `$BUILD_OS_HOME/build/AGENTS.md` `[Expertise]` with those paths as targets. Loads scope-matched PROFILE.md bodies. Separately, read any LEARNINGS.md in affected directories.
 
 3. **Identify**:
    - Root cause hypothesis
@@ -70,6 +72,8 @@ Before writing any code, understand the problem deeply.
 
 ## Phase 2: Implement
 
+Before source edits, use the adapter’s Enter workspace operation from the intended committed HEAD and verify actual tool/worker cwd. Keep the existing diagnosis/approval and review gates.
+
 1. **Apply the fix** following your game plan
    - Minimal change that fixes the bug
    - No "while I'm here" scope creep
@@ -79,7 +83,7 @@ Before writing any code, understand the problem deeply.
 
 3. **Run quality gates** (required — must pass before proceeding to review)
    - Run the regression test you just wrote; it must pass
-   - Run all quality gates listed in the project CLAUDE.md `QUALITY_GATES`
+   - Run all quality gates listed in the project AGENTS.md (or existing CLAUDE.md) `QUALITY_GATES`
    - Do not proceed to Phase 3 if any gate fails; fix and re-run
 
 4. **Commit**: `fix(scope): description`
@@ -90,7 +94,7 @@ Before writing any code, understand the problem deeply.
 
 **A reviewer subagent is required.** Dispatch it now.
 
-**Role model resolution**: Before dispatching, run `build-config role reviewer` (bare command — it is PATH-installed; `bin/build-config` does not exist in project worktrees). If the command is not found, exits non-zero, or prints `inherit` → omit the Agent tool's `model` parameter entirely (the Agent tool has no `inherit` value; passing it fails the dispatch). Otherwise pass the printed value as the Agent tool's `model` parameter.
+**Role dispatch**: Use the selected adapter’s Dispatch role operation for `reviewer`, including Load context, absolute workspace, diff/task identity and resolved role model (omit the override on inherit/error). Collect a separate reviewer report; model fallback never substitutes for unavailable independent execution.
 
 ```
 Code review for hotfix: [bug summary]
@@ -118,7 +122,7 @@ Reviewer output adds one line:
 - **APPROVED** → proceed to Phase 4
 - **ITERATE** → apply feedback, re-run quality gates, re-request review
 
-⚠️ **Last resort only**: If the subagent infrastructure is genuinely unavailable, you may self-review using the checklist in `~/.claude/build/agents/reviewer.md`. This is not equivalent to an independent reviewer. Note the fallback prominently in your Phase 4 report.
+⚠️ **Last resort only**: If the subagent infrastructure is genuinely unavailable, you may self-review using the checklist in `$BUILD_OS_HOME/build/agents/reviewer.md`. This is not equivalent to an independent reviewer. Note the fallback prominently in your Phase 4 report.
 
 ---
 
@@ -128,7 +132,7 @@ Reviewer output adds one line:
    - If `PROFILE.md ({domain})`: update `.build/expertise/{domain}/PROFILE.md` with the new invariant, anti-pattern, or architectural rule. Bump `last_validated:` to today's date.
    - If `LEARNINGS.md ({file})`: update the nearest LEARNINGS.md to that file with the regression, first-use pattern, or non-obvious design decision.
    - If `none`: skip.
-   - **Supersession check** (same routing pass): did any ruling in this conversation supersede or refine a documented rule? If yes, grep PROFILE.md / LEARNINGS.md / project CLAUDE.md for EVERY statement of the old rule, update them all, and date the change — partial write-back leaves stale lines future agents will quote as ground truth.
+   - **Supersession check** (same routing pass): did any ruling in this conversation supersede or refine a documented rule? If yes, grep PROFILE.md / LEARNINGS.md / project AGENTS.md (or existing CLAUDE.md) for EVERY statement of the old rule, update them all, and date the change — partial write-back leaves stale lines future agents will quote as ground truth.
 
 2. **Optional secondary route.** Both can fire: a fix may produce both an architectural invariant (PROFILE.md) AND a file-local gotcha (LEARNINGS.md). Apply both if Phase 3 flagged both.
 

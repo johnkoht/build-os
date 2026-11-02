@@ -6,6 +6,8 @@ bucket: planning
 
 # Plan to PRD
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 Convert an approved plan into a PRD (`prd.md`) and structured task list (`prd.json`) — both in one pass.
 
 ## When to Use
@@ -31,7 +33,7 @@ Before shaping technical scope, load any expertise profiles relevant to the plan
 
 **a. Resolve target paths.** Extract `**File:**` values from each task in the plan's `## Tasks` section. Collect into a target-path list.
 
-**b. Load profiles via AGENTS.md `auto_load`.** Pass the path list to the `auto_load` procedure in `~/.claude/build/AGENTS.md` `[Expertise]`. Load matching profile bodies.
+**b. Load profiles via AGENTS.md `auto_load`.** Pass the path list to the `auto_load` procedure in `$BUILD_OS_HOME/build/AGENTS.md` `[Expertise]`. Load matching profile bodies.
 
 The PRD's task generation (next step) should respect loaded PROFILE.md architecture — task `**File:**` paths should align with existing architecture; ACs should respect documented invariants.
 

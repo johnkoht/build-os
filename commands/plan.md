@@ -6,6 +6,8 @@ bucket: planning
 
 # Plan
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 The plan-mode replacement for build-os projects. Explore first, discuss trade-offs, then write a saved draft. End every round with a clear decision point for the builder. Never implements — planning only.
 
 ## When to Use
@@ -17,7 +19,7 @@ The plan-mode replacement for build-os projects. Explore first, discuss trade-of
 ## What This Skill Does NOT Do
 
 - Does NOT implement anything
-- Does NOT enter native plan mode (`/plan mode on` or similar)
+- Does NOT enter the harness’s native plan mode
 - Does NOT auto-execute after presenting the plan
 - Does NOT write to any file except `plans/{slug}/plan.md`
 
@@ -29,7 +31,7 @@ Before writing a single line of plan, explore and discuss.
 
 1. **Read relevant code and context**
    - Scan affected files, existing patterns, interfaces, dependencies
-   - Read `memory/MEMORY.md` and `~/.claude/build/memory/collaboration.md`
+   - Read `memory/MEMORY.md` and `$BUILD_OS_CONFIG_HOME/collaboration.md`
    - Load any relevant LEARNINGS.md files in scope
 
 2. **Surface trade-offs with the builder**
@@ -108,7 +110,7 @@ The final line `On approval → /approve → /ship {slug}` is required — do no
 | `draft` | Being written / iterated | `/plan` (initial write + re-invocation) |
 | `approved` | Builder approved; ready to ship | `/approve` |
 | `in-progress` | Build underway | `/ship` Phase 0 (or a standalone `/build` at start) |
-| `shipped` | Merged to main | `/ship` Phase 5 finalize |
+| `shipped` | Finalized on feature branch; mainline completion requires merge evidence (see `/ship` merge boundary) | `/ship` Phase 5 finalize |
 | `archived` | Terminal — abandoned/obsolete, never shipped | `/projects cleanup` (future) |
 | `superseded` | Terminal — replaced by another plan; REQUIRES a `superseded_by: {slug}` field | `/projects cleanup` (future) |
 

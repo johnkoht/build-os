@@ -6,7 +6,7 @@ Generic quality standards for any software project. Projects can supplement with
 
 ## Quality Gates
 
-Every task must pass these before being marked complete. The specific commands depend on the project (see project CLAUDE.md for `QUALITY_GATES`).
+Every task must pass these before being marked complete. The specific commands depend on the project (see project AGENTS.md (or existing CLAUDE.md) for `QUALITY_GATES`).
 
 Common gate patterns:
 - **TypeScript**: `npm run typecheck && npm test`
@@ -124,6 +124,6 @@ Check for LEARNINGS.md in the file's directory, then one level up. If none exist
 
 ### Task sizing:
 - **Tiny** (1-2 steps, 1 file): Act directly
-- **Small** (3 steps, ≤2 files): Developer + reviewer, no worktree needed
+- **Small** (3 steps, ≤2 files): Developer + reviewer, isolated workspace for source edits
 - **Medium** (4-6 steps, 3+ files): Full /ship flow
 - **Large** (7+ steps): /ship with multi-phase if needed

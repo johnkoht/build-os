@@ -65,9 +65,10 @@
       "dependsOn": [
         "task-1"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 2,
+      "commitSha": "f9992217dc3e47a1d5d84043eebabe68a726d4bc"
     },
     {
       "id": "task-3",
@@ -273,7 +274,7 @@
   "metadata": {
     "createdAt": "2026-11-02T03:14:23Z",
     "totalTasks": 8,
-    "completedTasks": 1,
+    "completedTasks": 2,
     "failedTasks": 0
   }
 }

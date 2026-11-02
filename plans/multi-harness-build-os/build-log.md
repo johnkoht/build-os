@@ -33,3 +33,7 @@ Active: executing `commands/build.md` with sequential developer and independent 
 Task 1 implementation `50f2030`: 15 new tests + 92 baseline hook assertions + two config fixtures passed. Independent post-work review ITERATE: later branch/workspace source drift could be falsely classified merged. First task iteration assigned with production regression cases; no PRD pass recorded.
 
 [DONE:1] Task 1 approved after first iteration. Commits `50f2030` + `f220ac0`; independent Sol re-review: 24 tests, 92 hook assertions, two config fixtures, compile/whitespace checks and four extra CLI scenarios. Lifecycle checker reconciles surviving branch/workspace before terminal classification. PRD Markdown/JSON agree: 1/8 complete. Task 2 context preparation starts.
+
+Task 2 implementation `925828e`: 31 tests, 92 hook assertions, two config fixtures pass. Independent review ITERATE: metadata failure could publish unrestricted raw approve command. First iteration assigned to validate/project before publication with production CLI failure fixtures; task remains unpassed.
+
+[DONE:2] Task 2 approved after one iteration. Commits `925828e` + `f999221`; independent Sol verified 34 tests, 92 hook assertions, two config fixtures, compilation/whitespace. Native metadata validates before any generated-target mutation. PRD consistent: 2/8 complete. Task 3 context preparation starts.

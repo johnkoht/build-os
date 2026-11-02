@@ -14,7 +14,7 @@ Shared extraction keeps all fourteen workflow bodies in commands/, with a short 
 
 Native metadata projection is a minimal production change to existing build-config generation, preserving legacy no-selector Claude behavior. Neutral config/path CLI resolution and full canonical-body/ownership/transaction sync are Tasks 3–4. Legacy installer activation is not supported mid-refactor and was not performed. The existing template’s legacy filename is explicitly retained until scaffold migration; no duplicate shared template was added. Runtime capabilities remain unverified pending Tasks 5–7. Instructions and generated metadata are not native execution evidence.
 
-Independent post-work review pending; PRD status is unchanged.
+Independent review approved after one iteration; see task-2-review.md. Task 2 accepted after all checks.
 
 ## Independent review iteration
 

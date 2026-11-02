@@ -38,6 +38,8 @@ Inventory every workflow and execution assumption; define minimal adapter operat
 
 ### task-2: Extract neutral workflow and context with Claude bindings
 
+**Status:** complete; independent review approved after one iteration. Implementation: `925828e`, correction: `f999221`.
+
 **File:** `commands/`, `build/AGENTS.md`, `build/agents/`, `build/standards/`, `build/internals.md`, `adapters/claude/`, `AGENTS.md`, `CLAUDE.md`, `tests/`
 
 Keep commands/ as canonical workflows and build/ as shared roles/standards. Move executable runtime details into adapters with explicit source references. Preserve lifecycle, gates, four-layer context, quality gates, memory, working memory, decision ledger, and sequential delegation.

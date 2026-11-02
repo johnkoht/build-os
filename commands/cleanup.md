@@ -18,7 +18,7 @@ Keep a project's **always-loaded context lean** so every session starts with ori
 - `/cleanup memory` · `/cleanup agents` (legacy `/cleanup claude` alias) · `/cleanup learnings` · `/cleanup profiles` — one target.
 - Periodically, or when a session feels front-loaded with reference material, or as an optional step after `/wrap`.
 
-Always **audit → report → approve → apply**. Never rewrite silently.
+Always **audit → report → approve → apply**. Never rewrite silently. Shared bootstrap guidance lives in `AGENTS.md`, using `$BUILD_OS_HOME/templates/project-agents.md`; preserve thin native bridges and `$BUILD_OS_CONFIG_HOME/collaboration.md` pointers. Automatic installation/scaffold is missing-only; explicitly approved normalization and compaction below remain permitted with zero information loss.
 
 ---
 

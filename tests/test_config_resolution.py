@@ -263,10 +263,10 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.role("role", "developer")
         self.assertIn("conflicting", self.call("show", rc=2).stderr)
 
-    def test_unsupported_generation_never_writes_claude_commands(self):
+    def test_selected_neutral_generation_never_writes_claude_commands(self):
         self.global_config({})
         for harness in ("codex", "pi"):
-            self.call("sync", "--all", "--harness", harness, rc=11)
+            self.call("sync", "--all", "--harness", harness)
             self.assertFalse((self.home / ".claude/commands").exists())
             self.assertFalse((self.project / ".claude").exists())
 

@@ -22,9 +22,7 @@ instead). Derived, not a second hardcoded list. Keep it that way; if they ever d
 
 ## Testing build-config: scratch prefixes + one seeding gotcha
 
-All testing runs under `BUILD_OS_REPO=<repo> BUILD_OS_CLAUDE_HOME=<scratch>/claude` (never the
-real `~/.claude`). Gotcha: sync-dependent subcommands exit 4 ("run install.sh first") unless
-`<scratch>/claude/commands` exists — seed it as a symlink to `$REPO/commands` first. The
+All testing runs under scratch HOME and explicit BUILD_OS_HOME, BUILD_OS_CONFIG_HOME, BUILD_OS_REPO and BUILD_OS_CLAUDE_HOME (never the real user installation). Task4 creates absent target directories; do not seed unproven source symlinks. Legacy directory links and each generated command require prior recorded digests. The
 missing-pyyaml path is testable by overriding `builtins.__import__` to raise ImportError for
 `yaml` only, then exec'ing the script source.
 
@@ -69,3 +67,11 @@ missing-pyyaml path is testable by overriding `builtins.__import__` to raise Imp
 **Why this matters**: A higher-precedence value cannot make an invalid selected configuration valid, and diagnostics must describe the same dispatch result.
 **Details**: Both existing resolver chains now validate every selected mapping first. ConfigResolutionError carries the configured candidate/source as diagnostic data, never as a dispatch override. Diagnostics catch errors per entry, retain all five role entries with configured/source/error/effective fields and inherit on malformed mappings; skill discovery failure cannot erase role enumeration. The production CLI regression matrix covers scalar/list/null/bool nested roles/skills/task_models/harnesses/selected-harness values, legacy and explicit Codex selection, and presence/absence of project skill defaults. All 80 matrix subcases failed before correction. Explicit inherit stops valid-value fallback but cannot bypass malformed lower mapping shapes.
 **Source**: multi-harness-build-os Task3 independent-review R1, 2026-11-01.
+
+
+## Journal parent links and atomic publication need real interruption coverage
+
+**What**: Installation and sync share bin/build-install.py; per-path generated digests and exact before/after journals replace marker/name ownership.
+**Why this matters**: Directory-link migration changes what a child path reads before/after its parent operation. A virtual absent child is not absent while its old parent link remains active. Unlinking an existing file before writing its replacement also destroys the usable prior state on write failure.
+**Details**: File/link publication uses a private temporary entry and atomic replace. Pending recovery recognizes only the known link-to-directory absent intermediate, skips unactivated child operations hidden by the original link, and rejects unrecorded user-added children before reversing any path. Explicit rollback requires recorded before/after states and protects later edits. Integration tests run actual installer processes through all fresh/upgrade/legacy publication boundaries, a pre-replace failure and a hard exit inside directory-link conversion. Validation precedes staging/publication; dry-run creates nothing. Global sync refreshes snapshots only when the record actually owns a core snapshot; standalone generation records must not accidentally trigger installation on their second call. The last changing transaction owns rollback history; unchanged calls retain it.
+**Source**: multi-harness-build-os Task4, 2026-11-01.

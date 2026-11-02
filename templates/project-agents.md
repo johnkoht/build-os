@@ -1,7 +1,7 @@
 # [Project Name]
 
 <!-- 
-  Legacy project-guidance template; shared AGENTS scaffold and native bridge migration is handled by the installer/scaffold task.
+  Shared project-guidance template. Native bridges defer to this file.
   Fill in the sections below, then delete this comment block.
   Preserve existing authored instructions; do not overwrite a custom project file.
 -->
@@ -70,7 +70,7 @@ memory/        ← MEMORY.md index + entries/
 
 ## Domain Expertise
 
-**Before non-trivial code work in this project, follow the `auto_load` procedure in `$BUILD_OS_HOME/build/AGENTS.md` `[Expertise]`** — scan `.build/expertise/*/PROFILE.md` `scope:` frontmatter and load profiles whose globs match the files you're about to touch. This is reinforcement of AGENTS.md's auto_load (the actual behavior is driven there); the explicit hint here helps builders reading the project's own CLAUDE.md understand the loading model.
+**Before non-trivial code work in this project, follow the `auto_load` procedure in `$BUILD_OS_HOME/build/AGENTS.md` `[Expertise]`** — scan `.build/expertise/*/PROFILE.md` `scope:` frontmatter and load profiles whose globs match the files you're about to touch. This is reinforcement of AGENTS.md's auto_load (the actual behavior is driven there); the explicit hint here helps builders reading the project's own AGENTS.md understand the loading model.
 
 <!-- 
   If this project has domain profiles for subagents, document them here.

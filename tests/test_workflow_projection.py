@@ -154,6 +154,15 @@ class WorkflowProjectionTests(unittest.TestCase):
             target.symlink_to(source / "commands", target_is_directory=True)
             original_source = {p.name: p.read_bytes() for p in target.iterdir()}
             env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_HOME": str(base / "core"), "BUILD_OS_CONFIG_HOME": str(base / "home/.config/build-os"), "PYTHONDONTWRITEBYTECODE": "1", "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
+            # Task4 requires a recorded link baseline even for a known source link.
+            import hashlib
+            manifest = base / "prior-provenance.json"
+            link = {"kind": "link", "target": str(source / "commands")}
+            from test_installation import baseline
+            outputs = {str(target): hashlib.sha256(json.dumps(link, sort_keys=True).encode()).hexdigest()}
+            outputs.update({str(child): baseline(child) for child in target.glob("*.md")})
+            manifest.write_text(json.dumps({"schemaVersion": 1, "outputs": outputs}))
+            env["BUILD_OS_LEGACY_MANIFEST"] = str(manifest)
             result = subprocess.run([sys.executable, str(ROOT / "bin/build-config"), "sync", "--global"], cwd=base, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(target.is_symlink())

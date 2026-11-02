@@ -5,7 +5,7 @@ Extends the legacy Claude config/frontmatter bridge with explicit harness
 selection, neutral roots, native model validation and read-only diagnostics.
 No-selector callers retain legacy Claude paths. Selected callers use
 $BUILD_OS_CONFIG_HOME/config.yaml and <cwd>/.build/config.yaml. Native
-Codex/Pi generation remains explicitly unsupported until their adapters land.
+Codex/Pi generation produces neutral shared skill foundations; native runtime execution remains unverified.
 
 See build/AGENTS.md [Config] for the full precedence chain.
 """
@@ -14,9 +14,7 @@ import argparse
 import json
 import os
 import shutil
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 PYYAML_MISSING_MSG = """\
@@ -431,72 +429,6 @@ def effective_model(value, source):
     return "inherit" if validate_model(value, source) else value
 
 
-# ---------------------------------------------------------------------------
-# Symlink break-out
-# ---------------------------------------------------------------------------
-
-
-def maybe_materialize_global_commands(projected):
-    """If ~/.claude/commands is a symlink to $REPO/commands, replace with a real dir.
-
-    Returns True if we materialized in this call.
-    """
-    target = global_commands_dir()
-    expected_link = (repo_root() / "commands").resolve()
-
-    if target.is_symlink():
-        link_target = target.resolve()
-        if link_target != expected_link:
-            print(
-                f"error: {target} is a symlink to unexpected target: {link_target} "
-                f"(expected {expected_link})",
-                file=sys.stderr,
-            )
-            sys.exit(3)
-        tmp = Path(tempfile.mkdtemp(prefix=target.name + ".", dir=target.parent))
-        try:
-            # Preserve support files, but bind every workflow before publication.
-            shutil.copytree(link_target, tmp, dirs_exist_ok=True)
-            for name, content in projected.items():
-                (tmp / f"{name}.md").write_text(content)
-            target.unlink()
-            try:
-                tmp.rename(target)
-            except OSError:
-                target.symlink_to(link_target, target_is_directory=True)
-                raise
-        finally:
-            if tmp.exists():
-                shutil.rmtree(tmp)
-        print(
-            f"→ materialized {target} (was symlink to {link_target}). "
-            f"Re-run this after git-pulling build-os."
-        )
-        return True
-    if not target.exists():
-        print(
-            f"error: {target} not found — run install.sh first",
-            file=sys.stderr,
-        )
-        sys.exit(4)
-    return False
-
-
-# ---------------------------------------------------------------------------
-# Write helpers
-# ---------------------------------------------------------------------------
-
-
-def write_if_changed(path: Path, content: str) -> bool:
-    """Write only when bytes differ. Return True if we wrote."""
-    encoded = content.encode("utf-8")
-    if path.exists() and path.read_bytes() == encoded:
-        return False
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(encoded)
-    return True
-
-
 def apply_model_to_frontmatter(fm: dict, model):
     """Return a new fm dict with model set/removed appropriately."""
     if model is None or model == "inherit":
@@ -511,130 +443,29 @@ def apply_model_to_frontmatter(fm: dict, model):
 # ---------------------------------------------------------------------------
 
 
-def cmd_sync_global(force=False) -> int:
-    if not global_config_path().exists():
-        print(
-            "no global config found — run bin/build-config init --global to create one"
-        )
-        return 0
-
-    global_cfg = load_yaml_file(global_config_path())
-    project_cfg = {}
-
-    warning_blocked = False
-    native_metadata = load_claude_entrypoint_metadata()
-
-    source_skills = read_skills(repo_root() / "commands")
-    if not source_skills:
-        print(
-            f"error: no skills found at {repo_root() / 'commands'}",
-            file=sys.stderr,
-        )
-        return 6
-
-    projected = {}
-    target_dir = global_commands_dir()
-    for name, meta in source_skills.items():
-        model, source = resolve_model(
-            name, meta["bucket"], global_cfg, project_cfg, "global"
-        )
-        if source != "(session model)" and model != "inherit":
-            if validate_model(model, source, force=force):
-                warning_blocked = True
-                model = "inherit"
-
-        target_file = target_dir / f"{name}.md"
-        if target_file.exists():
-            fm, body = parse_frontmatter(target_file.read_text())
-        else:
-            fm, body = meta["fm"], meta["body"]
-        fm, body = project_claude_entrypoint(name, fm, body, native_metadata)
-        fm = apply_model_to_frontmatter(fm, model)
-        projected[name] = serialize(fm, body)
-
-    maybe_materialize_global_commands(projected)
-    writes = sum(write_if_changed(target_dir / f"{name}.md", content)
-                 for name, content in projected.items())
-
-    print(f"sync --global: {writes} file(s) written")
-    return 5 if warning_blocked else 0
+def cmd_sync_global(force=False, **options) -> int:
+    return staged_sync("global", **options)
 
 
-# ---------------------------------------------------------------------------
-# Sync — project
-# ---------------------------------------------------------------------------
+def cmd_sync_project(force=False, **options) -> int:
+    return staged_sync("project", **options)
 
 
-def cmd_sync_project(force=False) -> int:
-    if not project_config_path().exists():
-        print(
-            "no project config found — run bin/build-config init --project to create one"
-        )
-        return 0
-
-    global_cfg = load_yaml_file(global_config_path())
-    project_cfg = load_yaml_file(project_config_path())
-    native_metadata = load_claude_entrypoint_metadata()
-
-    warning_blocked = False
-    source_skills = read_skills(repo_root() / "commands")
-    if not source_skills:
-        print(
-            f"error: no skills found at {repo_root() / 'commands'}",
-            file=sys.stderr,
-        )
-        return 6
-
-    target_dir = project_commands_dir()
-    target_dir.mkdir(parents=True, exist_ok=True)
-
-    writes = 0
-    deletes = 0
-    for name, meta in source_skills.items():
-        project_model, project_source = resolve_model(
-            name, meta["bucket"], global_cfg, project_cfg, "project"
-        )
-        global_model, _ = resolve_model(
-            name, meta["bucket"], global_cfg, {}, "global"
-        )
-        target_file = target_dir / f"{name}.md"
-
-        if project_model == global_model:
-            # no divergence — remove any previously-materialized file.
-            # Files carrying the managed: marker are ours to delete; hand-written
-            # files (no marker) are left alone regardless.
-            if target_file.exists() and _is_managed(target_file):
-                target_file.unlink()
-                deletes += 1
-            continue
-
-        # divergence: materialize
-        if project_source != "(session model)" and project_model != "inherit":
-            if validate_model(project_model, project_source, force=force):
-                warning_blocked = True
-                project_model = "inherit"
-
-        # regenerate expected content
-        expected_text = _build_managed_content(meta, project_model, native_metadata)
-
-        if target_file.exists() and _is_managed(target_file):
-            if _managed_file_hand_edited(target_file, meta, project_model, force, native_metadata):
-                warning_blocked = True
-                continue
-        elif target_file.exists() and not _is_managed(target_file):
-            print(
-                f"warning: {target_file} exists without managed: build-os marker — "
-                f"skipping (would clobber a hand-written command). Delete it first if you want it managed.",
-                file=sys.stderr,
-            )
-            warning_blocked = True
-            continue
-
-        if write_if_changed(target_file, expected_text):
-            writes += 1
-
-    print(f"sync --project: {writes} written, {deletes} removed")
-    return 5 if warning_blocked else 0
+def staged_sync(scope, **options):
+    import runpy
+    from types import SimpleNamespace
+    installer = runpy.run_path(str(Path(__file__).resolve().parent / "build-install.py"))
+    args = SimpleNamespace(action="sync", scope=scope, dry_run=False,
+                           source_root=None, targets=None, legacy_manifest=None)
+    for key, value in options.items():
+        setattr(args, key, value)
+    record = config_home() / "installation.json"
+    installed = False
+    if scope == "global" and record.exists():
+        state = installer["load"](record, None)
+        installer["validate_record"](state)
+        installed = any(value.get("origin") == "core snapshot" for value in state["owned"].values())
+    return installer["execute"](globals(), args, install=installed)
 
 
 def _build_managed_content(meta: dict, model, native_metadata=None) -> str:
@@ -654,32 +485,6 @@ def _build_managed_content(meta: dict, model, native_metadata=None) -> str:
     if not body.startswith("<!-- Generated by bin/build-config"):
         body = notice + body
     return serialize(fm, body)
-
-
-def _is_managed(path: Path) -> bool:
-    try:
-        with open(path) as f:
-            fm, _ = parse_frontmatter(f.read())
-    except ValueError:
-        return False
-    return fm.get("managed") == "build-os"
-
-
-def _managed_file_hand_edited(path: Path, meta: dict, model, force: bool, native_metadata=None) -> bool:
-    """Return True if a blocking warning fired."""
-    expected = _build_managed_content(meta, model, native_metadata)
-    with open(path) as f:
-        actual = f.read()
-    if actual == expected:
-        return False
-    if force:
-        return False
-    print(
-        f"warning: {path} has been hand-edited since last sync — "
-        f"skipping. Use --force to overwrite.",
-        file=sys.stderr,
-    )
-    return True
 
 
 # ---------------------------------------------------------------------------
@@ -1007,7 +812,11 @@ def build_parser():
     scope.add_argument("--project", dest="scope", action="store_const", const="project")
     scope.add_argument("--all", dest="scope", action="store_const", const="all")
     sync.set_defaults(scope="all")
-    sync.add_argument("--force", action="store_true", help="Bypass warnings and hand-edit protection.")
+    sync.add_argument("--force", action="store_true", help="Compatibility flag; ownership protection is never bypassed.")
+    sync.add_argument("--dry-run", action="store_true")
+    sync.add_argument("--source-root")
+    sync.add_argument("--targets", help="Explicit comma-separated harness targets")
+    sync.add_argument("--legacy-manifest", help="Trusted previously recorded output digests")
 
     init = sub.add_parser("init", help="Scaffold a config.yaml.")
     scope2 = init.add_mutually_exclusive_group(required=True)
@@ -1024,6 +833,10 @@ def build_parser():
     )
     role.add_argument("name", help="Role name (e.g. developer, reviewer, orchestrator)")
 
+    for action in ("recover", "rollback", "remove"):
+        management = sub.add_parser(action, help="Manage the recorded installation/generation transaction")
+        management.add_argument("--project", dest="scope", action="store_const", const="project", default="global")
+        management.add_argument("--dry-run", action="store_true")
     sub.add_parser("self-test", help=argparse.SUPPRESS)
     sub.add_parser("diagnose", help="Read-only paths, guidance, selection and capability report.")
     p.add_argument("--harness", choices=("claude", "codex", "pi"), default=None)
@@ -1057,20 +870,21 @@ def main(argv=None):
         return cmd_role(args.name)
     if args.cmd == "diagnose":
         return cmd_diagnose()
+    if args.cmd in {"recover", "rollback", "remove"}:
+        return staged_sync(args.scope, action=args.cmd, dry_run=args.dry_run)
     if args.cmd != "self-test":
         check_personal_conflicts()
-    if args.cmd == "sync" and HARNESS != "claude":
-        print(f"error: {HARNESS} generation is not implemented; no targets changed", file=sys.stderr)
-        return 11
-
     if args.cmd == "sync":
-        if args.scope == "global":
-            return cmd_sync_global(force=args.force)
-        if args.scope == "project":
-            return cmd_sync_project(force=args.force)
-        # --all
-        rc1 = cmd_sync_global(force=args.force)
-        rc2 = cmd_sync_project(force=args.force)
+        options = dict(dry_run=args.dry_run, source_root=args.source_root,
+                       targets=args.targets, legacy_manifest=args.legacy_manifest)
+        if args.scope in ("global", "project"):
+            return (cmd_sync_global if args.scope == "global" else cmd_sync_project)(**options)
+        # One selected scope per transaction; validate both before either publishes.
+        # --all preview catches config/ownership conflicts before global mutation.
+        staged_sync("global", **{**options, "dry_run": True})
+        staged_sync("project", **{**options, "dry_run": True})
+        rc1 = staged_sync("global", **options)
+        rc2 = staged_sync("project", **options)
         return rc1 or rc2
 
     if args.cmd == "init":

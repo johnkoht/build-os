@@ -6,12 +6,12 @@ Component-local gotchas for authoring and syncing the slash-command skill files.
 
 The default `json.dump(..., ensure_ascii=True)` re-escapes every non-ASCII character in the file — em-dashes and arrows in *unrelated* tasks' text become `\uXXXX` sequences, turning a 3-field status update into a whole-file diff. Caught in the decision-ledger build (2026-08-10) before commit; every subsequent task prompt carried the mitigation. Any command that prescribes a programmatic prd.json update should assume `ensure_ascii=False` + verify the diff touches only the intended fields.
 
-## Legacy sync bodies are stale until canonical generation migration
+## Canonical sync requires recorded provenance
 
-**What**: Legacy global `build-config sync` reads the existing installed body. Task 2 now projects native metadata and the adapter selection prefix, but full canonical regeneration/ownership migration belongs to Task 4.
-**Why this matters**: A successful metadata sync is not proof that a workflow body updated. Historical advice to delete installed files can destroy user-authored content.
-**Details**: Verify the actual source and installed body; do not delete an unknown target or run global sync during development. Scratch generation tests cover bindings. After migration, ownership-aware canonical generation must replace this legacy path.
-**Source**: multi-harness-build-os, 2026-11-01.
+**What**: Task4 regenerates bodies from commands/, with last-generated digests rather than installed-body reuse or managed-marker adoption.
+**Why this matters**: Source updates must propagate without erasing personalized commands. A filename, marker or known link target does not establish an untouched generated baseline.
+**Details**: Unknown/edited targets conflict before writes; legacy links and generated child files require a trusted prior manifest. Preserve those originals and reconcile explicitly, never delete an unknown target to make sync succeed. Shared Codex/Pi skills require explicit harness selection and remain runtime-unverified. Automatic scaffold/bootstrap creates missing files; cleanup/retrofit retain explicit proposal/review/approval and zero-information-loss maintenance scope. Shared starters live only in templates/project-agents.md.
+**Source**: multi-harness-build-os Task4, 2026-11-01.
 
 ## /wrap runs BEFORE the /ship finalize stamp — `in-progress` is correct at wrap time
 

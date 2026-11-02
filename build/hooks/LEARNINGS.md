@@ -26,8 +26,7 @@ Gotchas and invariants for the build-os PreToolUse guardrail hooks.
 - **`EnterPlanMode` hookability is unverified.** `plan-redirect.sh` is built defensively; whether a
   PreToolUse matcher on `EnterPlanMode` actually fires in a given Claude Code version must be checked
   manually (see README.md). Fallback: the CLAUDE.md `/plan` callout.
-- **Absolute paths in settings.json.** Wire hooks with `$HOME/.claude/build/hooks/...` (expanded to a literal absolute path, e.g. `/Users/you/.claude/build/hooks/...`)
-  (resolves through the `~/.claude/build` symlink). `~` expansion in hook command paths is undocumented.
+- **Absolute paths in settings.json.** The staged installer uses shell-quoted absolute `$BUILD_OS_HOME/build/hooks/...` paths, so core paths containing spaces execute correctly. Legacy compatibility aliases remain available. Never use literal `~`; native expansion is undocumented.
 
 ## worktree-guard.sh specifics
 

@@ -126,7 +126,7 @@ If user says "adjust", iterate on the domain list before proceeding.
 
 If `.build/` is missing, create only the absent `.build/expertise` and `.build/agents` directories after approval. Create `.build/README.md` only if absent. Preserve existing populated files.
 
-Propose a shared root `AGENTS.md` bootstrap referencing the resolved core and personal preferences, with the project’s existing quality gates and authored instructions preserved. Use the selected adapter’s thin native bridge where required. For existing files, show a migration diff or managed-section addition; never overwrite them or the memory index. Respect and report shadowing overrides.
+Propose a shared root `AGENTS.md` bootstrap referencing the resolved core and personal preferences, with the project’s existing quality gates and authored instructions preserved. Use `$BUILD_OS_HOME/templates/project-agents.md` for missing shared guidance and the selected adapter’s thin native bridge where required. Automatic bootstrap is missing-only; reviewed maintenance changes retain the approval rules below. For existing files, show a migration diff or managed-section addition; never overwrite them or the memory index. Respect and report shadowing overrides.
 
 Use the adapter’s documented workspace ignore rules and native policy diagnostics. Show missing bindings and coverage separately. Installation/settings changes are a separate explicit action; never silently run a global installer from retrofit. Verify native events only in a disposable opted-in project before claiming enforcement. A configured hook is not evidence it fired.
 
@@ -153,7 +153,7 @@ last_validated: {today}
 
 Subagents touching this domain MUST read that file. This profile exists to:
 - Declare `scope` so `/wrap` knows when domain code changed
-- Hold subagent-specific architectural notes that don't belong in the human-facing CLAUDE.md (add below as you discover them)
+- Hold subagent-specific architectural notes that don't belong in the authored project guidance (add below as you discover them)
 
 ## Subagent-specific notes
 

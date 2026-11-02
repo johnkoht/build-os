@@ -46,7 +46,7 @@ memory/
 
 1. Ask for project name, language, and directory if not provided
 2. Create only missing directory structure above; never overwrite existing populated files
-3. Generate missing AGENTS.md from `$BUILD_OS_HOME/templates/project-claude.md` (legacy filename for shared starter content during scaffold migration); add the selected adapter’s thin native bridge where required. For existing files, propose an explicit migration diff and preserve custom instructions, memory and quality gates. Fill in:
+3. Generate missing AGENTS.md from `$BUILD_OS_HOME/templates/project-agents.md`; add the selected adapter’s thin native bridge where required. For existing files, propose an explicit migration diff and preserve custom instructions, memory and quality gates. Fill in:
    - Project name filled in
    - `QUALITY_GATES` set for the chosen language
    - Tech stack section ready to fill in

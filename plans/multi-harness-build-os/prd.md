@@ -20,6 +20,8 @@ Use full `/ship` then `/build`; only isolated worktree source edits. Execute tas
 
 ### task-1: Pin workflow contracts and runtime capabilities
 
+**Status:** complete; independent review approved after one iteration. Implementation: `50f2030`, correction: `f220ac0`.
+
 **File:** `commands/`, `build/AGENTS.md`, `build/internals.md`, `adapters/README.md`, `adapters/*/capabilities.json`, `tests/`
 
 Inventory every workflow and execution assumption; define minimal adapter operations, capability states, context requirements, explicit adapter selection, and the merge-pending resume boundary. Verify installed/runtime documentation before claiming native support.

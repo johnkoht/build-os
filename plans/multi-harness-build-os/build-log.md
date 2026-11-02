@@ -21,3 +21,15 @@ Completed: eight mitigated risks, no unmitigated CRITICAL risks. Independent GPT
 Completed memory synthesis and created `prd.md`, `prd.json` (eight dependency-ordered tasks), and `working-memory.md` from one representation. Preserved separate skill/role precedence, shape-safe fallback, canonical-source sync, lifecycle/ledger invariants, and production/runtime verification. Workflow flags record completed pre-mortem/review/PRD gates.
 
 Next: commit this plan directory only, then native managed worktree from that artifact commit. Existing unrelated dirty files remain excluded.
+
+## Phase 3 — Worktree setup
+
+Complete: native managed workspace `/Users/johnkoht/.codex/worktrees/23c8/build-os`, branch `feature/multi-harness-build-os`, from artifact commit `98d4622275cbb30b299a74824fd993885c94844d`. Verified clean before execution. All source operations use this explicit workdir.
+
+## Phase 4 — Build
+
+Active: executing `commands/build.md` with sequential developer and independent reviewer roles. No project expertise profiles exist. Recon: tasks 1–8 CONFIRMED; existing config/hooks/scaffold are foundations to extend, but no neutral core, adapter contract, multi-harness capability/generation, transaction installer or native conformance exists. No phantom task found.
+
+Task 1 implementation `50f2030`: 15 new tests + 92 baseline hook assertions + two config fixtures passed. Independent post-work review ITERATE: later branch/workspace source drift could be falsely classified merged. First task iteration assigned with production regression cases; no PRD pass recorded.
+
+[DONE:1] Task 1 approved after first iteration. Commits `50f2030` + `f220ac0`; independent Sol re-review: 24 tests, 92 hook assertions, two config fixtures, compile/whitespace checks and four extra CLI scenarios. Lifecycle checker reconciles surviving branch/workspace before terminal classification. PRD Markdown/JSON agree: 1/8 complete. Task 2 context preparation starts.

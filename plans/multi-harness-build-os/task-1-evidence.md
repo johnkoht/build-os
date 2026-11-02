@@ -15,7 +15,7 @@ Regression checks ran with scratch HOME, BUILD_OS_CLAUDE_HOME and BUILD_OS_REPO.
 
 The boundary checker is read-only: it does not fetch, merge, authorize, change lifecycle or run build tasks. Local mainline ancestry must be refreshed by gitboss. Squash/rebase equivalence requires explicit evidence reconciliation. Missing metadata is incomplete. Installer Task 4 must package `bin/build-boundary` with the snapshot. Native runtime smoke/approval/model/role/policy evidence remains Tasks 5–7; this task establishes the contract and executable Git scenarios, not native runtime conformance.
 
-Independent post-work review is pending; PRD status remains unchanged until the orchestrator accepts it.
+Independent post-work review approved after one iteration; see task-1-review.md. Orchestrator accepted Task 1 after all ACs and checks passed.
 
 ## Independent-review regression iteration
 

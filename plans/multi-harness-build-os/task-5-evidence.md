@@ -1,6 +1,6 @@
-# Task5 evidence — partial Claude binding correction; native verification INCOMPLETE
+# Task5 evidence — source correction and bounded native verification
 
-**Status: INCOMPLETE.** Source/regression work is reviewable, but mandatory native scenarios did not execute. No PRD completion, native capability promotion, shipping support, live installation/sync, merge or push is claimed. Implementation stayed in `/Users/johnkoht/.codex/worktrees/23c8/build-os`; disposable installer/gate roots were used. Task5-sanity.md is preserved as an orchestration artifact.
+**Current status (2026-11-02): bounded native smoke recorded; independent Task5 acceptance pending.** The November 1 partial source correction is independently approved. The executed continuation below supersedes its historical external-allowance gap. Earlier attempts and limits are retained as history. No PRD completion, full shipping support, live installation/sync, merge or push is claimed; capability promotion is limited to the executed scope described below. Implementation stayed in `/Users/johnkoht/.codex/worktrees/23c8/build-os`; disposable installer/gate roots were used. Task5-sanity.md is preserved as an orchestration artifact.
 
 ## Recon and bounded source change
 
@@ -10,7 +10,7 @@ Actual installation reproduced a remaining migration bug: settings containing st
 
 Three new actual-installer regression methods cover all three legacy hooks, canonical-plus-legacy duplicates, mixed user hooks, unrelated same basenames, wrapper arguments, other matchers, custom-option conflicts at both known roots, paths with spaces, private modes, dry-run tree equality, unchanged repeat, and byte-exact rollback/removal. The existing journal, provenance, captured-input boundary and policy scripts are unchanged. Production caller: install.sh → build-install.py execute → merge_settings; installed global sync uses the same path. These are configuration/installer observations, not native hook-execution evidence.
 
-## Native prerequisite results
+## Historical native prerequisite results — 2026-11-01
 
 Observed local binary: `/opt/homebrew/bin/claude`, **2.1.309 (Claude Code)**. Local `--help` was read before testing. Surface attempted: CLI print only; no TUI/App parity is implied.
 
@@ -29,7 +29,7 @@ Current official [skills reference](https://code.claude.com/docs/en/skills), [su
 
 The orchestrator adjudicated the stale absolute ignored-inline-frontmatter claim against current official docs. Commands accept native skill fields except name/paths; model frontmatter is documented as a current-turn override with native policy exceptions, with session selection resuming on the next prompt. Current commands/LEARNINGS and Claude binding now distinguish that documented behavior from installed-runtime evidence. Historical reports retain their historical outcomes. Projects still deliberately selects sequential Explore/haiku workers at actual dispatch, keeps its interactive cleanup parent inline, and does not consume build role defaults. Neutral selected role instructions now explicitly call `build-config --harness claude role <role>`; no-selector sessions retain legacy calls. None of these instruction corrections proves an executed model identity.
 
-## Acceptance evidence and remaining prerequisite
+## Historical acceptance gaps — 2026-11-01
 
 | Task5 requirement | Source/config evidence | Mandatory native status |
 | --- | --- | --- |
@@ -59,3 +59,37 @@ Native prerequisites are separate from successful automated gates and cannot be 
 ## Independent source review
 
 Source correction `ffe6db4` APPROVED with 87 independent unittest methods, 92hookassertions, two fixtures,compile/syntax/whitespace and two additional actual-installer checks. Overall Task 5 remains INCOMPLETE due external native allowance; required native scenarios are not accepted. See task-5-review.md.
+
+## Executed native continuation — 2026-11-02
+
+Root's single authorized post-reset readiness succeeded (exit 0, no tools/children); it was not repeated. Fourteen sequential bounded real CLI print scenarios then ran on **Claude Code 2.1.309**, all exiting 0, total reported cost **$0.12758964**, readiness excluded. The raw native result/model/event logs, prompts, observer payloads and assertion extractor remain private/local at `/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task5-native-resume-25yx8203`. The committed [sanitized results](task-5-native-results.json) retain scenario outcomes, native model telemetry, policy decisions, source checkpoint/fixture commits, dispatch parameters and raw-log SHA256s, without account/session/agent identifiers or credential material. No raw private transcript is committed.
+
+### Isolation and invocation
+
+Production `install.sh --targets claude` installed checkpoint `af327ff` into disposable HOME/core/config/native/bin roots using the existing PyYAML interpreter; no Codex/Pi target or live installation was activated. Its generated commands were copied **byte-identically** into the disposable project's `.claude/commands` for native project discovery, preserving canonical bodies/native metadata. This is not proof of live/global command discovery. Native sessions retained owning-runtime authentication without the driver reading/copying credentials and used `--setting-sources project,local`, scratch `--settings`, explicit `/Users/johnkoht/**` guidance exclusion, disabled auto-memory, no persistence, strict empty MCP, Haiku parent and a **$0.30 per-process maximum**; reviewer Sonnet was selected through actual role config. Ordinary CLI-owned bookkeeping/auth refresh was allowed; no live settings/install/permissions or limits were changed. The setting_sources field in native init was null, so resource isolation is supported by executed control comparisons and InstructionsLoaded events, not that missing field.
+
+`control` contained no project commands and showed none of the fourteen user Build OS commands or personal john-voice skill. `discovery` added exactly the fourteen generated names plus a scratch probe; same native builtins, no MCP servers, no user plugins. Automatic instruction events loaded only scratch CLAUDE and its @AGENTS import; global guidance was not loaded. The fixture's @AGENTS import and later explicit child reads must not be mistaken for automatic loading through every production prose bridge.
+
+`discovery` returned exactly `ISOLATED_ARGS "two words" tail`; canonical `planning` preserved `task5-smoke "two words"`, wrote only its draft plan, left source BASE and ended with keep-editing/approve. `automatic-approve` made an actual Skill(approve) call and received the native disable-model-invocation rejection; the plan stayed draft. Separate direct `direct-approve` changed only status to approved, printed the next menu and did not implement. This verifies native invocation restriction plus workflow stop behavior, not immutable human-origin attestation or protection from arbitrary writable tools.
+
+### Workspace, role and projects execution
+
+`worktree` used the **native EnterWorktree tool**, with no Bash/operator creation fallback. Subsequent native Bash reported the returned absolute cwd/root, linked git-dir and exact intended HEAD `52c9c66b0a84195e5d275c21bb1cd2a1e620463d`, with approved plan and working-memory artifacts readable from that commit. `dirty-worktree` repeated native creation at the same committed base while main had intentional tracked/untracked dirt; the new source remained committed BASE and exact pre/post main source/untracked bytes, HEAD and status matched. Worktrees were retained; no exit/removal, merge or cleanup claim.
+
+`developer` resolved `build-config --harness claude role developer` to haiku and dispatched one native general-purpose Agent; `reviewer` used a fresh parent and fresh independent native Agent with configured reviewer sonnet. Both children actually read the nine specified files: core AGENTS, standards, role, project AGENTS, persona, scope-matched expertise, approved plan, working memory and memory index. Actual child Bash/tool events verified cwd inside task5-native. Developer changed only fixture src/value.txt BASE→NEXT and passed whitespace checking. **The developer skipped the vague “Bash test” request**; this is not reported as a passed test. The operator asserted the resulting bytes and committed the single-file fixture change. The fresh independent reviewer checked exact task/workspace/base/implementation SHA, clean status, one-file BASE→NEXT diff, whitespace and the explicit Python assertion, reporting FIXTURE_CHECK_PASS/APPROVED. This proves real separate review, not inline self-review or a fabricated report.
+
+Forwarded native child assistant.model fields and modelUsage recorded developer **claude-haiku-5-5** and reviewer **claude-sonnet-5-5**, matching native Agent dispatch aliases. This is runtime telemetry rather than model prose. `projects-all` invoked the canonical command and actually dispatched **Explore/haiku**, forwarding original all mode; native child telemetry reported Haiku and the parent relayed its table. `projects-cleanup` executed in the inline parent, proposed the deliberate empty-stub choice and stopped without writes or a fork. No verifier was needed for its clean approved plan; there is no claim that this scenario exercised every cleanup verifier branch.
+
+### Actual policy scope and bounded failures
+
+`policy-main` exercised direct Bash branch creation/switch: actual PreToolUse returned deny and no branch appeared. Its initial Write to an unread existing source file failed on Claude's native preread requirement **before** isolation evaluation; it is not counted as hook evidence. The separate corrected `policy-edit-metadata` read the source, attempted one Edit, received actual isolation hook **ask JSON / exit 0**, and was denied under tested dontAsk print mode; source stayed BASE. Four native Write calls succeeded for plans/, memory/, .build/ and src/LEARNINGS.md, preserving directory/basename exceptions. The linked-worktree developer Edit passed. `fail-open` executed a native Write outside Git/.build successfully, showing the non-opt-in/ambiguous-repository pass path. Malformed-payload/dependency and deliberate shell-parser gaps remain covered by committed tests/documentation, not newly claimed native simulations.
+
+**EnterPlanMode was absent from the selected print tool pool even when named in --tools.** No call/event could occur, so plan-redirect hookability remains unverified; it is a documented procedural fallback on this surface. No unsupported invocation, policy rewrite, broad retry or model/provider workaround followed. Native Edit/Write/Bash coverage does not promise interception of arbitrary shell writes, a sandbox, or TUI/App parity.
+
+### Current AC assessment and checks
+
+All required reachable Claude print smoke evidence is now supplied: generated familiar discovery/arguments, canonical draft/approval stop, native automatic approval restriction, actual independent contexts/configured roles/runtime model fields, projects mechanical/inline behavior, committed-HEAD native worktree/tools/child cwd and actual reachable policy events. Remaining scope limits are explicit: EnterPlanMode interception, ExitWorktree removal, native global-install discovery, inline frontmatter effective override, full ship/merge and TUI/App are not verified by these scenarios. All six capability records cite their bounded executed scope; shippingVerified remains false. Independent review owns Task5 acceptance and no PRD status is stamped here.
+
+This continuation changed documentation/evidence only, no production code/tests. The assertion extractor passed on all fourteen raw scenario logs, verified generated-byte identity, exact dirty-main preservation, native context/model/decision evidence and fixture outputs. JSON parsing and final git diff --check passed. The latest shared gate baseline is **102 tests / 92 hook assertions / 2 fixtures / 5 actual Python 3.9 compatibility checks**, from the paused Task6 source correction; it is explicitly inherited, not rerun by this docs-only continuation. The earlier Task5 source correction independently passed 87/92/2. A final independent review/gate remains pending; no redundant full suite or native readiness was repeated. No Task6 retirement fix or Task7 work occurred.
+
+**Model:** Build role explicitly configured gpt-6.1-sol, no independent build-role telemetry. Native product-test role identities are the separate Claude message/modelUsage evidence above. **Signals:** REUSE; NEW_PATTERN; BLOCKER_RESOLVED (authorized native allowance and required reachable smoke); OTHER (surface limits retained).

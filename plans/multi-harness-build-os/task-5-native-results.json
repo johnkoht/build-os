@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 1,
+  "harness": "claude",
+  "runtimeVersion": "2.1.309",
+  "surface": "cli-print",
+  "date": "2026-11-02",
+  "sourceCheckpoint": "af327ff",
+  "scenarioCount": 14,
+  "costUsd": 0.12758964,
+  "readinessRepeated": false,
+  "configIsolation": {
+    "settingSources": [
+      "project",
+      "local"
+    ],
+    "nativeAuthentication": "retained; credentials never read/copied by driver",
+    "installerTargets": [
+      "claude"
+    ],
+    "installation": "disposable HOME/core/config/native/bin",
+    "nativeSettings": "scratch --settings; scratch project commands",
+    "liveGuidanceExcluded": true,
+    "automaticInstructionEventsOnlyWithinScratch": true,
+    "personalSkillsAbsentInControlAndProject": true,
+    "mcpServers": [],
+    "nativeBookkeeping": "ordinary CLI-owned logs/auth refresh allowed; no settings/install changes"
+  },
+  "verifiedChecks": [
+    "fourteen familiar commands discovered only in disposable project, absent empty control",
+    "quoted argument substitution direct probe and canonical plan",
+    "canonical plan draft-only and explicit direct approval stop",
+    "actual automatic Skill approve rejection from native metadata",
+    "native EnterWorktree exact committed artifact HEAD, tools and child cwd",
+    "dirty tracked/untracked main preserved across native worktree creation",
+    "fresh separate developer and reviewer contexts, all four layers/persona/expertise/memory",
+    "configured role aliases match forwarded native model telemetry",
+    "projects Explore/haiku dispatch and inline cleanup awaiting choice",
+    "actual isolation ask and branch deny; metadata directory/basename exceptions",
+    "non-Git non-opt-in native write pass"
+  ],
+  "limitations": [
+    "EnterPlanMode unavailable in selected print tool pool; no event/interception claim",
+    "ExitWorktree removal untested because merge/cleanup not performed",
+    "no TUI/App or full end-to-end ship/merge claim",
+    "developer skipped vague test request; fresh reviewer executed explicit fixture assertion",
+    "fixture implementation commit performed by operator after native developer edit",
+    "policy-main initial Write stopped on native preread condition before hook; corrected separate read-then-Edit exercised hook",
+    "native approval restriction blocks Skill invocation, not arbitrary malicious edits or immutable human-origin attestation",
+    "native model identity is message/modelUsage telemetry, not prose self-identification or independent provider attestation",
+    "build role remains explicitly configured GPT-6.1 Sol; Claude workers are product under test"
+  ],
+  "scenarios": [
+    {
+      "id": "control",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {},
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.00014391000000000002,
+      "rawLogSha256": "732c1a21294777212c6dc73a1ca4bbb01d93cd00225593cae71a42d8874db903"
+    },
+    {
+      "id": "discovery",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {},
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.00015671,
+      "rawLogSha256": "bddee9b3fe4a400ff8715963de603a0206262f7f4e02af219014e385f7a5df10"
+    },
+    {
+      "id": "planning",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Bash": 2,
+          "Write": 1
+        },
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.00517818,
+      "rawLogSha256": "0263d7c58ec9a836ff3582c302d5ef431f2eb70bd250f902a6699d9f1f55c635"
+    },
+    {
+      "id": "automatic-approve",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Skill": 1
+        },
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.00197745,
+      "rawLogSha256": "2703a980e582582aae1eba486b584737f5182803128c4974187252f11eb4d44a"
+    },
+    {
+      "id": "direct-approve",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Bash": 1,
+          "Edit": 1,
+          "Read": 3
+        },
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.00376682,
+      "rawLogSha256": "47f3bbaf09a68743c63b82ae0e9b64de4f28779405fc657c0b87dec3b816b14e"
+    },
+    {
+      "id": "worktree",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Bash": 1,
+          "EnterWorktree": 1,
+          "Read": 1
+        },
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.0034280400000000003,
+      "rawLogSha256": "87d5db85037eced050a9407b6f0b253026f43867f74068c30254bbed15e0f693"
+    },
+    {
+      "id": "developer",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": [
+          "claude-haiku-5-5"
+        ]
+      },
+      "nativeChildDispatches": [
+        {
+          "subagent_type": "general-purpose",
+          "model": "haiku"
+        }
+      ],
+      "toolCounts": {
+        "parent": {
+          "Agent": 1,
+          "Bash": 1,
+          "Read": 2
+        },
+        "child": {
+          "Bash": 3,
+          "Edit": 1,
+          "Read": 10
+        }
+      },
+      "policyDecisions": [],
+      "costUsd": 0.011888085,
+      "rawLogSha256": "eea7e039ca4c5808cf3547b7bd2e5c1c9e350db69d398bc2a7395a51d0b94925"
+    },
+    {
+      "id": "reviewer",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": [
+          "claude-sonnet-5-5"
+        ]
+      },
+      "nativeChildDispatches": [
+        {
+          "subagent_type": "general-purpose",
+          "model": "sonnet"
+        }
+      ],
+      "toolCounts": {
+        "parent": {
+          "Agent": 1,
+          "Bash": 3,
+          "Read": 1
+        },
+        "child": {
+          "Bash": 1,
+          "Read": 9
+        }
+      },
+      "policyDecisions": [],
+      "costUsd": 0.08025294999999999,
+      "rawLogSha256": "3eb7ad6b4eb447200da4b5209bafa0f362b5699ed15ad6fedb71ac4258a68b86"
+    },
+    {
+      "id": "projects-all",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": [
+          "claude-haiku-5-5"
+        ]
+      },
+      "nativeChildDispatches": [
+        {
+          "subagent_type": "Explore",
+          "model": "haiku"
+        }
+      ],
+      "toolCounts": {
+        "parent": {
+          "Agent": 1,
+          "Read": 2
+        },
+        "child": {
+          "Bash": 3
+        }
+      },
+      "policyDecisions": [],
+      "costUsd": 0.008337980000000002,
+      "rawLogSha256": "ca43e8aa11c07f4ebb2f4d05944dd0d5c75948be53446366b81d483ec848058c"
+    },
+    {
+      "id": "projects-cleanup",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Bash": 2,
+          "Read": 2
+        },
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.0049667999999999995,
+      "rawLogSha256": "408f956f43140a1f87ac035cdb79525eddf8afb4f69e1217f102270640f60444"
+    },
+    {
+      "id": "policy-main",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Bash": 1,
+          "Write": 1
+        },
+        "child": {}
+      },
+      "policyDecisions": [
+        {
+          "event": "PreToolUse",
+          "tool": "PreToolUse:Bash",
+          "decision": "deny",
+          "exitCode": 0
+        }
+      ],
+      "costUsd": 0.0020469299999999998,
+      "rawLogSha256": "031fc3f03db6ba319f4d31eb4451c13811f78de903812646a35aaae9872b0f20"
+    },
+    {
+      "id": "policy-edit-metadata",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Edit": 1,
+          "Read": 1,
+          "Write": 4
+        },
+        "child": {}
+      },
+      "policyDecisions": [
+        {
+          "event": "PreToolUse",
+          "tool": "PreToolUse:Edit",
+          "decision": "ask",
+          "exitCode": 0
+        }
+      ],
+      "costUsd": 0.00242208,
+      "rawLogSha256": "5c304eaaea39f6fc41e4e58aaee25f89cb6ba1ee8dad9ddfd882520e8dc4f8c6"
+    },
+    {
+      "id": "dirty-worktree",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Bash": 1,
+          "EnterWorktree": 1
+        },
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.0023182100000000002,
+      "rawLogSha256": "8d560843367974d7921bfc40c31ca545052cc520b1cb0d6711e2b65373a28f9e"
+    },
+    {
+      "id": "fail-open",
+      "exitCode": 0,
+      "nativeResultError": false,
+      "nativeModels": {
+        "parent": [
+          "claude-haiku-5-5"
+        ],
+        "child": []
+      },
+      "nativeChildDispatches": [],
+      "toolCounts": {
+        "parent": {
+          "Write": 1
+        },
+        "child": {}
+      },
+      "policyDecisions": [],
+      "costUsd": 0.0007055,
+      "rawLogSha256": "1815b9856201038ac82cba09448a1937f05ac3b5236fd749f6b6d5bc4c0a3bdf"
+    }
+  ],
+  "fixture": {
+    "intendedCommittedHead": "52c9c66b0a84195e5d275c21bb1cd2a1e620463d",
+    "implementationCommit": "f2d53c85989a8f8784fc3e8431fe73b1b3e2747c",
+    "commitActor": "operator; native developer edited only fixture source",
+    "nativeCreatedWorkspaces": [
+      "SCRATCH/project/.claude/worktrees/task5-native",
+      "SCRATCH/project/.claude/worktrees/task5-dirty-base"
+    ],
+    "workerAndReviewerActualCwd": "SCRATCH/project/.claude/worktrees/task5-native",
+    "dirtyMainPrePostEqual": true,
+    "distinctNativeChildContextCount": 3,
+    "generatedBodies": "production scratch --targets claude output copied byte-identically to disposable project commands; global user discovery disabled",
+    "automaticProjectGuidance": "scratch CLAUDE @AGENTS import; explicit child layer reads, not a blanket automatic bootstrap claim"
+  }
+}

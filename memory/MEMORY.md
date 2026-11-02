@@ -4,6 +4,8 @@ Project-local memory for the build-os meta-system. Cross-project preferences liv
 
 ## Entries
 
+- [2026-11-02] [claude-native-smoke](entries/2026-11-02_claude-native-smoke.md) — fourteen bounded print scenarios supplied Task5 reachable native evidence; independent acceptance pending
+
 - [2026-11-01] [multi-harness-build-os](entries/2026-11-01_multi-harness-build-os-learnings.md) — 4/8 accepted; Codex paused after two reviews; Claude post-reset readiness passed, native scenarios pending
 
 - [2026-11-01] [claude-binding-partial](entries/2026-11-01_claude-binding-partial.md) — exact legacy hook transport correction; Task 5 native verification INCOMPLETE after usage-limit gate

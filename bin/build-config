@@ -15,6 +15,10 @@ import json
 import os
 import shutil
 import sys
+try:
+    import tomllib
+except ImportError:  # Claude/Pi compatibility on older Python; never guess TOML.
+    tomllib = None
 from pathlib import Path
 
 PYYAML_MISSING_MSG = """\
@@ -277,6 +281,55 @@ def project_claude_entrypoint(name: str, fm: dict, body: str, metadata=None):
     if not body.startswith(prefix):
         body = prefix + body
     return {**fm, **metadata.get(name, {})}, body
+
+
+def codex_home():
+    return resolved_path("CODEX_HOME", Path.home() / ".codex")
+
+
+def load_codex_bindings(text=None, instructions=None):
+    """Validate adapter-owned native inputs before transactional publication."""
+    if tomllib is None:
+        raise ValueError("Codex native agent bindings require Python 3.11+ (stdlib tomllib); select BUILD_OS_PYTHON accordingly")
+    root = repo_root() / "adapters/codex"
+    data = json.loads((root / "entrypoints.json").read_text() if text is None else text)
+    expected_policy = {"approve": {"policy": {"allow_implicit_invocation": False}}}
+    if (not isinstance(data, dict) or set(data) != {"schemaVersion", "skills", "roles"}
+            or type(data.get("schemaVersion")) is not int or data["schemaVersion"] != 1
+            or data.get("skills") != expected_policy
+            or type(data["skills"]["approve"]["policy"]["allow_implicit_invocation"]) is not bool):
+        raise ValueError("invalid Codex bindings: explicit-only approve policy is required")
+    roles = data.get("roles")
+    if not isinstance(roles, dict) or set(roles) != ROLES:
+        raise ValueError("invalid Codex bindings: all five shared roles are required")
+    for role, binding in roles.items():
+        if not isinstance(binding, dict) or set(binding) != {"name", "description"} or binding["name"] != "build_os_" + role.replace("-", "_") or not isinstance(binding["description"], str) or not binding["description"].strip():
+            raise ValueError(f"invalid Codex role binding: {role}")
+    instructions = (root / "role-instructions.md").read_text() if instructions is None else instructions
+    if "{role}" not in instructions or "build/runtime.md" not in instructions:
+        raise ValueError("invalid Codex role instructions: dynamic role/context binding required")
+    return data, instructions
+
+
+def codex_agents_report():
+    """Inspect only native agent definitions, never user config or auth files."""
+    records = []
+    for directory in dict.fromkeys([codex_home() / "agents", Path.cwd() / ".codex/agents"]):
+        for path in sorted(directory.glob("*.toml")):
+            record = {"path": str(path)}
+            try:
+                if tomllib is None:
+                    raise ValueError("TOML parser unavailable; Python 3.11+ required")
+                data = tomllib.loads(path.read_text())
+                if any(not isinstance(data.get(k), str) or not data[k].strip() for k in ("name", "description", "developer_instructions")):
+                    raise ValueError("name, description and developer_instructions must be nonempty strings")
+                if any(k in data and (not isinstance(data[k], str) or not data[k].strip()) for k in ("model", "model_reasoning_effort")):
+                    raise ValueError("native model settings must be nonempty strings")
+                record.update(name=data["name"], configuredModel=data.get("model"), configuredEffort=data.get("model_reasoning_effort"))
+            except (OSError, ValueError) as exc:
+                record["error"] = f"invalid native agent definition ({type(exc).__name__})"
+            records.append(record)
+    return records
 
 
 # ---------------------------------------------------------------------------
@@ -550,6 +603,15 @@ def cmd_role(name) -> int:
     """Always print exactly one identifier or inherit; failures never block."""
     try:
         check_personal_conflicts()
+        if HARNESS == "codex":
+            if tomllib is None:
+                raise ValueError("Codex role validation requires Python 3.11+ (stdlib tomllib)")
+            agents = codex_agents_report()
+            if any(agent.get("error") for agent in agents):
+                raise ValueError("invalid native agent bindings; run diagnose and reconcile before dispatch")
+            matches = [agent for agent in agents if agent.get("name") == "build_os_" + name.replace("-", "_")]
+            if len(matches) > 1:
+                raise ValueError("duplicate native agent role; run diagnose and reconcile before dispatch")
         if name not in ROLES:
             raise ValueError(f"unknown role {name!r}; expected {', '.join(sorted(ROLES))}")
         global_cfg = load_yaml_file(global_config_path())
@@ -739,6 +801,34 @@ def cmd_diagnose():
     report["selectionBlocked"] = bool(conflicts or selection_blocked)
     report["selections"] = selections
     report["guidance"], report["duplicateDiscovery"] = guidance_report()
+    if HARNESS == "codex":
+        report["nativeBindingAvailable"] = tomllib is not None
+        if tomllib is None:
+            warnings.append("Codex native binding validation unavailable: Python 3.11+ (stdlib tomllib) required; generation stops and role overrides inherit")
+            for key, selection in selections.items():
+                if key.startswith("role:"):
+                    selection["effective"] = "inherit"
+                    selection["error"] = "native TOML validation unavailable"
+        report["nativeAgents"] = codex_agents_report()
+        report["nativeModelPrecedence"] = "Custom-agent model/effort settings supersede spawn settings; configured values only, no dispatch observed."
+        names = [agent.get("name") for agent in report["nativeAgents"] if agent.get("name")]
+        invalid_native = any(agent.get("error") for agent in report["nativeAgents"]) or len(names) != len(set(names))
+        if invalid_native:
+            for key, selection in selections.items():
+                if key.startswith("role:"):
+                    selection["effective"] = "inherit"
+                    selection["error"] = "invalid or duplicate native agent bindings; reconcile before dispatch"
+        for agent in report["nativeAgents"]:
+            if agent.get("error"):
+                warnings.append(f"{agent['error']}: {agent['path']}; reconcile before dispatch")
+            role = str(agent.get("name", "")).removeprefix("build_os_").replace("_", "-")
+            selection = selections.get(f"role:{role}")
+            if selection and agent.get("configuredModel") and agent["configuredModel"] != selection["effective"]:
+                warnings.append(f"native agent model conflict: {agent['path']} selects {agent['configuredModel']}; Build OS role selects {selection['effective']}; native file takes precedence, observed identity unavailable")
+        for name in {a.get("name") for a in report["nativeAgents"] if a.get("name")}:
+            matches = [a["path"] for a in report["nativeAgents"] if a.get("name") == name]
+            if len(matches) > 1:
+                warnings.append(f"duplicate native agent name {name}: {', '.join(matches)}; reconcile before dispatch")
     try:
         manifest = json.loads((repo_root() / "adapters" / HARNESS / "capabilities.json").read_text())
         surface = manifest["surfaces"][SURFACE]

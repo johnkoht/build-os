@@ -2,33 +2,33 @@
   "schemaVersion": 1,
   "harness": "codex",
   "observedVersion": "0.166.0",
-  "evidenceDate": "2026-11-01",
+  "evidenceDate": "2026-11-02",
   "surfaces": {
     "cli": {
       "capabilities": {
         "discovery": {
-          "state": "experimental",
-          "evidence": "Official .agents/skills discovery documented; generated discovery not tested."
+          "state": "verified",
+          "evidence": "Codex CLI 0.166.0 native exec on 2026-11-02 listed 13 implicit Build OS skills, loaded generated plan with exact quoted/resume arguments, and explicitly loaded approve (excluded from implicit catalog). Separate scratch-auth init-only check loaded AGENTS.override and shadowed AGENTS. Retained-auth inference used explicit scratch guidance, not automatic AGENTS; see Task6 evidence."
         },
         "independent_review": {
-          "state": "experimental",
-          "evidence": "Official subagents documented; adapter role/context smoke pending."
+          "state": "verified",
+          "evidence": "Actual fresh native worker and distinct reviewer loaded generated binding explicitly and all four context layers in the isolated fixture; reviewer approved commit 79e7a7b with task/workspace/diff/check reports. Native cancellation returned interrupted with no report and dependent execution stopped. This verifies explicit role-context dispatch, not native custom-file selection."
         },
         "model_overrides": {
-          "state": "experimental",
-          "evidence": "Custom-agent settings can supersede spawn; real conflict check pending."
+          "state": "procedural",
+          "evidence": "Actual conflict dispatch: Build OS/spawn gpt-6.1-sol against native custom-file gpt-6-luna via session-scoped agents.config_file registration; native schema advertised custom model/effort, but no effective-model telemetry or file instruction marker was returned. File application/precedence remain unverified; supported context route passes/omits generic spawn model and does not rely on file overrides."
         },
         "workspace": {
           "state": "procedural",
-          "evidence": "Explicit cwd is available; adapter isolation/base/child cwd not tested."
+          "evidence": "Native workspace-write sandbox denied Git worktree creation; operator created exact committed-HEAD linked worktree and committed the native-produced fixture diff. Native worker/reviewer verified actual cwd/root/gitdir/branch/base/artifacts; main source stayed BASE. Operator handoff is required where Git metadata is protected; no automatic native creation/commit claim."
         },
         "user_intent": {
           "state": "procedural",
-          "evidence": "Explicit user instruction required; no native Build OS approval enforcement claimed."
+          "evidence": "Generated allow_implicit_invocation:false excluded approve from implicit catalog. Direct user approval exec changed only plan frontmatter and printed menu; draft planning stopped before execution, source BASE. Metadata is not immutable user-origin attestation; ambiguous/agent-origin intent requires direct handoff."
         },
         "tool_interception": {
           "state": "unavailable",
-          "evidence": "No adapter interception implemented or verified on this surface."
+          "evidence": "No Build OS Codex hook transport implemented or verified. Current native hook docs are not portable Claude event coverage; guidance and workspace checks remain procedural."
         }
       },
       "shippingVerified": false

@@ -14,6 +14,7 @@ import runpy
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -308,6 +309,14 @@ def input_text(files, relative):
     return base64.b64decode(files[relative]["data"]).decode("utf-8")
 
 
+def require_owned_global(api, path, expected):
+    record = load(api["config_home"]() / "installation.json", {"schemaVersion": 1, "owned": {}})
+    validate_record(record)
+    owned = record["owned"].get(str(path))
+    if not owned or owned["generated"] != expected or read(path) != expected:
+        raise ValueError(f"global discovery conflict: {path}; only unchanged recorded shared output can replace project discovery; reconcile explicitly")
+
+
 def projection(api, targets, scope, global_path=None, files=None):
     source = api["repo_root"]()
     contents = None if files is None else {
@@ -319,6 +328,11 @@ def projection(api, targets, scope, global_path=None, files=None):
         raise ValueError("no canonical skills found")
     metadata_text = input_text(files, "adapters/claude/entrypoints.json") if files is not None and "claude" in targets else None
     metadata = api["load_claude_entrypoint_metadata"](metadata_text) if "claude" in targets else None
+    codex = None
+    if "codex" in targets:
+        binding_text = input_text(files, "adapters/codex/entrypoints.json") if files is not None else None
+        role_text = input_text(files, "adapters/codex/role-instructions.md") if files is not None else None
+        codex = api["load_codex_bindings"](binding_text, role_text)
     global_cfg = api["load_yaml_file"](global_path or api["global_config_path"]())
     project_cfg = api["load_yaml_file"](api["project_config_path"]()) if scope == "project" else {}
     outputs = {}
@@ -347,11 +361,54 @@ def projection(api, targets, scope, global_path=None, files=None):
                     # One shared neutral skill, regardless of mixed Codex/Pi selection.
                     root = Path.cwd() if scope == "project" else Path.home()
                     path = root / ".agents/skills" / f"build-os-{name}" / "SKILL.md"
-                    if scope == "project" and (Path.home() / ".agents/skills" / f"build-os-{name}" / "SKILL.md").exists():
-                        continue  # Shared neutral content needs one discovery location.
                     fm = {"name": f"build-os-{name}", "description": str(meta["fm"].get("description", name))}
                     content = api["serialize"](fm, "\nSelect the harness and surface explicitly before proceeding; load `$BUILD_OS_HOME/build/runtime.md` and that adapter. Preserve the original invocation arguments. Native execution remains unverified; stop if required capabilities are unavailable.\n\n" + meta["body"])
-                outputs[path] = (encoded(content.encode()), f"commands/{name}.md")
+                value = encoded(content.encode())
+                if harness != "claude":
+                    # Do not silently rely on an authored same-name global skill.
+                    global_skill = Path.home() / ".agents/skills" / f"build-os-{name}" / "SKILL.md"
+                    if scope == "project" and global_skill.exists():
+                        require_owned_global(api, global_skill, value)
+                        if codex:
+                            policy = codex[0]["skills"].get(name)
+                            if policy:
+                                require_owned_global(api, global_skill.parent / "agents/openai.yaml", encoded(api["yaml"].dump(policy, **api["YAML_DUMP_KWARGS"]).encode()))
+                        continue
+                    # Legacy/native paths or ancestor skills must not create a
+                    # second discoverable name alongside this shared output.
+                    directories = [d / ".agents/skills" for d in (Path.cwd(), *Path.cwd().parents)]
+                    directories += [Path.home() / ".agents/skills"]
+                    if codex:
+                        directories += [Path.cwd() / ".codex/skills", api["codex_home"]() / "skills"]
+                    for directory in dict.fromkeys(directories):
+                        other = directory / f"build-os-{name}" / "SKILL.md"
+                        if other != path and other.exists():
+                            raise ValueError(f"duplicate skill discovery conflict: {other}; preserve and reconcile explicitly")
+                outputs[path] = (value, f"commands/{name}.md")
+                if codex and harness != "claude" and name in codex[0]["skills"]:
+                    policy = api["yaml"].dump(codex[0]["skills"][name], **api["YAML_DUMP_KWARGS"])
+                    outputs[path.parent / "agents/openai.yaml"] = (encoded(policy.encode()), "adapters/codex/entrypoints.json")
+        if codex:
+            native_root = (Path.cwd() / ".codex" if scope == "project" else api["codex_home"]()) / "agents"
+            existing = api["codex_agents_report"]()
+            for agent in existing:
+                if agent.get("error"):
+                    raise ValueError(f"invalid native agent binding: {agent['path']}; preserve and reconcile explicitly")
+            for role, binding in codex[0]["roles"].items():
+                path = native_root / (binding["name"] + ".toml")
+                instructions = codex[1].replace("{role}", role)
+                # JSON strings are valid TOML basic strings, with ASCII escapes
+                # avoided so non-ASCII source instructions retain valid TOML.
+                content = "\n".join(f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in {**binding, "developer_instructions": instructions}.items()) + "\n"
+                value = encoded(content.encode())
+                global_agent = api["codex_home"]() / "agents" / path.name
+                duplicates = [a for a in existing if a.get("name") == binding["name"] and Path(a["path"]) != path]
+                if scope == "project" and global_agent.exists() and len(duplicates) == 1 and Path(duplicates[0]["path"]) == global_agent:
+                    require_owned_global(api, global_agent, value)
+                    continue
+                if duplicates:
+                    raise ValueError(f"duplicate native agent name conflict: {duplicates[0]['path']}; preserve and reconcile explicitly")
+                outputs[path] = (value, "adapters/codex/role-instructions.md")
     finally:
         api["resolve_model"].__globals__["HARNESS"] = original_harness
     return outputs, warning
@@ -467,8 +524,10 @@ def execute(api, args, install=False):
     # Retire only previously owned projection paths in the selected scope.
     for key, record in list(tx.old["owned"].items()):
         path = Path(key)
-        selected = ("claude" in targets and path.parent == command_root) or (any(t in targets for t in ("codex", "pi")) and ".agents/skills" in key)
-        if selected and record["origin"].startswith("commands/") and path not in outputs:
+        selected = (("claude" in targets and path.parent == command_root)
+                    or (any(t in targets for t in ("codex", "pi")) and ".agents/skills" in key and record["origin"].startswith("commands/"))
+                    or ("codex" in targets and record["origin"] in {"adapters/codex/entrypoints.json", "adapters/codex/role-instructions.md"}))
+        if selected and path not in outputs:
             tx.remove([key])
     if install:
         claude = api["claude_home"]()
@@ -519,7 +578,18 @@ def execute(api, args, install=False):
                 tx.manage(settings, merged, "settings merge")
         local_bin = absolute(os.environ.get("BUILD_OS_BIN_HOME", Path.home() / ".local/bin"))
         for name in ("build-config", "new-project", "build-boundary"):
-            tx.manage(local_bin / name, {"kind": "link", "target": str(core / "bin" / name)}, "CLI")
+            if name == "build-config":
+                # Keep the validated installer interpreter for subsequent normal
+                # CLI calls; the system python may lack PyYAML or tomllib.
+                script = str(core / "bin" / name)
+                launcher = ("#!/bin/sh\n"
+                            'if [ -n "${BUILD_OS_PYTHON:-}" ]; then\n'
+                            f'  exec "$BUILD_OS_PYTHON" {shlex.quote(script)} "$@"\n'
+                            "fi\n"
+                            f'exec {shlex.quote(sys.executable)} {shlex.quote(script)} "$@"\n')
+                tx.manage(local_bin / name, encoded(launcher.encode(), 0o755), "CLI")
+            else:
+                tx.manage(local_bin / name, {"kind": "link", "target": str(core / "bin" / name)}, "CLI")
     if os.environ.get("BUILD_OS_INSTALL_FAIL_VALIDATION"):
         raise ValueError("injected staged validation failure")
     if install:

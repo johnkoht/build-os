@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "skills": {
+    "approve": {
+      "policy": {
+        "allow_implicit_invocation": false
+      }
+    }
+  },
+  "roles": {
+    "developer": {
+      "name": "build_os_developer",
+      "description": "Build OS developer; load the shared role and task-specific context before work."
+    },
+    "reviewer": {
+      "name": "build_os_reviewer",
+      "description": "Build OS reviewer; load the shared role and task-specific context before work."
+    },
+    "orchestrator": {
+      "name": "build_os_orchestrator",
+      "description": "Build OS orchestrator; load the shared role and task-specific context before work."
+    },
+    "gitboss": {
+      "name": "build_os_gitboss",
+      "description": "Build OS gitboss; load the shared role and task-specific context before work."
+    },
+    "product-manager": {
+      "name": "build_os_product_manager",
+      "description": "Build OS product-manager; load the shared role and task-specific context before work."
+    }
+  }
+}

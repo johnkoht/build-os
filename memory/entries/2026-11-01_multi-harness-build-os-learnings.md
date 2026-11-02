@@ -1,6 +1,6 @@
 # Multi-harness Build OS — execution in progress
 
-Tasks 1–4 are independently accepted; Task 5 source correction is approved but its required Claude native evidence is incomplete. Plan/PRD remain in progress (4/8 complete), with no live activation or merge. Details and original scope: [PRD](../../plans/multi-harness-build-os/prd.md), [build log](../../plans/multi-harness-build-os/build-log.md).
+Tasks 1–5 are independently accepted, including bounded Claude CLI print native verification. Task6 is paused after two source review findings; Tasks7–8 have not started. Plan/PRD remain in progress (5/8 complete), with no live activation or merge. Details and original scope: [PRD](../../plans/multi-harness-build-os/prd.md), [build log](../../plans/multi-harness-build-os/build-log.md).
 
 The accepted foundation is shared workflow/context plus adapter capability contracts, merge-boundary ancestry checking, neutral scoped configuration/diagnostics, coherent staged snapshots, exact ownership/recovery journals and missing-only project scaffolding. Current automated evidence is 87 unittest methods, 92 existing hook assertions and two byte-identical round-trip fixtures. Each of the first four tasks required one independent correction; Task 5 source passed its first review.
 
@@ -15,3 +15,7 @@ Continue exact read lists, sequential independent review, real-entrypoint failur
 ## November2 checkpoint
 
 Task6 is paused after two source review findings, not accepted: first correction covered shared skills but missed analogous native-agent prior-state retirement. Current102 passing tests still omit that reproduction. Audit all sibling early-return/retirement paths together before the next bounded correction; preserve exact provenance/origin/previous-state and conflict bytes. Root is obtaining builder direction. Four tasks remain accepted. Separately, root post-reset Claude readiness succeeded at15:01UTC; required Task5 scenarios may now proceed, but readiness itself proves no adapter behavior.
+
+## Claude acceptance on November2
+
+Sourceffe6db4 and native evidence2842eab are independently approved for Claude2.1.309 CLI print scope. Fourteen actual scenarios supplied the missing native evidence, including native approval restriction, exact dirty-main worktree behavior, separate role/model/context evidence and reachable guard decisions. Native cost$0.12758964 excluded root readiness. No TUI/App/ExitWorktree/full-shipping claim; shippingVerifiedfalse. Root is still obtaining direction on the bounded Task6 duplicate-agent retirement correction, so no Task7 implementation has begun.

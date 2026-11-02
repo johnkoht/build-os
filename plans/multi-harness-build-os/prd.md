@@ -93,7 +93,7 @@ Provide selected-target preview/install/sync, immutable coherent snapshots and e
 
 ### task-5: Complete Claude adapter and regression verification
 
-**Status:** in-progress; source correction `ffe6db4` independently approved. Mandatory native scenarios remain INCOMPLETE because retained-auth Claude returned `429 usage_limit_reached` before inference. No acceptance criteria waived; task is not complete and is not an implementation failure.
+**Status:** complete for the recorded Claude Code 2.1.309 CLI print scope; source `ffe6db4` and native evidence `2842eab` independently APPROVED. Fourteen actual scenarios close the prior usage-limit gap. EnterPlanMode print support, TUI/App, ExitWorktree removal and full shipping remain explicitly unverified; no blanket support claim.
 
 **File:** `adapters/claude/`, `build/hooks/`, `bin/build-config`, `install.sh`, `tests/`, `commands/projects.md`
 

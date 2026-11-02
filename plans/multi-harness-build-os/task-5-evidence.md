@@ -1,6 +1,6 @@
 # Task5 evidence — source correction and bounded native verification
 
-**Current status (2026-11-02): bounded native smoke recorded; independent Task5 acceptance pending.** The November 1 partial source correction is independently approved. The executed continuation below supersedes its historical external-allowance gap. Earlier attempts and limits are retained as history. No PRD completion, full shipping support, live installation/sync, merge or push is claimed; capability promotion is limited to the executed scope described below. Implementation stayed in `/Users/johnkoht/.codex/worktrees/23c8/build-os`; disposable installer/gate roots were used. Task5-sanity.md is preserved as an orchestration artifact.
+**Current status (2026-11-02): independently APPROVED for recorded Claude Code 2.1.309 CLI print scope.** The November 1 partial source correction is independently approved. The executed continuation below supersedes its historical external-allowance gap. Earlier attempts and limits are retained as history. No PRD completion, full shipping support, live installation/sync, merge or push is claimed; capability promotion is limited to the executed scope described below. Implementation stayed in `/Users/johnkoht/.codex/worktrees/23c8/build-os`; disposable installer/gate roots were used. Task5-sanity.md is preserved as an orchestration artifact.
 
 ## Recon and bounded source change
 
@@ -93,3 +93,7 @@ All required reachable Claude print smoke evidence is now supplied: generated fa
 This continuation changed documentation/evidence only, no production code/tests. The assertion extractor passed on all fourteen raw scenario logs, verified generated-byte identity, exact dirty-main preservation, native context/model/decision evidence and fixture outputs. JSON parsing and final git diff --check passed. The latest shared gate baseline is **102 tests / 92 hook assertions / 2 fixtures / 5 actual Python 3.9 compatibility checks**, from the paused Task6 source correction; it is explicitly inherited, not rerun by this docs-only continuation. The earlier Task5 source correction independently passed 87/92/2. A final independent review/gate remains pending; no redundant full suite or native readiness was repeated. No Task6 retirement fix or Task7 work occurred.
 
 **Model:** Build role explicitly configured gpt-6.1-sol, no independent build-role telemetry. Native product-test role identities are the separate Claude message/modelUsage evidence above. **Signals:** REUSE; NEW_PATTERN; BLOCKER_RESOLVED (authorized native allowance and required reachable smoke); OTHER (surface limits retained).
+
+## Final independent acceptance
+
+Task5 APPROVED after the fourteen recorded native scenarios. Review preserved prior source approval and429 history; independently re-extracted actual logs, matched durable sanitized results, command bytes, child models/context/reviewer assertion/commit, native worktree HEAD, capability JSON and whitespace. No repeated paid native probes or redundant full-suite run. See task-5-review.md. Overall plan remains in-progress; Task6 is paused and Task7 has not begun.

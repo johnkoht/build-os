@@ -8,27 +8,27 @@
       "capabilities": {
         "discovery": {
           "state": "procedural",
-          "evidence": "Legacy slash-command source exists; native smoke pending Task 5."
+          "evidence": "Canonical fourteen command projections tested; actual native discovery/arguments remain unverified. Task5 2026-11-01 Claude 2.1.309 print prerequisite returned 429 usage_limit_reached with zero inference; see plans/multi-harness-build-os/task-5-evidence.md. State remains procedural, not runtime verified."
         },
         "independent_review": {
           "state": "procedural",
-          "evidence": "Agent dispatch instructions exist; separate runtime review pending."
+          "evidence": "Separate Agent context is instructed; no native worker/reviewer ran. Task5 2026-11-01 Claude 2.1.309 print prerequisite returned 429 usage_limit_reached with zero inference; see plans/multi-harness-build-os/task-5-evidence.md. State remains procedural, not runtime verified."
         },
         "model_overrides": {
           "state": "procedural",
-          "evidence": "Legacy aliases resolve; actual dispatch selection unverified."
+          "evidence": "Separate role resolution and projects Explore/haiku are configured; effective native inline/child model remains unobserved. Task5 2026-11-01 Claude 2.1.309 print prerequisite returned 429 usage_limit_reached with zero inference; see plans/multi-harness-build-os/task-5-evidence.md. State remains procedural, not runtime verified."
         },
         "workspace": {
           "state": "procedural",
-          "evidence": "EnterWorktree/baseRef instructions exist; native base/cwd smoke pending."
+          "evidence": "Committed-HEAD EnterWorktree and child-cwd verification are instructed; no native workspace scenario ran. Task5 2026-11-01 Claude 2.1.309 print prerequisite returned 429 usage_limit_reached with zero inference; see plans/multi-harness-build-os/task-5-evidence.md. State remains procedural, not runtime verified."
         },
         "user_intent": {
           "state": "procedural",
-          "evidence": "User-only command metadata exists; actual invocation restriction unverified."
+          "evidence": "Generated approve retains disable-model-invocation; actual native user-only behavior remains unverified. Task5 2026-11-01 Claude 2.1.309 print prerequisite returned 429 usage_limit_reached with zero inference; see plans/multi-harness-build-os/task-5-evidence.md. State remains procedural, not runtime verified."
         },
         "tool_interception": {
           "state": "procedural",
-          "evidence": "Legacy PreToolUse transport exists; native event coverage unverified."
+          "evidence": "Scratch suites verify legacy fail-open policy; actual native events including EnterPlanMode remain unverified. Task5 2026-11-01 Claude 2.1.309 print prerequisite returned 429 usage_limit_reached with zero inference; see plans/multi-harness-build-os/task-5-evidence.md. State remains procedural, not runtime verified."
         }
       },
       "shippingVerified": false

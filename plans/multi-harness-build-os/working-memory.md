@@ -43,6 +43,8 @@
 
 - [2026-11-01] Use GPT-6.1 Sol for building as well as reviews; Astra is unnecessary for build subagents — docs affected: prd.md execution contract, working-memory.md, build-log.md, task-3-prompt.md — status: folded. Earlier task reports retain their historical model provenance.
 
+- [2026-11-01] Orchestrator adjudicated the current official Claude skills reference supersedes absolute ignored-inline-frontmatter claims: documented model override lasts the current turn; next prompt resumes session. Preserve projects Explore/haiku and inline interactive parent, and distinguish docs from blocked installed-runtime observation — docs affected: commands/LEARNINGS.md, adapters/claude/README.md, adapters/runtime-evidence.md; historical CHANGELOG/memory/plan supersession pointers retained — status: folded.
+
 ## Task 3 configuration handoff
 
 - Explicit `--harness` before/after subcommands selects neutral global config and `harnesses.<id>` scopes; absent selector remains legacy Claude. Core/config paths resolve absolutely, with BUILD_OS_REPO/BUILD_OS_CLAUDE_HOME compatibility preserved.
@@ -76,3 +78,9 @@ Both selected project/global mapping scopes must validate before either resolver
 ## Task4 independent acceptance
 
 Task4 accepted after first correction (`f0d487a` + `d7cccae`). Independent Sol verified 84 tests, 92 hook assertions, two fixtures and three extra real CLI checks. Carry validated-inventory generation and mode preservation into all adapters. Shared skills remain generation foundations; all native capability manifests stay unverified pending Tasks5–7.
+
+## Task5 partial implementation and native gate
+
+- Task5 remains INCOMPLETE; no acceptance/PRD completion stamp. Native Claude 2.1.309 print readiness with disposable auth returned not logged in. Authorized retained-auth safe-mode check then reached `429 usage_limit_reached` before inference (zero tokens/cost, no child). This demonstrates an account-allowance prerequisite, not failed adapter semantics or lack of auth in the existing profile. No retries across models/providers or spending-limit changes. Raw output remains local scratch; committed evidence is sanitized.
+- Actual installer audit reproduced duplicated legacy/canonical hook transport. Exact standard expected-matcher/type/path entries now consolidate to the canonical quoted path; unrelated paths/wrappers/matchers survive. Customized options on known transports conflict before publication. Three actual-entrypoint regressions cover lifecycle, mixed/preexisting canonical cases, and customized conflicts. Hook policy scripts/allowlist/fail-open behavior are unchanged.
+- Native discovery/arguments, planning/approval, independent reviewer/worker, role/projects effective model, committed-HEAD workspace/child cwd and actual policy events are still unverified. No successful installer/config test substitutes for them. See task-5-evidence.md and Claude capability manifest for the gate and prerequisites.

@@ -357,7 +357,7 @@ def projection(api, targets, scope, global_path=None, files=None):
     return outputs, warning
 
 
-def merge_settings(path, core):
+def merge_settings(path, core, claude):
     if path.exists():
         data = json.loads(path.read_text())
     else:
@@ -371,10 +371,38 @@ def merge_settings(path, core):
     entries = hooks.setdefault("PreToolUse", [])
     if not isinstance(entries, list) or any(not isinstance(e, dict) or not isinstance(e.get("hooks", []), list) or any(not isinstance(h, dict) for h in e.get("hooks", [])) for e in entries):
         raise ValueError(f"invalid settings hook entries: {path}")
-    commands = {h.get("command") for e in entries for h in e.get("hooks", [])}
     for name, matcher in (("isolation-guard", "Edit|Write|MultiEdit|NotebookEdit"), ("plan-redirect", "EnterPlanMode"), ("worktree-guard", "Bash")):
         command = shlex.quote(str(core / f"build/hooks/{name}.sh"))
-        if command not in commands:
+        legacy = str(claude / f"build/hooks/{name}.sh")
+        found = False
+        for entry in entries[:]:
+            if entry.get("matcher") != matcher:
+                continue
+            retained = []
+            for hook in entry.get("hooks", []):
+                # Only the exact standard transport is ours to consolidate. A
+                # basename, wrapper, custom options or different matcher is not.
+                candidate = hook.get("command")
+                try:
+                    tokens = shlex.split(candidate) if isinstance(candidate, str) else []
+                except ValueError:
+                    tokens = []
+                known_path = tokens in ([legacy], [str(core / f"build/hooks/{name}.sh")])
+                standard = (set(entry) == {"matcher", "hooks"} and set(hook) == {"type", "command"}
+                            and hook.get("type") == "command")
+                if known_path and hook.get("type") == "command" and not standard:
+                    raise ValueError(f"customized Build OS hook conflict: {path}; preserve options and reconcile {candidate} explicitly")
+                if standard and known_path:
+                    if not found:
+                        retained.append({"type": "command", "command": command})
+                        found = True
+                else:
+                    retained.append(hook)
+            if entry.get("hooks") and not retained:
+                entries.remove(entry)
+            else:
+                entry["hooks"] = retained
+        if not found:
             entries.append({"matcher": matcher, "hooks": [{"type": "command", "command": command}]})
     if "baseRef" in worktree and worktree["baseRef"] != "head":
         raise ValueError(f"settings conflict: {path} worktree.baseRef differs from head")
@@ -482,7 +510,7 @@ def execute(api, args, install=False):
             if not guidance.exists() and not guidance.is_symlink():
                 tx.manage(guidance, encoded(b"# Build OS\n\nResolve BUILD_OS_HOME and read its build/AGENTS.md and build/runtime.md. Select the claude adapter explicitly. Preserve project AGENTS.md and authored guidance.\n"), "Claude bootstrap")
             settings = claude / "settings.json"
-            merged = merge_settings(settings, core)
+            merged = merge_settings(settings, core, claude)
             if str(settings) not in tx.old["owned"] and settings.exists():
                 # Valid settings are an explicit merge input, not arbitrary adopted output.
                 tx.operation(settings, merged)

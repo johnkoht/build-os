@@ -18,6 +18,8 @@ Rulings that supersede documented rules (PROFILE/LEARNINGS) now get captured, dr
 
 ## 2026-08-09 — model-config-extension
 
+> 2026-11-01: The inline-frontmatter claim in this historical entry is superseded; see [current documented behavior and unverified runtime limit](commands/LEARNINGS.md#inline-model-behavior-is-versioned-explicit-projects-workers-stay-mechanical). Historical release outcomes remain unchanged.
+
 Dispatch-time model config for role subagents — closes the gap left by `model:` frontmatter, which Claude Code ignores for inline skill execution.
 
 ### Added

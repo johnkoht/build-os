@@ -10,6 +10,9 @@ has_prd: true
 
 # Model Config Extension
 
+> 2026-11-01 supersession note: Historical inline-frontmatter claims below are not current runtime guidance. The current official skills reference documents a current-turn model override; installed Claude 2.1.309 execution remains unverified after a usage-limit prerequisite failure. See [current learning](../../commands/LEARNINGS.md#inline-model-behavior-is-versioned-explicit-projects-workers-stay-mechanical). Historical outcomes are retained.
+
+
 > **Revised 2026-08-09** after cross-model review (opus, verdict: Revise — see review.md). Fork support was cut per builder decision: it had zero consumers (every build-os skill is interactive) and its tasks targeted a sync path that never executes on this machine. Cost control for interactive skills uses the proven body-level dispatch pattern instead (see commands/LEARNINGS.md). Fork is deferred to the backlog, triggered by a non-interactive skill actually existing.
 
 ## Problem

@@ -42,24 +42,12 @@ ALL terminal-status plans into Stage 2 for confirmation; `archive-candidate` is 
 not a Stage-1 bucket. General rule for staged specs: a stage's classification rule cannot reference
 a later stage's output.
 
-## `model:` frontmatter is ignored for inline execution — only forked subagents or explicit Agent-tool `model` params are honored
+## Inline model behavior is versioned; explicit projects workers stay mechanical
 
-Claude Code does NOT read a skill/command's `model:` frontmatter when the skill runs inline in
-the main session — confirmed against code.claude.com/docs/en/model-config.md and skills.md. The
-frontmatter is only honored when the skill itself runs as a forked subagent (`context: fork`).
-This bit `/projects`: the materialized file at `~/.claude/commands/projects.md` had `model:
-haiku` injected by `bin/build-config sync`, but the command still ran on the expensive session
-model because it executes inline.
-
-`context: fork` is not always available as the fix — `/projects cleanup` is interactive
-(propose-then-apply, pauses for builder approval mid-flow) and a forked subagent cannot pause for
-user input, so fork can't be applied to a file that mixes an interactive mode with a read-only
-one. The workaround: push the expensive work into subagents dispatched via the Agent tool, and
-pass `model: "haiku"` explicitly on each Agent call — a subagent's own model param IS honored,
-regardless of what the parent skill's frontmatter says. See `adapters/claude/README.md` for the native mapping and `commands/projects.md` for the canonical scan/cleanup flow. Any new command whose body
-does real work (not just orchestration) should default to assuming its `model:` frontmatter does
-nothing unless it is fork-eligible — don't rely on frontmatter alone for cost control on
-interactive commands.
+**What**: The historical assertion that inline Claude commands always ignore `model:` is superseded by the current [skills reference](https://code.claude.com/docs/en/skills), checked 2026-11-01: model frontmatter is documented to override the current turn, subject to native model policy, then restore the session selection on the next prompt. This documentation is not an observed execution result for installed Claude 2.1.309; Task5 native smoke was blocked by the account usage limit.
+**Why this matters**: Neither a generated header nor an old cost-control anecdote proves which model ran. Keep configured selection separate from native telemetry.
+**Details**: Preserve the deliberate projects mechanical worker selection in the Claude adapter (explicit Explore/haiku at dispatch). Keep the interactive cleanup parent inline so it can propose changes and wait for the builder. Do not add context: fork to that mixed interactive workflow. Build-pipeline roles still resolve their separate configured chain at the actual dispatch boundary; projects workers do not consume role defaults. Runtime identity and effective override behavior require a successful bounded native scenario.
+**Source**: multi-harness-build-os Task5 documentation audit, 2026-11-01; supersedes the earlier inline-frontmatter claim.
 
 ## Scan-style commands: two zsh traps in prescribed shell snippets
 

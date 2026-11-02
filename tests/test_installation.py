@@ -170,6 +170,86 @@ class InstallationTests(unittest.TestCase):
         for path in (self.config / 'config.yaml', self.config / 'collaboration.md', self.claude / 'settings.json'):
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_claude_legacy_hook_transport_migrates_without_duplicate_execution(self):
+        import shlex
+        bindings = (("isolation-guard", "Edit|Write|MultiEdit|NotebookEdit"),
+                    ("plan-redirect", "EnterPlanMode"), ("worktree-guard", "Bash"))
+        entries = [{"matcher": matcher, "hooks": [{"type": "command", "command": shlex.quote(str(self.claude / f"build/hooks/{name}.sh"))}]}
+                   for name, matcher in bindings]
+        unrelated = {"matcher": "Bash", "hooks": [{"type": "command", "command": "/user/hooks/worktree-guard.sh"}]}
+        # Same basename and extra shell syntax never establish transport identity.
+        composite = {"matcher": "Bash", "hooks": [{"type": "command", "command": shlex.quote(str(self.claude / "build/hooks/worktree-guard.sh")) + " --custom"}]}
+        entries += [unrelated, composite]
+        original = json.dumps({"hooks": {"PreToolUse": entries}, "custom": 7}) + "\n"
+        settings = self.claude / "settings.json"
+        self.write(settings, original)
+        settings.chmod(0o600)
+        self.call()
+        merged = json.loads(settings.read_text())
+        hooks = merged["hooks"]["PreToolUse"]
+        for name, matcher in bindings:
+            canonical = shlex.quote(str(self.core / f"build/hooks/{name}.sh"))
+            active = [h for e in hooks if e.get("matcher") == matcher for h in e["hooks"]
+                      if h.get("command") in (canonical, shlex.quote(str(self.claude / f"build/hooks/{name}.sh")))]
+            self.assertEqual(active, [{"type": "command", "command": canonical}])
+        self.assertIn(unrelated, hooks)
+        self.assertIn(composite, hooks)
+        self.assertEqual(merged["custom"], 7)
+        self.assertEqual(settings.stat().st_mode & 0o777, 0o600)
+        before = tree(self.home)
+        self.call()
+        self.assertEqual(tree(self.home), before)
+        self.call("rollback")
+        self.assertEqual(settings.read_text(), original)
+        self.assertEqual(settings.stat().st_mode & 0o777, 0o600)
+        self.call()
+        self.call("remove")
+        self.assertEqual(settings.read_text(), original)
+
+    def test_claude_hook_migration_consolidates_exact_transports_preserves_custom_hooks(self):
+        import shlex
+        canonical = shlex.quote(str(self.core / "build/hooks/worktree-guard.sh"))
+        legacy = shlex.quote(str(self.claude / "build/hooks/worktree-guard.sh"))
+        custom = {"type": "command", "command": "/user/hooks/worktree-guard.sh", "timeout": 17}
+        wrong_matcher = {"matcher": "Read", "hooks": [{"type": "command", "command": legacy}]}
+        custom_options = {"matcher": "Bash", "hooks": [{"type": "command", "command": "/user/alternate/worktree-guard.sh", "timeout": 19}]}
+        entries = [{"matcher": "Bash", "hooks": [{"type": "command", "command": canonical}]},
+                   {"matcher": "Bash", "hooks": [{"type": "command", "command": legacy}]},
+                   {"matcher": "Bash", "hooks": [{"type": "command", "command": legacy}, custom]},
+                   wrong_matcher, custom_options]
+        settings = self.claude / "settings.json"
+        original = json.dumps({"hooks": {"PreToolUse": entries}}) + "\n"
+        self.write(settings, original)
+        before = tree(self.home)
+        self.call("--dry-run")
+        self.assertEqual(tree(self.home), before)
+        self.call()
+        hooks = json.loads(settings.read_text())["hooks"]["PreToolUse"]
+        exact = [h for e in hooks if e.get("matcher") == "Bash" for h in e["hooks"]
+                 if h == {"type": "command", "command": canonical} or h == {"type": "command", "command": legacy}]
+        self.assertEqual(exact, [{"type": "command", "command": canonical}])
+        self.assertTrue(all(e["hooks"] for e in hooks))
+        self.assertIn({"matcher": "Bash", "hooks": [custom]}, hooks)
+        self.assertIn(wrong_matcher, hooks)
+        self.assertIn(custom_options, hooks)
+        self.call("remove")
+        self.assertEqual(settings.read_text(), original)
+
+    def test_customized_known_claude_hook_conflicts_before_any_publication(self):
+        import shlex
+        for root in (self.claude, self.core):
+            command = shlex.quote(str(root / "build/hooks/worktree-guard.sh"))
+            for customize_entry in (False, True):
+                hook = {"type": "command", "command": command}
+                entry = {"matcher": "Bash", "hooks": [hook]}
+                (entry if customize_entry else hook)["timeout"] = 19
+                settings = {"hooks": {"PreToolUse": [entry]}}
+                self.write(self.claude / "settings.json", json.dumps(settings) + "\n")
+                before = tree(self.home)
+                result = self.call(rc=2)
+                self.assertIn("customized Build OS hook conflict", result.stderr)
+                self.assertEqual(tree(self.home), before)
+
     def test_fresh_mixed_snapshot_preferences_settings_and_idempotence(self):
         self.write(self.claude / 'settings.json', '{"permissions":{"deny":["secret"]},"custom":7}\n')
         self.call('--targets', 'claude,codex,pi', '--source-root', str(self.source))

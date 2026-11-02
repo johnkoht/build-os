@@ -85,6 +85,91 @@ class InstallationTests(unittest.TestCase):
         self.assertIn('disable-model-invocation: true', (self.claude / 'commands/approve.md').read_text())
         return state
 
+    def test_correction_inventory_excludes_untracked_commands_and_build_children(self):
+        self.write(self.source / 'commands/private-local.md', '---\nname: private-local\ndescription: Private local workflow\nbucket: execution\n---\nPRIVATE UNTRACKED USER CONTENT\n')
+        self.write(self.source / 'build/local-user.txt', 'PRIVATE UNTRACKED SUPPORT\n')
+        self.write(self.source / 'build/local-user-dir/private.txt', 'PRIVATE UNTRACKED DIRECTORY\n')
+        before = tree(self.source)
+        self.call('--targets', 'claude,codex,pi')
+        self.assertFalse((self.claude / 'commands/private-local.md').exists())
+        self.assertFalse((self.home / '.agents/skills/build-os-private-local').exists())
+        state = self.installed()
+        for name in ('local-user.txt', 'local-user-dir'):
+            alias = self.claude / 'build' / name
+            self.assertFalse(alias.exists() or alias.is_symlink())
+            self.assertNotIn(str(alias), state['owned'])
+        self.assertFalse((self.core / 'commands/private-local.md').exists())
+        self.assertEqual(tree(self.source), before)
+        env = dict(self.env)
+        env.pop('BUILD_OS_REPO')
+        result = subprocess.run([sys.executable, str(self.core / 'bin/build-config'), 'sync', '--global', '--targets', 'claude,codex,pi'],
+                                cwd=self.project, env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('unchanged', result.stdout)
+        self.assertEqual(tree(self.source), before)
+
+    def test_correction_existing_settings_mode_survives_merge_and_lifecycle(self):
+        settings = self.claude / 'settings.json'
+        original = '{"permissions":{"deny":["preserve"]},"custom":7}\n'
+        self.write(settings, original)
+        settings.chmod(0o600)
+        self.call()
+        self.assertEqual(settings.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(json.loads(settings.read_text())['permissions'], {'deny': ['preserve']})
+        before = tree(self.home)
+        self.call()
+        self.assertEqual(tree(self.home), before)
+        self.write(self.source / 'commands/ship.md', (self.source / 'commands/ship.md').read_text() + '\nUpgrade\n')
+        self.call(env={**self.env, 'BUILD_OS_INSTALL_INTERRUPT_AFTER': '2'}, rc=86)
+        self.call('recover')
+        self.assertEqual(settings.stat().st_mode & 0o777, 0o600)
+        settings.chmod(0o640)
+        changed = tree(self.home)
+        self.call(rc=2)
+        self.assertEqual(tree(self.home), changed)
+        settings.chmod(0o600)
+        self.call('rollback')
+        self.assertEqual(settings.read_text(), original)
+        self.assertEqual(settings.stat().st_mode & 0o777, 0o600)
+        self.call()
+        self.call('remove')
+        self.assertEqual(settings.read_text(), original)
+        self.assertEqual(settings.stat().st_mode & 0o777, 0o600)
+
+    def test_correction_legacy_personal_modes_survive_migration_and_lifecycle(self):
+        config = self.claude / 'build/config.yaml'
+        preferences = self.claude / 'build/memory/collaboration.md'
+        self.write(config, '{}\n')
+        self.write(preferences, 'Private collaboration preferences\n')
+        for path in (config, preferences):
+            path.chmod(0o600)
+        self.manifest(config, preferences)
+        self.call()
+        for path in (self.config / 'config.yaml', self.config / 'collaboration.md', config, preferences):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        before = tree(self.home)
+        self.call()
+        self.assertEqual(tree(self.home), before)
+        self.write(self.source / 'commands/ship.md', (self.source / 'commands/ship.md').read_text() + '\nUpgrade\n')
+        self.call(env={**self.env, 'BUILD_OS_INSTALL_INTERRUPT_AFTER': '2'}, rc=86)
+        self.call('recover')
+        for path in (config, preferences):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.call('rollback')
+        self.assertFalse(config.is_symlink())
+        self.assertFalse(preferences.is_symlink())
+        for path in (config, preferences):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.call()
+        self.call('remove')
+        for path in (self.config / 'config.yaml', self.config / 'collaboration.md', config, preferences):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def test_correction_new_personal_files_have_private_defaults(self):
+        self.call()
+        for path in (self.config / 'config.yaml', self.config / 'collaboration.md', self.claude / 'settings.json'):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
     def test_fresh_mixed_snapshot_preferences_settings_and_idempotence(self):
         self.write(self.claude / 'settings.json', '{"permissions":{"deny":["secret"]},"custom":7}\n')
         self.call('--targets', 'claude,codex,pi', '--source-root', str(self.source))

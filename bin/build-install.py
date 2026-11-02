@@ -201,9 +201,9 @@ class Transaction:
                                         "origin": origin, "sourceVersion": self.version,
                                         "previous": record["previous"] if record else actual}
 
-    def missing(self, path, content):
+    def missing(self, path, content, mode=0o600):
         if read(path)["kind"] == "absent":
-            self.operation(path, encoded(content))
+            self.operation(path, encoded(content, mode))
 
     def remove(self, keys):
         for key in keys:
@@ -302,11 +302,23 @@ def stage_snapshot(source, core, files, dry_run):
     return version, snapshot
 
 
-def projection(api, targets, scope, global_path=None):
-    skills = api["read_skills"](api["repo_root"]() / "commands")
+def input_text(files, relative):
+    if relative not in files:
+        raise ValueError(f"missing tracked snapshot input: {relative}")
+    return base64.b64decode(files[relative]["data"]).decode("utf-8")
+
+
+def projection(api, targets, scope, global_path=None, files=None):
+    source = api["repo_root"]()
+    contents = None if files is None else {
+        source / relative: input_text(files, relative) for relative in files
+        if Path(relative).parent == Path("commands") and Path(relative).suffix == ".md"
+    }
+    skills = api["read_skills"](source / "commands", contents)
     if not skills:
         raise ValueError("no canonical skills found")
-    metadata = api["load_claude_entrypoint_metadata"]() if "claude" in targets else None
+    metadata_text = input_text(files, "adapters/claude/entrypoints.json") if files is not None and "claude" in targets else None
+    metadata = api["load_claude_entrypoint_metadata"](metadata_text) if "claude" in targets else None
     global_cfg = api["load_yaml_file"](global_path or api["global_config_path"]())
     project_cfg = api["load_yaml_file"](api["project_config_path"]()) if scope == "project" else {}
     outputs = {}
@@ -367,7 +379,8 @@ def merge_settings(path, core):
     if "baseRef" in worktree and worktree["baseRef"] != "head":
         raise ValueError(f"settings conflict: {path} worktree.baseRef differs from head")
     worktree["baseRef"] = "head"
-    return encoded((json.dumps(data, indent=2) + "\n").encode())
+    mode = path.stat().st_mode & 0o777 if path.exists() else 0o600
+    return encoded((json.dumps(data, indent=2) + "\n").encode(), mode)
 
 
 def execute(api, args, install=False):
@@ -395,9 +408,9 @@ def execute(api, args, install=False):
     global_path = None
     if install and not (config / "config.yaml").exists():
         global_path = api["claude_home"]() / "build/config.yaml"
-    outputs, warning = projection(api, targets, "global" if install else args.scope, global_path)
-    core = absolute(os.environ.get("BUILD_OS_HOME", Path.home() / ".local/share/build-os"))
     files = source_files(source) if install else None
+    outputs, warning = projection(api, targets, "global" if install else args.scope, global_path, files)
+    core = absolute(os.environ.get("BUILD_OS_HOME", Path.home() / ".local/share/build-os"))
     version = digest(files) if files is not None else digest({str(p): v[0] for p, v in outputs.items()})
     tx.version = version
     if install:
@@ -411,6 +424,8 @@ def execute(api, args, install=False):
         tx.operation(command_root, {"kind": "directory"})
         # Preserve all non-workflow files from the link without taking ownership.
         for child in command_root.iterdir():
+            if files is not None and f"commands/{child.name}" not in files:
+                raise ValueError(f"untracked legacy command entry: {child}; preserve and reconcile explicitly before migration")
             if child.is_symlink() or not child.is_file():
                 raise ValueError(f"unsupported legacy command entry: {child}")
             if child in outputs and not tx.trusted(child, read(child)):
@@ -429,6 +444,9 @@ def execute(api, args, install=False):
             tx.remove([key])
     if install:
         claude = api["claude_home"]()
+        build_children = sorted({Path(relative).parts[1] for relative in files
+                                 if Path(relative).parts[0] == "build" and len(Path(relative).parts) > 1}
+                                - {"config.yaml", "memory"})
         # Single authoritative personal store, with compatibility aliases.
         for filename, oldname in (("config.yaml", "config.yaml"), ("collaboration.md", "memory/collaboration.md")):
             neutral, old = config / filename, claude / "build" / oldname
@@ -437,8 +455,9 @@ def execute(api, args, install=False):
             if filename == "config.yaml":
                 api["load_yaml_file"](old)
                 api["load_yaml_file"](neutral)
-            content = old.read_bytes() if old.exists() else (b"{}\n" if filename == "config.yaml" else (source / "build/memory/collaboration.md.example").read_bytes())
-            tx.missing(neutral, content)
+            content = old.read_bytes() if old.exists() else (b"{}\n" if filename == "config.yaml" else input_text(files, "build/memory/collaboration.md.example").encode())
+            mode = old.stat().st_mode & 0o777 if old.exists() else 0o600
+            tx.missing(neutral, content, mode)
         if "claude" in targets:
             build = claude / "build"
             if build.is_symlink():
@@ -446,19 +465,15 @@ def execute(api, args, install=False):
                     raise ValueError(f"unowned legacy symlink conflict: {build}; trusted prior manifest required")
                 # A compatibility tree has stable links to the active snapshot and preferences.
                 compat = config / "compatibility"
-                for child in sorted((source / "build").iterdir()):
-                    if child.name in {"config.yaml", "memory"}:
-                        continue
-                    tx.manage(compat / child.name, {"kind": "link", "target": str(core / "build" / child.name)}, "compatibility")
+                for child in build_children:
+                    tx.manage(compat / child, {"kind": "link", "target": str(core / "build" / child)}, "compatibility")
                 tx.manage(compat / "config.yaml", {"kind": "link", "target": str(config / "config.yaml")}, "preferences alias")
                 tx.manage(compat / "memory/collaboration.md", {"kind": "link", "target": str(config / "collaboration.md")}, "preferences alias")
                 tx.manage(build, {"kind": "link", "target": str(compat)}, "compatibility")
             else:
                 # Preserve real legacy directories and their custom files.
-                for child in sorted((source / "build").iterdir()):
-                    if child.name in {"config.yaml", "memory"}:
-                        continue
-                    tx.manage(build / child.name, {"kind": "link", "target": str(core / "build" / child.name)}, "compatibility")
+                for child in build_children:
+                    tx.manage(build / child, {"kind": "link", "target": str(core / "build" / child)}, "compatibility")
                 for rel, target in (("config.yaml", "config.yaml"), ("memory/collaboration.md", "collaboration.md")):
                     path = build / rel
                     # Matching existing bytes can move only with trusted prior provenance.

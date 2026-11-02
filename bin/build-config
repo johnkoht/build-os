@@ -230,15 +230,15 @@ def load_yaml_file(path: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def read_skills(source_dir: Path) -> dict:
+def read_skills(source_dir: Path, contents=None) -> dict:
     """Return {skill_name: {"path": Path, "bucket": str|None, "fm": dict, "body": str}}."""
     result = {}
     if not source_dir.exists():
         return result
-    for path in sorted(source_dir.glob("*.md")):
+    paths = sorted(contents) if contents is not None else sorted(source_dir.glob("*.md"))
+    for path in paths:
         try:
-            with open(path) as f:
-                fm, body = parse_frontmatter(f.read())
+            fm, body = parse_frontmatter(contents[path] if contents is not None else path.read_text())
         except ValueError:
             continue  # no frontmatter → not a skill
         result[path.stem] = {
@@ -250,10 +250,10 @@ def read_skills(source_dir: Path) -> dict:
     return result
 
 
-def load_claude_entrypoint_metadata():
+def load_claude_entrypoint_metadata(text=None):
     """Validate the whole native metadata set before any generation writes."""
     manifest = repo_root() / "adapters" / "claude" / "entrypoints.json"
-    data = json.loads(manifest.read_text())
+    data = json.loads(manifest.read_text() if text is None else text)
     if not isinstance(data, dict) or data.get("schemaVersion") != 1:
         raise ValueError(f"invalid Claude entrypoint metadata: {manifest}")
     commands = data.get("commands")

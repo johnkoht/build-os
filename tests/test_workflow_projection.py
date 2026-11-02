@@ -83,7 +83,7 @@ class WorkflowProjectionTests(unittest.TestCase):
 
     def test_real_global_and_project_sync_apply_binding_without_duplicate_prefix(self):
         with tempfile.TemporaryDirectory(prefix="build-os projection ") as tmp:
-            base = Path(tmp)
+            base = Path(tmp).resolve()
             home = base / "home"
             claude = home / ".claude"
             (claude / "commands").mkdir(parents=True)
@@ -112,7 +112,7 @@ class WorkflowProjectionTests(unittest.TestCase):
         for invalid in (None, "{", '{"schemaVersion": 1, "commands": {"approve": {"disable-model-invocation": false}}}', '{"schemaVersion": 1, "commands": {"approve": {"disable-model-invocation": true}, "wrap": {"unknown": true}}}'):
             for layout in ("empty", "materialized", "symlink"):
                 with self.subTest(invalid=invalid, layout=layout), tempfile.TemporaryDirectory() as tmp:
-                    base = Path(tmp)
+                    base = Path(tmp).resolve()
                     source = base / "source"
                     shutil.copytree(ROOT / "commands", source / "commands")
                     metadata = source / "adapters/claude/entrypoints.json"
@@ -143,7 +143,7 @@ class WorkflowProjectionTests(unittest.TestCase):
 
     def test_symlink_materialization_publishes_only_projected_commands(self):
         with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp)
+            base = Path(tmp).resolve()
             source = base / "source"
             shutil.copytree(ROOT / "commands", source / "commands")
             shutil.copytree(ROOT / "adapters/claude", source / "adapters/claude")
@@ -173,7 +173,7 @@ class WorkflowProjectionTests(unittest.TestCase):
 
     def test_project_metadata_failure_precedes_owned_file_deletion(self):
         with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp)
+            base = Path(tmp).resolve()
             source = base / "source"
             shutil.copytree(ROOT / "commands", source / "commands")
             claude = base / "home/.claude"

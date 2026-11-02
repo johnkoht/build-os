@@ -111,6 +111,8 @@ Map existing native command metadata, role dispatch, policies and workspace oper
 
 ### task-6: Implement Codex CLI adapter
 
+**Status:** in-progress, paused after two post-work ITERATE verdicts. `2bc0cc2` + `a106693` are reviewable but not accepted; shared-skill reuse is fixed, native-agent prior-state retirement remains unsafe. Builder direction is required before another correction; Task7 is not started. Native claims are separately scoped in evidence.
+
 **File:** `adapters/codex/`, `bin/build-config`, `install.sh`, `tests/`, `docs/`
 
 Generate portable discoverable skills and role wiring using documented Codex interfaces. Preserve dynamic role context, native model precedence, explicit user approval and workspace/policy diagnostics. CLI is the initial support surface.

@@ -11,3 +11,7 @@ The bounded Claude fix consolidates only exact known standard transports, preser
 A disposable native Claude prerequisite initially hid auth; an authorized retained-auth safe-mode attempt reached HTTP 429 usage_limit_reached before inference with zero usage/spawns. It verifies a prerequisite blocker, not skills/approval/dispatch/worktree/policy execution. No limits/providers/models were changed or retried. Native evidence, downstream order and final conformance remain explicit gates in the existing PRD rather than claimed completion.
 
 Continue exact read lists, sequential independent review, real-entrypoint failure tests and one captured input inventory for snapshot plus generation. Keep personal files external/private and unknown content conflict-protected. The no-live-activation and final merge-consent boundaries remain intact.
+
+## November2 checkpoint
+
+Task6 is paused after two source review findings, not accepted: first correction covered shared skills but missed analogous native-agent prior-state retirement. Current102 passing tests still omit that reproduction. Audit all sibling early-return/retirement paths together before the next bounded correction; preserve exact provenance/origin/previous-state and conflict bytes. Root is obtaining builder direction. Four tasks remain accepted. Separately, root post-reset Claude readiness succeeded at15:01UTC; required Task5 scenarios may now proceed, but readiness itself proves no adapter behavior.

@@ -41,6 +41,8 @@
 
 ## Decision Ledger
 
+- [2026-11-02] Explicit Sol applies to native Codex smoke parents too; required conflict fixtures may use supported Sol/Luna, never an inherited Astra default — docs affected: task-6-prompt.md, working-memory.md; developer informed — status: folded. Claude native test models remain separate product verification.
+
 - [2026-11-02] Continue remaining Codex/Pi/integration work while Claude native verification waits for reported 09:00 America/Chicago reset; no verification waived — docs affected: plan.md, prd.md, prd.json, build-log.md, working-memory.md — status: folded. This supersedes earlier no-Task6/pending-user-order checkpoint directions. Task6 depends on accepted Task4 + reviewed Task5 source; final Task8 depends on Task5 and Task7. Retry native readiness no earlier than 2026-11-02T15:00:00Z.
 
 
@@ -110,3 +112,7 @@ The user explicitly said to continue the rest and wait until 9am Chicago for Cla
 - Independent review reproduced global-owned reuse bypassing the remaining discovery scan: authored project-native/shared and ancestor-shared duplicates returned successful unchanged sync. Three new actual CLI methods failed in six Codex-only/mixed Pi subcases before correction; complete-tree equality still held, isolating incorrect acceptance rather than destructive mutation.
 - Complete discovery validation now precedes reuse; it receives the current validated transaction ownership. Exempt only exact unchanged validated global output and unchanged project-owned workflow output whose previous state is absent and which the same transaction will retire. Reject/preserve authored/edited duplicates and prior-state restoration that would leave another skill. Existing transaction retirement performs the removal; no unknown-file adoption/deletion.
 - Five new methods also cover legitimate project→global retirement of skills/policy/roles, mixed Pi, unchanged repeat and unsafe retirement. Focused 15/15 Codex methods passed; full correction gates passed 102/102 tests (152.106 seconds), 92/92 hook assertions, 2/2 fixtures, compilation/syntax/whitespace and 5/5 actual Python 3.9 compatibility checks. Exact commands/results are in Task6 evidence. Native claims were independently assessed under root adjudication; no native call repeated. PRD acceptance remains reviewer-owned.
+
+## Task6 two-review pause
+
+Task6 remains unaccepted at2bc0cc2+a106693 after two ITERATE verdicts. Skill duplicate scan now precedes reuse, but native-agent reuse can retire an owned project file by restoring a prior same-name definition next to global output. No third correction or Task7 until root relays builder direction. Context correction: structural early-return findings require auditing all analogous shared-skill/native-agent reuse and retirement paths together. The bounded matrix is task-6-pause.md. All102 tests,92 hook assertions,two fixtures,five Python3.9 checks pass; gates do not prove this missing case. Task5 native work is separately authorized after root readiness success at2026-11-02T15:01:04Z; do not repeat readiness.

@@ -196,11 +196,14 @@
         8
       ],
       "dependsOn": [
-        "task-5"
+        "task-4"
       ],
       "status": "pending",
       "passes": false,
-      "attemptCount": 0
+      "attemptCount": 0,
+      "prerequisites": [
+        "Task 5 source independently approved; native verification deferred by builder authorization on 2026-11-02."
+      ]
     },
     {
       "id": "task-7",
@@ -267,6 +270,7 @@
         8
       ],
       "dependsOn": [
+        "task-5",
         "task-7"
       ],
       "status": "pending",
@@ -278,6 +282,14 @@
     "createdAt": "2026-11-02T03:14:23Z",
     "totalTasks": 8,
     "completedTasks": 4,
-    "failedTasks": 0
+    "failedTasks": 0,
+    "deferredVerification": {
+      "task-5": {
+        "reason": "Claude spend-limit reset; builder authorized continuing remaining work without waiving native verification.",
+        "retryNotBefore": "2026-11-02T15:00:00Z",
+        "timezone": "America/Chicago",
+        "builderReportedReset": "2026-11-02 09:00"
+      }
+    }
   }
 }

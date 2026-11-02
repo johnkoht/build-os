@@ -41,6 +41,9 @@
 
 ## Decision Ledger
 
+- [2026-11-02] Continue remaining Codex/Pi/integration work while Claude native verification waits for reported 09:00 America/Chicago reset; no verification waived — docs affected: plan.md, prd.md, prd.json, build-log.md, working-memory.md — status: folded. This supersedes earlier no-Task6/pending-user-order checkpoint directions. Task6 depends on accepted Task4 + reviewed Task5 source; final Task8 depends on Task5 and Task7. Retry native readiness no earlier than 2026-11-02T15:00:00Z.
+
+
 - [2026-11-01] Use GPT-6.1 Sol for building as well as reviews; Astra is unnecessary for build subagents — docs affected: prd.md execution contract, working-memory.md, build-log.md, task-3-prompt.md — status: folded. Earlier task reports retain their historical model provenance.
 
 - [2026-11-01] Orchestrator adjudicated the current official Claude skills reference supersedes absolute ignored-inline-frontmatter claims: documented model override lasts the current turn; next prompt resumes session. Preserve projects Explore/haiku and inline interactive parent, and distinguish docs from blocked installed-runtime observation — docs affected: commands/LEARNINGS.md, adapters/claude/README.md, adapters/runtime-evidence.md; historical CHANGELOG/memory/plan supersession pointers retained — status: folded.
@@ -88,3 +91,7 @@ Task4 accepted after first correction (`f0d487a` + `d7cccae`). Independent Sol v
 ## Task5 partial source acceptance and external native gate
 
 `ffe6db4` independently SOURCE APPROVED, 87 tests / 92 hook assertions / 2 fixtures plus two actual-installer edge cases. Known standard Claude legacy/canonical hook transports consolidate with unrelated hooks/settings/private modes preserved; customized known transports conflict before mutation. Overall Task 5 remains in-progress/passes false because native retained-auth prerequisite returned 429 usage_limit_reached with zero usage/spawns. Safe-mode prerequisite does not prove adapter execution. No native retry/provider/limit changes and no Task 6 while root awaits user execution-order direction. Current inline frontmatter documentation ruling is folded in Decision Ledger; model execution still unobserved.
+
+## Resume authorization — 2026-11-02
+
+The user explicitly said to continue the rest and wait until 9am Chicago for Claude verification. Earlier checkpoint statements awaiting order direction are historical and superseded. All build subagents remain explicitly GPT-6.1 Sol. Retain sequential workers, scratch-only install tests, reviewed code gates, and honest pending native status. At resume 14:02 UTC it is 08:02 Chicago; no Claude retry before 15:00 UTC.

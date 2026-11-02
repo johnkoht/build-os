@@ -115,7 +115,7 @@ Map existing native command metadata, role dispatch, policies and workspace oper
 
 Generate portable discoverable skills and role wiring using documented Codex interfaces. Preserve dynamic role context, native model precedence, explicit user approval and workspace/policy diagnostics. CLI is the initial support surface.
 
-**Dependencies:** task-5. **Pre-mortem risks:** 4, 5, 8.
+**Dependencies:** task-4; Task 5 source review passed. Its native verification is deferred by builder authorization below. **Pre-mortem risks:** 4, 5, 8.
 
 **Acceptance criteria:**
 
@@ -147,7 +147,7 @@ Provide Pi workflow skills/templates and only the minimal extension or subproces
 
 Run combined conformance, audit production callers and final docs, record accurate support evidence, prepare rollback/post-merge activation instructions, and complete Build OS memory and holistic review.
 
-**Dependencies:** task-7. **Pre-mortem risks:** 1, 2, 3, 4, 5, 6, 7, 8.
+**Dependencies:** task-5, task-7. Final completion requires the deferred Claude verification. **Pre-mortem risks:** 1, 2, 3, 4, 5, 6, 7, 8.
 
 **Acceptance criteria:**
 
@@ -161,3 +161,7 @@ Run combined conformance, audit production callers and final docs, record accura
 ## Quality Gates
 
 Run the existing build-config self-test and relevant committed hook suites under scratch HOME/config roots. Add targeted automated tests for new helpers and production installer paths. Run native disposable sessions per adapter before claiming support; treat unavailable mandatory verification as incomplete. Final gate: all task ACs, independent review, `/wrap`, then explicit merge gate.
+
+## Builder-authorized execution order — 2026-11-02
+
+Continue Codex, Pi, and remaining integration work while Task 5 native verification remains pending. Task 5 source has independent approval; Task 6 can build on accepted Task 4 and that reviewed source. The builder reports Claude allowance resets at 09:00 America/Chicago on November 2 (15:00 UTC); attempt retained-auth native readiness once after that time at a safe sequential boundary, then run required scenarios if available. No model/provider quota workarounds, limit changes, or premature passing status. Final conformance/completion still requires Task 5 as well as Task 7; this changes order, not acceptance criteria.

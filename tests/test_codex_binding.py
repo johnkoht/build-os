@@ -85,6 +85,72 @@ class CodexBindingTests(unittest.TestCase):
             self.assertEqual(installation.tree(self.base), before)
             path.unlink()
 
+    def assert_global_reuse_rejects_duplicate(self, directory):
+        self.call('--targets', 'codex,pi')
+        duplicate = directory / 'build-os-plan/SKILL.md'
+        self.write(duplicate, '---\nname: build-os-plan\ndescription: Authored workflow\n---\nPreserve authored duplicate.\n')
+        for targets in ('codex', 'codex,pi'):
+            with self.subTest(targets=targets):
+                before = installation.tree(self.base)
+                result = subprocess.run([sys.executable, str(self.source / 'bin/build-config'),
+                                         'sync', '--project', '--harness', 'codex', '--targets', targets],
+                                        cwd=self.project, env=self.env, capture_output=True, text=True)
+                self.assertEqual(installation.tree(self.base), before)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn('duplicate skill discovery conflict', result.stderr)
+                self.assertIn(str(duplicate), result.stderr)
+
+    def test_global_reuse_rejects_authored_project_native_duplicate(self):
+        self.assert_global_reuse_rejects_duplicate(self.project / '.codex/skills')
+
+    def test_global_reuse_rejects_authored_project_shared_duplicate(self):
+        self.assert_global_reuse_rejects_duplicate(self.project / '.agents/skills')
+
+    def test_global_reuse_rejects_authored_ancestor_shared_duplicate(self):
+        self.assert_global_reuse_rejects_duplicate(self.base / '.agents/skills')
+
+    def generate_global_outside_project(self):
+        # Global publication does not scan descendants. The subsequent project
+        # reconciliation must validate and retire its own recorded output.
+        result = subprocess.run([sys.executable, str(self.source / 'bin/build-config'),
+                                 'sync', '--global', '--harness', 'codex', '--targets', 'codex,pi'],
+                                cwd=self.base, env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_owned_project_discovery_retires_safely_to_global_and_repeats_unchanged(self):
+        args = ('sync', '--project', '--harness', 'codex', '--targets', 'codex,pi')
+        self.call(*args, cli='build-config')
+        local = self.project / '.agents/skills/build-os-plan/SKILL.md'
+        original = local.read_bytes()
+        self.generate_global_outside_project()
+        local.write_bytes(original + b'Personal edit\n')
+        before = installation.tree(self.base)
+        self.call(*args, cli='build-config', rc=2)
+        self.assertEqual(installation.tree(self.base), before)
+        local.write_bytes(original)
+        self.call(*args, cli='build-config')
+        self.assertFalse(any((self.project / '.agents/skills').glob('*/SKILL.md')))
+        self.assertFalse(any((self.project / '.codex/agents').glob('*.toml')))
+        self.assertFalse((self.project / '.agents/skills/build-os-approve/agents/openai.yaml').exists())
+        self.assertEqual(len(list((self.home / '.agents/skills').glob('*/SKILL.md'))), 14)
+        state = json.loads((self.project / '.build/generated.json').read_text())
+        self.assertEqual(state['owned'], {})
+        before = installation.tree(self.base)
+        self.assertIn('unchanged', self.call(*args, cli='build-config').stdout)
+        self.assertEqual(installation.tree(self.base), before)
+
+    def test_global_reuse_cannot_retire_project_output_that_would_restore_a_duplicate(self):
+        local = self.project / '.agents/skills/build-os-plan/SKILL.md'
+        self.write(local, 'Trusted prior generated workflow\n')
+        installation.InstallationTests.manifest(self, local)
+        args = ('sync', '--project', '--harness', 'codex', '--targets', 'codex,pi')
+        self.call(*args, cli='build-config')
+        self.generate_global_outside_project()
+        before = installation.tree(self.base)
+        result = self.call(*args, cli='build-config', rc=2)
+        self.assertIn('duplicate skill discovery conflict', result.stderr)
+        self.assertEqual(installation.tree(self.base), before)
+
     def test_native_agent_identity_uses_name_and_preserves_authored_agents(self):
         native = Path(self.env['CODEX_HOME'])
         custom = native / 'agents/different-file.toml'

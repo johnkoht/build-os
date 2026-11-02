@@ -317,7 +317,7 @@ def require_owned_global(api, path, expected):
         raise ValueError(f"global discovery conflict: {path}; only unchanged recorded shared output can replace project discovery; reconcile explicitly")
 
 
-def projection(api, targets, scope, global_path=None, files=None):
+def projection(api, targets, scope, global_path=None, files=None, owned=None):
     source = api["repo_root"]()
     contents = None if files is None else {
         source / relative: input_text(files, relative) for relative in files
@@ -367,13 +367,20 @@ def projection(api, targets, scope, global_path=None, files=None):
                 if harness != "claude":
                     # Do not silently rely on an authored same-name global skill.
                     global_skill = Path.home() / ".agents/skills" / f"build-os-{name}" / "SKILL.md"
-                    if scope == "project" and global_skill.exists():
+                    reuse_global = scope == "project" and global_skill.exists()
+                    if reuse_global:
                         require_owned_global(api, global_skill, value)
                         if codex:
                             policy = codex[0]["skills"].get(name)
                             if policy:
                                 require_owned_global(api, global_skill.parent / "agents/openai.yaml", encoded(api["yaml"].dump(policy, **api["YAML_DUMP_KWARGS"]).encode()))
-                        continue
+                    # A recorded project skill can disappear in this transaction,
+                    # but restoring a previous file would leave a duplicate.
+                    record = (owned or {}).get(str(path))
+                    retiring = (reuse_global and record
+                                and record["origin"] == f"commands/{name}.md"
+                                and record["previous"]["kind"] == "absent"
+                                and read(path) == record["generated"])
                     # Legacy/native paths or ancestor skills must not create a
                     # second discoverable name alongside this shared output.
                     directories = [d / ".agents/skills" for d in (Path.cwd(), *Path.cwd().parents)]
@@ -382,8 +389,12 @@ def projection(api, targets, scope, global_path=None, files=None):
                         directories += [Path.cwd() / ".codex/skills", api["codex_home"]() / "skills"]
                     for directory in dict.fromkeys(directories):
                         other = directory / f"build-os-{name}" / "SKILL.md"
-                        if other != path and other.exists():
+                        selected = ((other == global_skill and reuse_global)
+                                    or (other == path and (not reuse_global or retiring)))
+                        if other.exists() and not selected:
                             raise ValueError(f"duplicate skill discovery conflict: {other}; preserve and reconcile explicitly")
+                    if reuse_global:
+                        continue  # Only after the complete discovery scan.
                 outputs[path] = (value, f"commands/{name}.md")
                 if codex and harness != "claude" and name in codex[0]["skills"]:
                     policy = api["yaml"].dump(codex[0]["skills"][name], **api["YAML_DUMP_KWARGS"])
@@ -494,7 +505,7 @@ def execute(api, args, install=False):
     if install and not (config / "config.yaml").exists():
         global_path = api["claude_home"]() / "build/config.yaml"
     files = source_files(source) if install else None
-    outputs, warning = projection(api, targets, "global" if install else args.scope, global_path, files)
+    outputs, warning = projection(api, targets, "global" if install else args.scope, global_path, files, tx.old["owned"])
     core = absolute(os.environ.get("BUILD_OS_HOME", Path.home() / ".local/share/build-os"))
     version = digest(files) if files is not None else digest({str(p): v[0] for p, v in outputs.items()})
     tx.version = version

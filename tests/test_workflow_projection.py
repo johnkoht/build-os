@@ -92,7 +92,7 @@ class WorkflowProjectionTests(unittest.TestCase):
             project = base / "project with spaces"
             (project / ".build").mkdir(parents=True)
             (project / ".build/config.yaml").write_text("default_model: sonnet\n")
-            env = {**os.environ, "HOME": str(home), "BUILD_OS_REPO": str(ROOT), "BUILD_OS_CLAUDE_HOME": str(claude)}
+            env = {**os.environ, "HOME": str(home), "BUILD_OS_HOME": str(base / "core"), "BUILD_OS_CONFIG_HOME": str(home / ".config/build-os"), "PYTHONDONTWRITEBYTECODE": "1", "BUILD_OS_REPO": str(ROOT), "BUILD_OS_CLAUDE_HOME": str(claude)}
             for scope, output_dir in [("--global", claude / "commands"), ("--project", project / ".claude/commands")]:
                 for iteration in range(2):
                     result = subprocess.run([sys.executable, str(ROOT / "bin/build-config"), "sync", scope], cwd=project, env=env, capture_output=True, text=True)
@@ -131,7 +131,7 @@ class WorkflowProjectionTests(unittest.TestCase):
                             (target / "approve.md").write_text("---\nname: approve\ndisable-model-invocation: true\n---\nPersonalized safe command\n")
                             (target / "custom.txt").write_text("unrelated bytes\n")
                     before = {p.name: p.read_bytes() for p in target.iterdir()}
-                    env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
+                    env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_HOME": str(base / "core"), "BUILD_OS_CONFIG_HOME": str(base / "home/.config/build-os"), "PYTHONDONTWRITEBYTECODE": "1", "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
                     result = subprocess.run([sys.executable, str(ROOT / "bin/build-config"), "sync", "--global"], cwd=base, env=env, capture_output=True, text=True)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertEqual({p.name: p.read_bytes() for p in target.iterdir()}, before)
@@ -153,7 +153,7 @@ class WorkflowProjectionTests(unittest.TestCase):
             target = claude / "commands"
             target.symlink_to(source / "commands", target_is_directory=True)
             original_source = {p.name: p.read_bytes() for p in target.iterdir()}
-            env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
+            env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_HOME": str(base / "core"), "BUILD_OS_CONFIG_HOME": str(base / "home/.config/build-os"), "PYTHONDONTWRITEBYTECODE": "1", "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
             result = subprocess.run([sys.executable, str(ROOT / "bin/build-config"), "sync", "--global"], cwd=base, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(target.is_symlink())
@@ -178,7 +178,7 @@ class WorkflowProjectionTests(unittest.TestCase):
             approval = target / "approve.md"
             approval.write_text("---\nname: approve\nmanaged: build-os\ndisable-model-invocation: true\n---\nSafe owned command\n")
             before = approval.read_bytes()
-            env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
+            env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_HOME": str(base / "core"), "BUILD_OS_CONFIG_HOME": str(base / "home/.config/build-os"), "PYTHONDONTWRITEBYTECODE": "1", "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
             result = subprocess.run([sys.executable, str(ROOT / "bin/build-config"), "sync", "--project"], cwd=project, env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(approval.read_bytes(), before)

@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 """bin/build-config — per-skill model configuration for build-os.
 
-Config → skill frontmatter bridge. Reads:
-  ~/.claude/build/config.yaml         (global)
-  <cwd>/.build/config.yaml            (project)
-
-Writes:
-  ~/.claude/commands/*.md             (global sync)
-  <cwd>/.claude/commands/*.md         (project sync — materializes only overrides)
+Extends the legacy Claude config/frontmatter bridge with explicit harness
+selection, neutral roots, native model validation and read-only diagnostics.
+No-selector callers retain legacy Claude paths. Selected callers use
+$BUILD_OS_CONFIG_HOME/config.yaml and <cwd>/.build/config.yaml. Native
+Codex/Pi generation remains explicitly unsupported until their adapters land.
 
 See build/AGENTS.md [Config] for the full precedence chain.
 """
 
 import argparse
-import difflib
 import json
 import os
 import shutil
@@ -25,7 +22,7 @@ from pathlib import Path
 PYYAML_MISSING_MSG = """\
 bin/build-config needs pyyaml. Pick one:
   pipx install pyyaml
-  python3 -m venv ~/.claude/build/.venv && ~/.claude/build/.venv/bin/pip install pyyaml
+  python3 -m venv ~/.config/build-os/.venv && ~/.config/build-os/.venv/bin/pip install pyyaml
   brew install libyaml && python3 -m pip install --user --break-system-packages pyyaml
 Then re-run.
 """
@@ -33,7 +30,7 @@ Then re-run.
 try:
     import yaml
 except ImportError:
-    if len(sys.argv) > 1 and sys.argv[1] == "role":
+    if "role" in sys.argv[1:]:
         # `role` backs a dispatch-time never-blocks contract (see plan.md Pinned
         # semantics) — missing pyyaml must not hard-fail dispatch. Same install
         # hint as every other command, but stdout/exit stay in the "inherit"
@@ -43,6 +40,12 @@ except ImportError:
         sys.exit(0)
     print(PYYAML_MISSING_MSG, file=sys.stderr)
     sys.exit(2)
+
+
+HARNESS = "claude"
+LEGACY = True
+SURFACE = "cli"
+ROLES = {"developer", "reviewer", "orchestrator", "gitboss", "product-manager"}
 
 
 KNOWN_MODELS = {"opus", "sonnet", "haiku", "fable", "inherit"}
@@ -86,19 +89,55 @@ YAML_DUMP_KWARGS = {
 def repo_root() -> Path:
     env = os.environ.get("BUILD_OS_REPO")
     if env:
-        return Path(env).resolve()
+        return Path(env).expanduser().resolve()
+    if not LEGACY or os.environ.get("BUILD_OS_HOME"):
+        return core_home()
     return Path(__file__).resolve().parent.parent
 
 
 def claude_home() -> Path:
     env = os.environ.get("BUILD_OS_CLAUDE_HOME")
     if env:
-        return Path(env).resolve()
+        return Path(env).expanduser().resolve()
     return Path.home() / ".claude"
 
 
+def resolved_path(variable, default):
+    return Path(os.environ.get(variable, str(default))).expanduser().resolve()
+
+
+def core_home() -> Path:
+    return resolved_path("BUILD_OS_HOME", Path.home() / ".local/share/build-os")
+
+
+def config_home() -> Path:
+    return resolved_path("BUILD_OS_CONFIG_HOME", Path.home() / ".config/build-os")
+
+
 def global_config_path() -> Path:
-    return claude_home() / "build" / "config.yaml"
+    if LEGACY:
+        return claude_home() / "build" / "config.yaml"
+    return config_home() / "config.yaml"
+
+
+def preferences_path() -> Path:
+    if LEGACY:
+        return claude_home() / "build/memory/collaboration.md"
+    return config_home() / "collaboration.md"
+
+
+def personal_conflicts():
+    pairs = [(config_home() / "config.yaml", claude_home() / "build/config.yaml"),
+             (config_home() / "collaboration.md", claude_home() / "build/memory/collaboration.md")]
+    return [f"conflicting personal files: {neutral} and {legacy}; reconcile explicitly before migration"
+            for neutral, legacy in pairs
+            if neutral.exists() and legacy.exists() and neutral.read_bytes() != legacy.read_bytes()]
+
+
+def check_personal_conflicts():
+    conflicts = personal_conflicts()
+    if conflicts:
+        raise ValueError("; ".join(conflicts))
 
 
 def project_config_path() -> Path:
@@ -181,7 +220,11 @@ def load_yaml_file(path: Path) -> dict:
         return {}
     with open(path) as f:
         data = yaml.safe_load(f)
-    return data or {}
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: config must be a mapping")
+    return data
 
 
 # ---------------------------------------------------------------------------
@@ -243,70 +286,123 @@ def project_claude_entrypoint(name: str, fm: dict, body: str, metadata=None):
 # ---------------------------------------------------------------------------
 
 
-def resolve_model(name, bucket, global_cfg, project_cfg, scope):
-    """Walk the precedence chain, return (model|None, source_layer)."""
-    global_skills = global_cfg.get("skills") or {}
-    global_task = global_cfg.get("task_models") or {}
-    project_skills = project_cfg.get("skills") or {}
-    project_task = project_cfg.get("task_models") or {}
+def config_layer(cfg, label):
+    """Select one harness scope; unscoped fields belong only to Claude."""
+    if not isinstance(cfg, dict):
+        raise ValueError(f"{label}: config must be a mapping")
+    if "harnesses" in cfg:
+        harnesses = cfg["harnesses"]
+        if not isinstance(harnesses, dict):
+            raise ValueError(f"{label}.harnesses must be a mapping")
+        if any(key not in {"claude", "codex", "pi"} for key in harnesses):
+            raise ValueError(f"{label}.harnesses contains an unknown harness")
+        if HARNESS in harnesses:
+            cfg = harnesses[HARNESS]
+            label += f".harnesses.{HARNESS}"
+            if not isinstance(cfg, dict):
+                raise ValueError(f"{label} must be a mapping")
+        elif HARNESS != "claude":
+            cfg = {}
+    elif HARNESS != "claude":
+        cfg = {}
+    for key in ("skills", "task_models", "roles"):
+        if key in cfg and not isinstance(cfg[key], dict):
+            raise ValueError(f"{label}.{key} must be a mapping")
+    return cfg, label
 
-    chain = []
-    if scope == "project":
-        chain.extend(
-            [
-                (project_skills.get(name), f"project.skills.{name}"),
-                (
-                    project_task.get(bucket) if bucket else None,
-                    f"project.task_models.{bucket}" if bucket else None,
-                ),
-                (project_cfg.get("default_model"), "project.default_model"),
-            ]
-        )
-    chain.extend(
-        [
-            (global_skills.get(name), f"global.skills.{name}"),
-            (
-                global_task.get(bucket) if bucket else None,
-                f"global.task_models.{bucket}" if bucket else None,
-            ),
-            (global_cfg.get("default_model"), "global.default_model"),
-        ]
-    )
-    for value, source in chain:
-        if value is not None:
-            return value, source
+
+def resolve_model(name, bucket, global_cfg, project_cfg, scope):
+    """Skill chain; key presence (including null/inherit) stops fallback."""
+    layers = [(project_cfg, "project"), (global_cfg, "global")] if scope == "project" else [(global_cfg, "global")]
+    for cfg, label in layers:
+        cfg, label = config_layer(cfg, label)
+        for section, key in (("skills", name), ("task_models", bucket), (None, "default_model")):
+            mapping = cfg.get(section, {}) if section else cfg
+            if key is not None and key in mapping:
+                return mapping[key], f"{label}.{section + '.' if section else ''}{key}"
     return None, "(session model)"
 
 
 def resolve_role(name, global_cfg, project_cfg):
-    """Resolve a `roles.<name>` value: project > global > unset.
-
-    Deliberately separate from resolve_model(): roles are a distinct
-    vocabulary (dispatch-time subagent models) and do NOT fall back to
-    default_model/task_models — that chain is skill vocabulary only.
-    Returns (value|None, source_str|None).
-    """
-    project_roles = project_cfg.get("roles") or {}
-    if not isinstance(project_roles, dict):
-        project_roles = {}
-    if name in project_roles:
-        return project_roles[name], f"project.roles.{name}"
-    global_roles = global_cfg.get("roles") or {}
-    if not isinstance(global_roles, dict):
-        global_roles = {}
-    if name in global_roles:
-        return global_roles[name], f"global.roles.{name}"
+    """Roles never use skill defaults; explicit values stop fallback."""
+    for cfg, label in ((project_cfg, "project"), (global_cfg, "global")):
+        cfg, label = config_layer(cfg, label)
+        roles = cfg.get("roles", {})
+        if name in roles:
+            return roles[name], f"{label}.roles.{name}"
     return None, None
 
 
+def native_models():
+    """Read an explicitly selected nonsecret catalog; never read credentials.
+
+    No subprocess executes models or configuration. A catalog proves only that
+    an identifier is listed, not authentication, dispatch or runtime identity.
+    """
+    variable = f"BUILD_OS_{HARNESS.upper()}_MODEL_CATALOG"
+    path = os.environ.get(variable)
+    if not path:
+        raise ValueError(f"native catalog unavailable; set {variable} to a nonsecret native catalog")
+    data = json.loads(Path(path).expanduser().resolve().read_text())
+    models = set()
+    if HARNESS == "codex":
+        entries = data.get("models") if isinstance(data, dict) else None
+        if not isinstance(entries, list):
+            raise ValueError("Codex catalog requires a models array")
+        for entry in entries:
+            slug = entry.get("slug") if isinstance(entry, dict) else None
+            if not isinstance(slug, str) or not slug.strip():
+                raise ValueError("Codex catalog model requires a nonempty slug")
+            models.add(slug)
+    else:
+        providers = data.get("providers") if isinstance(data, dict) else None
+        if not isinstance(providers, dict):
+            raise ValueError("Pi catalog requires a providers mapping")
+        for provider, metadata in providers.items():
+            entries = metadata.get("models") if isinstance(metadata, dict) else None
+            if not isinstance(provider, str) or not provider or not isinstance(entries, list):
+                raise ValueError("Pi catalog provider requires a models array")
+            for entry in entries:
+                model_id = entry.get("id") if isinstance(entry, dict) else None
+                if not isinstance(model_id, str) or not model_id.strip():
+                    raise ValueError("Pi catalog model requires a nonempty id")
+                models.add(f"{provider}/{model_id}")
+    return models
+
+
+def model_error(value):
+    if value == "inherit":
+        return None
+    if not isinstance(value, str) or not value.strip():
+        return "model must be a nonempty string or inherit"
+    if HARNESS == "claude":
+        if value not in DISPATCHABLE_MODELS:
+            return "unknown Claude model"
+        if not LEGACY and not shutil.which("claude"):
+            return "selected Claude CLI is unavailable"
+        return None
+    if value in DISPATCHABLE_MODELS:
+        return "Claude aliases cannot be used as Codex/Pi model identifiers"
+    if not shutil.which(HARNESS):
+        return f"selected {HARNESS} CLI is unavailable"
+    try:
+        if value not in native_models():
+            return f"unknown {HARNESS} model in selected native catalog"
+    except (OSError, ValueError) as exc:
+        return str(exc).splitlines()[0]
+    return None
+
+
 def validate_model(value, source, force=False):
-    """Emit warning for unknown values. Return True if a blocking warning fired."""
-    if value in KNOWN_MODELS:
-        return False
-    matches = difflib.get_close_matches(value, sorted(KNOWN_MODELS), n=1, cutoff=0.5)
-    hint = f' — did you mean "{matches[0]}"?' if matches else ""
-    print(f'warning: unknown model "{value}" at {source}{hint}', file=sys.stderr)
-    return not force
+    """Invalid identifiers never reach generated runtime overrides."""
+    error = model_error(value)
+    if error:
+        print(f"warning: {error} at {source} — falling back to inherit", file=sys.stderr)
+    return bool(error)
+
+
+def effective_model(value, source):
+    return "inherit" if validate_model(value, source) else value
 
 
 # ---------------------------------------------------------------------------
@@ -416,9 +512,10 @@ def cmd_sync_global(force=False) -> int:
         model, source = resolve_model(
             name, meta["bucket"], global_cfg, project_cfg, "global"
         )
-        if model is not None and model != "inherit":
+        if source != "(session model)" and model != "inherit":
             if validate_model(model, source, force=force):
                 warning_blocked = True
+                model = "inherit"
 
         target_file = target_dir / f"{name}.md"
         if target_file.exists():
@@ -486,9 +583,10 @@ def cmd_sync_project(force=False) -> int:
             continue
 
         # divergence: materialize
-        if project_model is not None and project_model != "inherit":
+        if project_source != "(session model)" and project_model != "inherit":
             if validate_model(project_model, project_source, force=force):
                 warning_blocked = True
+                project_model = "inherit"
 
         # regenerate expected content
         expected_text = _build_managed_content(meta, project_model, native_metadata)
@@ -618,59 +716,23 @@ def _comment_all(text: str) -> str:
 
 
 def cmd_role(name) -> int:
-    """Resolve a role's configured dispatch model — never-blocks contract.
-
-    Every failure mode (unset, unknown role, resolved value not a legal
-    DISPATCHABLE_MODELS entry) prints exactly "inherit" to stdout, one
-    warning line to stderr, and exits 0 — callers (skill dispatch steps)
-    treat any non-model stdout as "omit the model param", never a hard
-    failure. Explicitly-configured "inherit" is legal config: prints
-    "inherit", exit 0, no warning.
-    """
+    """Always print exactly one identifier or inherit; failures never block."""
     try:
+        check_personal_conflicts()
+        if name not in ROLES:
+            raise ValueError(f"unknown role {name!r}; expected {', '.join(sorted(ROLES))}")
         global_cfg = load_yaml_file(global_config_path())
         project_cfg = load_yaml_file(project_config_path())
-    except Exception as e:
-        print("inherit")
-        brief = str(e).splitlines()[0] if str(e) else ""
-        print(
-            f"warning: could not read config ({type(e).__name__}: {brief}) — "
-            f"falling back to inherit",
-            file=sys.stderr,
-        )
-        return 0
-
-    if not isinstance(global_cfg, dict):
-        global_cfg = {}
-    if not isinstance(project_cfg, dict):
-        project_cfg = {}
-
-    value, source = resolve_role(name, global_cfg, project_cfg)
-
-    if value is None:
-        print("inherit")
-        print(
-            f'warning: role "{name}" is not configured in roles: '
-            f"(project or global) — falling back to inherit",
-            file=sys.stderr,
-        )
-        return 0
-
-    if value == "inherit":
-        print("inherit")
-        return 0
-
-    if not isinstance(value, str) or value not in DISPATCHABLE_MODELS:
-        print("inherit")
-        display_value = value if isinstance(value, str) else repr(value)
-        print(
-            f'warning: role "{name}" resolves to "{display_value}" at {source}, which is '
-            f"not a dispatchable model (legal values: "
-            f"{', '.join(sorted(DISPATCHABLE_MODELS))}) — falling back to inherit",
-            file=sys.stderr,
-        )
-        return 0
-
+        value, source = resolve_role(name, global_cfg, project_cfg)
+        if source is None:
+            raise ValueError(f"role {name!r} is not configured in roles (project or global)")
+        error = model_error(value)
+        if error:
+            raise ValueError(f"{error} at {source}")
+    except Exception as exc:
+        value = "inherit"
+        brief = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+        print(f"warning: {brief} — falling back to inherit", file=sys.stderr)
     print(value)
     return 0
 
@@ -698,14 +760,14 @@ def cmd_show(skill_name=None) -> int:
         model, source = resolve_model(name, meta["bucket"], global_cfg, project_cfg, scope)
         _print_show_line(name, meta, model, source)
 
-    global_roles = global_cfg.get("roles") or {}
+    global_roles = config_layer(global_cfg, "global")[0].get("roles", {})
     if not isinstance(global_roles, dict):
         global_roles = {}
-    project_roles = project_cfg.get("roles") or {}
+    project_roles = config_layer(project_cfg, "project")[0].get("roles", {})
     if not isinstance(project_roles, dict):
         project_roles = {}
     if global_roles or project_roles:
-        for name in sorted(set(global_roles) | set(project_roles)):
+        for name in sorted(ROLES & (set(global_roles) | set(project_roles))):
             value, source = resolve_role(name, global_cfg, project_cfg)
             _print_role_show_line(name, value, source)
     return 0
@@ -713,19 +775,134 @@ def cmd_show(skill_name=None) -> int:
 
 def _print_show_line(name, meta, model, source):
     bucket = meta["bucket"] or "-"
-    display_model = model if model is not None else "(session model)"
+    display_model = effective_model(model, source) if source != "(session model)" else "inherit"
     print(f"{name} [{bucket}] → {display_model} (source: {source})")
 
 
 def _print_role_show_line(name, value, source):
-    display_model = value if value is not None else "(session model)"
-    invalid = (
-        value is not None
-        and value != "inherit"
-        and (not isinstance(value, str) or value not in DISPATCHABLE_MODELS)
-    )
-    suffix = " — invalid, falls back to inherit" if invalid else ""
+    error = model_error(value) if source else "not configured"
+    display_model = "inherit" if error else value
+    suffix = f" — {error}" if error else ""
     print(f"{name} [role] → {display_model} (source: {source}){suffix}")
+
+
+# ---------------------------------------------------------------------------
+# Read-only diagnostics
+# ---------------------------------------------------------------------------
+
+
+def guidance_report():
+    project = Path.cwd().resolve()
+    guidance = []
+    # Ancestors matter to native instruction discovery; inspect names only.
+    for directory in reversed((project, *project.parents)):
+        override = directory / "AGENTS.override.md"
+        agents = directory / "AGENTS.md"
+        for path in (agents, override, directory / "CLAUDE.md"):
+            if path.exists():
+                guidance.append({"path": str(path), "state": "shadowed" if HARNESS == "codex" and path == agents and override.exists() else "present"})
+    if not (project / "AGENTS.md").exists():
+        guidance.append({"path": str(project / "AGENTS.md"), "state": "missing project bootstrap"})
+    native_home = (claude_home() if HARNESS == "claude" else
+                   resolved_path("CODEX_HOME", Path.home() / ".codex") if HARNESS == "codex" else
+                   resolved_path("PI_CODING_AGENT_DIR", Path.home() / ".pi/agent"))
+    native_guidance = ("CLAUDE.md",) if HARNESS == "claude" else ("AGENTS.md", "AGENTS.override.md")
+    for name in native_guidance:
+        path = native_home / name
+        if path.exists():
+            shadowed = HARNESS == "codex" and name == "AGENTS.md" and (native_home / "AGENTS.override.md").exists()
+            guidance.append({"path": str(path), "state": "shadowed" if shadowed else "present"})
+    directories = [directory / ".agents/skills" for directory in (project, *project.parents)]
+    directories.append(Path.home() / ".agents/skills")
+    if HARNESS == "claude":
+        directories += [project_commands_dir(), global_commands_dir()]
+    elif HARNESS == "codex":
+        directories += [project / ".codex/skills", resolved_path("CODEX_HOME", Path.home() / ".codex") / "skills"]
+    else:
+        directories += [project / ".pi/skills", resolved_path("PI_CODING_AGENT_DIR", Path.home() / ".pi/agent") / "skills"]
+    discovered = {}
+    for directory in dict.fromkeys(directories):
+        for path in sorted(directory.glob("build-os-*/SKILL.md")):
+            discovered.setdefault(path.parent.name, []).append(str(path))
+        if HARNESS == "claude":
+            for path in sorted(directory.glob("*.md")):
+                if (repo_root() / "commands" / path.name).exists():
+                    discovered.setdefault(path.stem, []).append(str(path))
+    duplicates = {name: paths for name, paths in discovered.items() if len(paths) > 1}
+    return guidance, duplicates
+
+
+def cmd_diagnose():
+    warnings = []
+    report = {
+        "adapter": HARNESS, "surface": SURFACE,
+        "selectionOrigin": "legacy default (Claude)" if LEGACY else "explicit --harness",
+        "coreRoot": str(core_home()), "sourceRoot": str(repo_root()),
+        "configRoot": str(config_home()), "globalConfig": str(global_config_path()),
+        "projectConfig": str(project_config_path()),
+        "preferences": str(preferences_path()),
+        "cliAvailable": bool(shutil.which(HARNESS)),
+        "observedModel": None,
+        "modelEvidence": "Configured selection/catalog membership only; no model execution observed.",
+    }
+    conflicts = []
+    selection_blocked = False
+    try:
+        conflicts = personal_conflicts()
+        warnings.extend(conflicts)
+    except OSError as exc:
+        selection_blocked = True
+        warnings.append(f"could not compare personal files: {exc}")
+    for path in (core_home() / "build/runtime.md", repo_root() / "build/AGENTS.md", preferences_path()):
+        if not path.exists():
+            warnings.append(f"missing guidance: {path}")
+    configs = []
+    for path in (global_config_path(), project_config_path()):
+        try:
+            if not path.exists():
+                warnings.append(f"missing config: {path}")
+            configs.append(load_yaml_file(path))
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            configs.append({})
+            selection_blocked = True
+            warnings.append(f"invalid config: {path} ({type(exc).__name__})")
+    selections = {}
+    global_cfg, project_cfg = configs
+    try:
+        for name, meta in read_skills(repo_root() / "commands").items():
+            value, source = resolve_model(name, meta["bucket"], global_cfg, project_cfg, "project")
+            error = model_error(value) if source != "(session model)" else None
+            selections[f"skill:{name}"] = {"configured": value, "source": source, "effective": "inherit" if error or value is None else value}
+            if error:
+                warnings.append(f"{source}: {error}")
+        for name in sorted(ROLES):
+            value, source = resolve_role(name, global_cfg, project_cfg)
+            error = model_error(value) if source else None
+            selections[f"role:{name}"] = {"configured": value, "source": source, "effective": "inherit" if error or value is None else value}
+            if error:
+                warnings.append(f"{source}: {error}")
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        selection_blocked = True
+        warnings.append(str(exc).splitlines()[0])
+    if conflicts or selection_blocked:
+        for selection in selections.values():
+            selection["effective"] = "inherit"
+        warnings.append("invalid or conflicting personal configuration blocks selection until explicitly reconciled")
+    report["selectionBlocked"] = bool(conflicts or selection_blocked)
+    report["selections"] = selections
+    report["guidance"], report["duplicateDiscovery"] = guidance_report()
+    try:
+        manifest = json.loads((repo_root() / "adapters" / HARNESS / "capabilities.json").read_text())
+        surface = manifest["surfaces"][SURFACE]
+        report["capabilities"] = surface["capabilities"]
+        report["shippingVerified"] = surface["shippingVerified"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        report["capabilities"] = {}
+        report["shippingVerified"] = False
+        warnings.append(f"adapter/surface capability evidence unavailable ({type(exc).__name__}); dependent operations require handoff")
+    report["warnings"] = warnings
+    print(json.dumps(report, indent=2, default=str))
+    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -805,12 +982,43 @@ def build_parser():
     role.add_argument("name", help="Role name (e.g. developer, reviewer, orchestrator)")
 
     sub.add_parser("self-test", help=argparse.SUPPRESS)
+    sub.add_parser("diagnose", help="Read-only paths, guidance, selection and capability report.")
+    p.add_argument("--harness", choices=("claude", "codex", "pi"), default=None)
+    p.add_argument("--surface", help="Native surface (defaults to cli, or interactive for Pi)")
 
     return p
 
 
 def main(argv=None):
-    args = build_parser().parse_args(argv)
+    global HARNESS, LEGACY, SURFACE
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Accept selectors on either side of the command, without changing legacy syntax.
+    selectors, remainder = [], []
+    index = 0
+    while index < len(argv):
+        token = argv[index]
+        if token in ("--harness", "--surface") and index + 1 < len(argv):
+            selectors.extend(argv[index:index + 2])
+            index += 2
+        elif token.startswith(("--harness=", "--surface=")):
+            selectors.append(token)
+            index += 1
+        else:
+            remainder.append(token)
+            index += 1
+    args = build_parser().parse_args(selectors + remainder)
+    LEGACY = args.harness is None
+    HARNESS = args.harness or "claude"
+    SURFACE = args.surface or ("interactive" if HARNESS == "pi" else "cli")
+    if args.cmd == "role":
+        return cmd_role(args.name)
+    if args.cmd == "diagnose":
+        return cmd_diagnose()
+    if args.cmd != "self-test":
+        check_personal_conflicts()
+    if args.cmd == "sync" and HARNESS != "claude":
+        print(f"error: {HARNESS} generation is not implemented; no targets changed", file=sys.stderr)
+        return 11
 
     if args.cmd == "sync":
         if args.scope == "global":
@@ -828,9 +1036,6 @@ def main(argv=None):
     if args.cmd == "show":
         return cmd_show(args.skill)
 
-    if args.cmd == "role":
-        return cmd_role(args.name)
-
     if args.cmd == "self-test":
         return cmd_self_test()
 
@@ -838,4 +1043,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"error: {str(exc).splitlines()[0]}", file=sys.stderr)
+        sys.exit(2)

@@ -37,3 +37,11 @@ Task 1 implementation `50f2030`: 15 new tests + 92 baseline hook assertions + tw
 Task 2 implementation `925828e`: 31 tests, 92 hook assertions, two config fixtures pass. Independent review ITERATE: metadata failure could publish unrestricted raw approve command. First iteration assigned to validate/project before publication with production CLI failure fixtures; task remains unpassed.
 
 [DONE:2] Task 2 approved after one iteration. Commits `925828e` + `f999221`; independent Sol verified 34 tests, 92 hook assertions, two config fixtures, compilation/whitespace. Native metadata validates before any generated-target mutation. PRD consistent: 2/8 complete. Task 3 context preparation starts.
+
+## Task 3 implementation — independent review pending
+
+Extended build-config with neutral roots/config, explicit adapter selectors, scoped native model validation, robust role/skill resolution and read-only diagnostics. Preserved no-selector Claude behavior, parser/serializer, native metadata pre-publication checks and custom instructions. Personal conflicts fail safely; unsupported Codex/Pi generation does not write Claude outputs. Configured catalog membership remains separate from observed model identity.
+
+Quality gates: 58/58 unittest methods (34 baseline +24 Task3), 92/92 hook assertions (13 isolation, 8 plan, 37 settings, 34 worktree), 2/2 round-trip fixtures, Python compilation and whitespace passed. Scratch evidence: /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task3-gates-wsw7ec8x. No global install/config/activation. Task3 remains pending independent review; PRD is untouched.
+
+Reflection: production CLI fixtures cover shapes, precedence, selectors and conflicts; diagnostic parse failures must suppress effective selections consistently with the role command. Native catalog fixtures prove only resolver behavior and availability handling, not model execution.

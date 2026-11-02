@@ -55,3 +55,10 @@ missing-pyyaml path is testable by overriding `builtins.__import__` to raise Imp
 **Why this matters**: Returning an error after publication does not preserve user-only approval.
 **Details**: Validate the complete metadata snapshot before target mutation, prepare all global outputs in memory, and apply projections to a private materialization directory before replacing the legacy symlink. Project sync validates before creating/deleting targets too. Production CLI regression fixtures cover missing/malformed/late-invalid metadata across empty, materialized and symlink layouts; failure preserves original bytes and link type. This is a narrow projection fix; full installer activation/ownership transactions remain Task 4.
 **Source**: multi-harness-build-os Task 2 independent review iteration, 2026-11-01.
+
+## Explicit harness scopes and nonsecret catalog evidence
+
+**What**: build-config extends its existing parser and separate resolvers with explicit native scopes; absent selectors preserve Claude compatibility.
+**Why this matters**: Claude aliases and skill defaults must never accidentally become another harness's dispatch parameters.
+**Details**: Scope selection happens before the original project/global chains. Key presence stops fallback even for malformed/null values; shape guards run before mapping operations. Roles validate the allowlist and always print one identifier or inherit, including when optional YAML is missing and selectors precede the command. Native catalogs are explicit nonsecret inputs, not auth/config discovery or proof of execution. Differing neutral/legacy personal files block selection and mutation; diagnostics remain read-only and report both roots and observed-model absence. All test homes and native catalog/CLI availability fixtures are isolated; macOS resolves /var to /private/var, and PYTHONDONTWRITEBYTECODE prevents interpreter cache writes from contaminating read-only assertions.
+**Source**: multi-harness-build-os Task 3, 2026-11-01.

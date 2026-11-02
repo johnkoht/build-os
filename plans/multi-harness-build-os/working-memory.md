@@ -42,3 +42,12 @@
 ## Decision Ledger
 
 No open builder rulings. Review refinements were folded into plan/PRD before execution.
+
+## Task 3 configuration handoff
+
+- Explicit `--harness` before/after subcommands selects neutral global config and `harnesses.<id>` scopes; absent selector remains legacy Claude. Core/config paths resolve absolutely, with BUILD_OS_REPO/BUILD_OS_CLAUDE_HOME compatibility preserved.
+- Original parser/serializer and separate role/skill entrypoints remain shared. Selected key presence stops fallback, including null/invalid/inherit; roles never consume skill defaults. Unknown roles and dependency/config/native evidence failures warn and print exactly inherit.
+- Native catalog validation is deliberately offline and explicit: BUILD_OS_CODEX_MODEL_CATALOG uses models/slug; BUILD_OS_PI_MODEL_CATALOG uses providers/models/id and exact provider/id selection. Selected CLI availability and catalog membership are not runtime execution evidence. Task6/7 must bind actual runtime config/provider/dispatch and verify observed precedence.
+- `diagnose` is read-only JSON: absolute roots, adapter/surface/origin, active preference path, selection/source/effective overrides, missing/shadowed guidance, duplicate discovery, manifest capabilities and observedModel null. Parse failures or personal conflicts set selectionBlocked and omit effective overrides.
+- Different neutral/legacy config or preference bytes block selection/init/show/sync without overwrite, including --force. Explicit native scopes never fall back to unscoped Claude aliases. Codex/Pi sync explicitly fails before any Claude target generation; Task4 owns migration/transactions and later adapter tasks own generation.
+- Verification: 58 unittest methods (24 added), 92 hook assertions, 2 round-trip fixtures, compile/whitespace pass in scratch roots. Read-only fixture assertions disable Python bytecode caches and canonicalize macOS temporary paths. Independent review is pending; no PRD completion stamp.

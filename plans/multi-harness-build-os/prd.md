@@ -74,6 +74,8 @@ Extend existing utilities rather than duplicate their parsers: neutral core/conf
 
 ### task-4: Implement staged installation and conservative project migration
 
+**Status:** complete; independent review approved after one iteration. Implementation: `f0d487a`, correction: `d7cccae`.
+
 **File:** `install.sh`, `bin/build-config`, `bin/new-project`, `templates/`, `commands/build-os-retrofit.md`, `commands/cleanup.md`, `tests/`
 
 Provide selected-target preview/install/sync, immutable coherent snapshots and external writable preferences, managed native projections, first-migration provenance, rollback/recovery and non-destructive scaffold/retrofit.

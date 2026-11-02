@@ -55,3 +55,7 @@ Final gate root: `/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build
 Native prerequisites are separate from successful automated gates and cannot be converted into a passing test. Independent review of this bounded source correction remains pending; Task5 native acceptance remains INCOMPLETE.
 
 **Model:** Explicitly configured gpt-6.1-sol per builder/orchestrator dispatch; independent runtime identity telemetry unavailable. **Signals:** REUSE; NEW_PATTERN; OTHER (external native allowance prerequisite).
+
+## Independent source review
+
+Source correction `ffe6db4` APPROVED with 87 independent unittest methods, 92hookassertions, two fixtures,compile/syntax/whitespace and two additional actual-installer checks. Overall Task 5 remains INCOMPLETE due external native allowance; required native scenarios are not accepted. See task-5-review.md.

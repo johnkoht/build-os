@@ -93,6 +93,8 @@ Provide selected-target preview/install/sync, immutable coherent snapshots and e
 
 ### task-5: Complete Claude adapter and regression verification
 
+**Status:** in-progress; source correction `ffe6db4` independently approved. Mandatory native scenarios remain INCOMPLETE because retained-auth Claude returned `429 usage_limit_reached` before inference. No acceptance criteria waived; task is not complete and is not an implementation failure.
+
 **File:** `adapters/claude/`, `build/hooks/`, `bin/build-config`, `install.sh`, `tests/`, `commands/projects.md`
 
 Map existing native command metadata, role dispatch, policies and workspace operations to the adapter. Reuse shared policy decisions only when required by another adapter. Keep Claude command UX and legacy aliases.

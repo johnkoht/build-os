@@ -167,9 +167,10 @@
       "dependsOn": [
         "task-4"
       ],
-      "status": "pending",
+      "status": "in-progress",
       "passes": false,
-      "attemptCount": 0
+      "attemptCount": 1,
+      "commitSha": "ffe6db4ae2f875338a7526ad7acdff7354a5af90"
     },
     {
       "id": "task-6",

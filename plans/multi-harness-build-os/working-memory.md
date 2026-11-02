@@ -2,6 +2,8 @@
 
 ## Discovered Patterns
 
+- [Task 2 iteration] Native metadata must validate before any target mutation. Global sync prepares projections first and binds staged symlink contents before publication; project validation precedes deletion as well. Production CLI failure cases preserve original bytes/link type.
+
 - [Task 2] Shared runtime operations/path defaults live in build/runtime.md; canonical workflows load it and an explicitly selected adapter. Root AGENTS preserves project rules; CLAUDE is a thin binding bridge.
 - [Task 2] Claude entrypoints.json holds only native approve metadata; existing build-config global/project generation applies it with a thin adapter prefix and unchanged canonical body.
 

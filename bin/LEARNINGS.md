@@ -48,3 +48,10 @@ missing-pyyaml path is testable by overriding `builtins.__import__` to raise Imp
 **Why this matters**: Shared approve semantics cannot replace the native user-only invocation flag.
 **Details**: Missing/invalid metadata must fail generation, never emit an automatically invocable approve command. The body remains canonical; legacy no-selector generation is Claude. Future harness generation should reuse the parser/serializer and select its own binding explicitly.
 **Source**: multi-harness-build-os Task 2, 2026-11-01.
+
+## Validate native restrictions before publishing any entrypoint
+
+**What**: A failed metadata load previously left raw approve.md published because global sync copied the source first; symlink materialization exposed the same unprojected body.
+**Why this matters**: Returning an error after publication does not preserve user-only approval.
+**Details**: Validate the complete metadata snapshot before target mutation, prepare all global outputs in memory, and apply projections to a private materialization directory before replacing the legacy symlink. Project sync validates before creating/deleting targets too. Production CLI regression fixtures cover missing/malformed/late-invalid metadata across empty, materialized and symlink layouts; failure preserves original bytes and link type. This is a narrow projection fix; full installer activation/ownership transactions remain Task 4.
+**Source**: multi-harness-build-os Task 2 independent review iteration, 2026-11-01.

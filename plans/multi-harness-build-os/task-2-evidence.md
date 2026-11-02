@@ -15,3 +15,9 @@ Shared extraction keeps all fourteen workflow bodies in commands/, with a short 
 Native metadata projection is a minimal production change to existing build-config generation, preserving legacy no-selector Claude behavior. Neutral config/path CLI resolution and full canonical-body/ownership/transaction sync are Tasks 3–4. Legacy installer activation is not supported mid-refactor and was not performed. The existing template’s legacy filename is explicitly retained until scaffold migration; no duplicate shared template was added. Runtime capabilities remain unverified pending Tasks 5–7. Instructions and generated metadata are not native execution evidence.
 
 Independent post-work review pending; PRD status is unchanged.
+
+## Independent review iteration
+
+The reviewer found that missing metadata could fail after raw approve publication. Six new production CLI subcases failed before the fix (missing/malformed/disabled restriction across empty and symlink layouts). Validation now loads the entire metadata set before target mutations; global outputs are prepared in memory, and symlink staging receives projections before publication. Project validation also precedes owned-file deletion.
+
+Final suite: 34 tests passed (24 prior-task tests, 10 Task 2 tests). The metadata-failure matrix has twelve global cases across empty/materialized/symlink layouts, plus successful symlink publication and project-deletion protection. Existing 92 hook assertions and two config fixtures pass again. Python compilation and whitespace checks pass. No global installation/config changes. Independent re-review pending.

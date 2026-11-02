@@ -19,6 +19,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PYYAML_MISSING_MSG = """\
@@ -208,12 +209,8 @@ def read_skills(source_dir: Path) -> dict:
     return result
 
 
-def project_claude_entrypoint(name: str, fm: dict, body: str):
-    """Bind native metadata without cloning the canonical workflow body.
-
-    Legacy callers are Claude-only. Harness-aware selection is added separately;
-    do not infer it from model values or shared skill discovery locations.
-    """
+def load_claude_entrypoint_metadata():
+    """Validate the whole native metadata set before any generation writes."""
     manifest = repo_root() / "adapters" / "claude" / "entrypoints.json"
     data = json.loads(manifest.read_text())
     if not isinstance(data, dict) or data.get("schemaVersion") != 1:
@@ -221,13 +218,24 @@ def project_claude_entrypoint(name: str, fm: dict, body: str):
     commands = data.get("commands")
     if not isinstance(commands, dict) or commands.get("approve") != {"disable-model-invocation": True}:
         raise ValueError("Claude entrypoint metadata must preserve user-only approve")
-    metadata = commands.get(name, {})
-    if not isinstance(metadata, dict) or any(k != "disable-model-invocation" or not isinstance(v, bool) for k, v in metadata.items()):
-        raise ValueError(f"invalid Claude metadata for {name}")
+    for name, metadata in commands.items():
+        if not isinstance(metadata, dict) or any(k != "disable-model-invocation" or not isinstance(v, bool) for k, v in metadata.items()):
+            raise ValueError(f"invalid Claude metadata for {name}")
+    return commands
+
+
+def project_claude_entrypoint(name: str, fm: dict, body: str, metadata=None):
+    """Bind native metadata without cloning the canonical workflow body.
+
+    Legacy callers are Claude-only; never infer a harness from model values.
+    Sync callers pass one validated snapshot before touching native targets.
+    """
+    if metadata is None:
+        metadata = load_claude_entrypoint_metadata()
     prefix = "**Adapter selection:** claude; load `$BUILD_OS_HOME/adapters/claude/README.md`. Preserve the original invocation arguments.\n\n"
     if not body.startswith(prefix):
         body = prefix + body
-    return {**fm, **metadata}, body
+    return {**fm, **metadata.get(name, {})}, body
 
 
 # ---------------------------------------------------------------------------
@@ -306,7 +314,7 @@ def validate_model(value, source, force=False):
 # ---------------------------------------------------------------------------
 
 
-def maybe_materialize_global_commands():
+def maybe_materialize_global_commands(projected):
     """If ~/.claude/commands is a symlink to $REPO/commands, replace with a real dir.
 
     Returns True if we materialized in this call.
@@ -323,13 +331,21 @@ def maybe_materialize_global_commands():
                 file=sys.stderr,
             )
             sys.exit(3)
-        tmp = target.parent / (target.name + ".new")
-        if tmp.exists():
-            shutil.rmtree(tmp)
-        # follow the symlink to copy contents, not the link itself
-        shutil.copytree(link_target, tmp)
-        target.unlink()
-        tmp.rename(target)
+        tmp = Path(tempfile.mkdtemp(prefix=target.name + ".", dir=target.parent))
+        try:
+            # Preserve support files, but bind every workflow before publication.
+            shutil.copytree(link_target, tmp, dirs_exist_ok=True)
+            for name, content in projected.items():
+                (tmp / f"{name}.md").write_text(content)
+            target.unlink()
+            try:
+                tmp.rename(target)
+            except OSError:
+                target.symlink_to(link_target, target_is_directory=True)
+                raise
+        finally:
+            if tmp.exists():
+                shutil.rmtree(tmp)
         print(
             f"→ materialized {target} (was symlink to {link_target}). "
             f"Re-run this after git-pulling build-os."
@@ -384,7 +400,7 @@ def cmd_sync_global(force=False) -> int:
     project_cfg = {}
 
     warning_blocked = False
-    maybe_materialize_global_commands()
+    native_metadata = load_claude_entrypoint_metadata()
 
     source_skills = read_skills(repo_root() / "commands")
     if not source_skills:
@@ -394,7 +410,7 @@ def cmd_sync_global(force=False) -> int:
         )
         return 6
 
-    writes = 0
+    projected = {}
     target_dir = global_commands_dir()
     for name, meta in source_skills.items():
         model, source = resolve_model(
@@ -405,17 +421,17 @@ def cmd_sync_global(force=False) -> int:
                 warning_blocked = True
 
         target_file = target_dir / f"{name}.md"
-        if not target_file.exists():
-            # rare — materialize copied everything already, but be defensive
-            shutil.copy2(meta["path"], target_file)
-
-        with open(target_file) as f:
-            fm, body = parse_frontmatter(f.read())
-        fm, body = project_claude_entrypoint(name, fm, body)
+        if target_file.exists():
+            fm, body = parse_frontmatter(target_file.read_text())
+        else:
+            fm, body = meta["fm"], meta["body"]
+        fm, body = project_claude_entrypoint(name, fm, body, native_metadata)
         fm = apply_model_to_frontmatter(fm, model)
-        new_text = serialize(fm, body)
-        if write_if_changed(target_file, new_text):
-            writes += 1
+        projected[name] = serialize(fm, body)
+
+    maybe_materialize_global_commands(projected)
+    writes = sum(write_if_changed(target_dir / f"{name}.md", content)
+                 for name, content in projected.items())
 
     print(f"sync --global: {writes} file(s) written")
     return 5 if warning_blocked else 0
@@ -435,6 +451,7 @@ def cmd_sync_project(force=False) -> int:
 
     global_cfg = load_yaml_file(global_config_path())
     project_cfg = load_yaml_file(project_config_path())
+    native_metadata = load_claude_entrypoint_metadata()
 
     warning_blocked = False
     source_skills = read_skills(repo_root() / "commands")
@@ -474,10 +491,10 @@ def cmd_sync_project(force=False) -> int:
                 warning_blocked = True
 
         # regenerate expected content
-        expected_text = _build_managed_content(meta, project_model)
+        expected_text = _build_managed_content(meta, project_model, native_metadata)
 
         if target_file.exists() and _is_managed(target_file):
-            if _managed_file_hand_edited(target_file, meta, project_model, force):
+            if _managed_file_hand_edited(target_file, meta, project_model, force, native_metadata):
                 warning_blocked = True
                 continue
         elif target_file.exists() and not _is_managed(target_file):
@@ -496,9 +513,9 @@ def cmd_sync_project(force=False) -> int:
     return 5 if warning_blocked else 0
 
 
-def _build_managed_content(meta: dict, model) -> str:
+def _build_managed_content(meta: dict, model, native_metadata=None) -> str:
     """Build the canonical managed-file content for a project override."""
-    fm, body = project_claude_entrypoint(meta["path"].stem, dict(meta["fm"]), meta["body"])
+    fm, body = project_claude_entrypoint(meta["path"].stem, dict(meta["fm"]), meta["body"], native_metadata)
     # add managed marker after name (or at start if no name)
     if "name" in fm:
         fm = insert_after(fm, "name", "managed", "build-os")
@@ -524,9 +541,9 @@ def _is_managed(path: Path) -> bool:
     return fm.get("managed") == "build-os"
 
 
-def _managed_file_hand_edited(path: Path, meta: dict, model, force: bool) -> bool:
+def _managed_file_hand_edited(path: Path, meta: dict, model, force: bool, native_metadata=None) -> bool:
     """Return True if a blocking warning fired."""
-    expected = _build_managed_content(meta, model)
+    expected = _build_managed_content(meta, model, native_metadata)
     with open(path) as f:
         actual = f.read()
     if actual == expected:

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -106,6 +107,81 @@ class WorkflowProjectionTests(unittest.TestCase):
                     self.assertEqual(fm.get("disable-model-invocation"), True if name == "approve" else None)
                     if scope == "--project":
                         self.assertEqual(fm["model"], "sonnet")
+
+    def test_invalid_metadata_never_publishes_or_changes_global_targets(self):
+        for invalid in (None, "{", '{"schemaVersion": 1, "commands": {"approve": {"disable-model-invocation": false}}}', '{"schemaVersion": 1, "commands": {"approve": {"disable-model-invocation": true}, "wrap": {"unknown": true}}}'):
+            for layout in ("empty", "materialized", "symlink"):
+                with self.subTest(invalid=invalid, layout=layout), tempfile.TemporaryDirectory() as tmp:
+                    base = Path(tmp)
+                    source = base / "source"
+                    shutil.copytree(ROOT / "commands", source / "commands")
+                    metadata = source / "adapters/claude/entrypoints.json"
+                    metadata.parent.mkdir(parents=True)
+                    if invalid is not None:
+                        metadata.write_text(invalid)
+                    claude = base / "home/.claude"
+                    (claude / "build").mkdir(parents=True)
+                    (claude / "build/config.yaml").write_text("{}\n")
+                    target = claude / "commands"
+                    if layout == "symlink":
+                        target.symlink_to(source / "commands", target_is_directory=True)
+                    else:
+                        target.mkdir()
+                        if layout == "materialized":
+                            (target / "approve.md").write_text("---\nname: approve\ndisable-model-invocation: true\n---\nPersonalized safe command\n")
+                            (target / "custom.txt").write_text("unrelated bytes\n")
+                    before = {p.name: p.read_bytes() for p in target.iterdir()}
+                    env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
+                    result = subprocess.run([sys.executable, str(ROOT / "bin/build-config"), "sync", "--global"], cwd=base, env=env, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual({p.name: p.read_bytes() for p in target.iterdir()}, before)
+                    self.assertEqual(target.is_symlink(), layout == "symlink")
+                    if layout == "empty":
+                        self.assertFalse((target / "approve.md").exists())
+                    elif layout == "materialized":
+                        self.assertTrue(CONFIG["parse_frontmatter"]((target / "approve.md").read_text())[0]["disable-model-invocation"])
+
+    def test_symlink_materialization_publishes_only_projected_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            source = base / "source"
+            shutil.copytree(ROOT / "commands", source / "commands")
+            shutil.copytree(ROOT / "adapters/claude", source / "adapters/claude")
+            claude = base / "home/.claude"
+            (claude / "build").mkdir(parents=True)
+            (claude / "build/config.yaml").write_text("{}\n")
+            target = claude / "commands"
+            target.symlink_to(source / "commands", target_is_directory=True)
+            original_source = {p.name: p.read_bytes() for p in target.iterdir()}
+            env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
+            result = subprocess.run([sys.executable, str(ROOT / "bin/build-config"), "sync", "--global"], cwd=base, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(target.is_symlink())
+            self.assertTrue(CONFIG["parse_frontmatter"]((target / "approve.md").read_text())[0]["disable-model-invocation"])
+            self.assertEqual({p.name: p.read_bytes() for p in (source / "commands").iterdir()}, original_source)
+            self.assertEqual((target / "LEARNINGS.md").read_bytes(), original_source["LEARNINGS.md"])
+            self.assertEqual(sorted(p.name for p in claude.iterdir()), ["build", "commands"])
+
+    def test_project_metadata_failure_precedes_owned_file_deletion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            source = base / "source"
+            shutil.copytree(ROOT / "commands", source / "commands")
+            claude = base / "home/.claude"
+            (claude / "build").mkdir(parents=True)
+            (claude / "build/config.yaml").write_text("{}\n")
+            project = base / "project"
+            (project / ".build").mkdir(parents=True)
+            (project / ".build/config.yaml").write_text("{}\n")
+            target = project / ".claude/commands"
+            target.mkdir(parents=True)
+            approval = target / "approve.md"
+            approval.write_text("---\nname: approve\nmanaged: build-os\ndisable-model-invocation: true\n---\nSafe owned command\n")
+            before = approval.read_bytes()
+            env = {**os.environ, "HOME": str(base / "home"), "BUILD_OS_CLAUDE_HOME": str(claude), "BUILD_OS_REPO": str(source)}
+            result = subprocess.run([sys.executable, str(ROOT / "bin/build-config"), "sync", "--project"], cwd=project, env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(approval.read_bytes(), before)
 
     def test_context_bootstrap_preserves_project_rules_and_resolves_worker_paths(self):
         shared = (ROOT / "AGENTS.md").read_text()

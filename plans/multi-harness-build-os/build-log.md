@@ -45,3 +45,7 @@ Extended build-config with neutral roots/config, explicit adapter selectors, sco
 Quality gates: 58/58 unittest methods (34 baseline +24 Task3), 92/92 hook assertions (13 isolation, 8 plan, 37 settings, 34 worktree), 2/2 round-trip fixtures, Python compilation and whitespace passed. Scratch evidence: /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task3-gates-wsw7ec8x. No global install/config/activation. Task3 remains pending independent review; PRD is untouched.
 
 Reflection: production CLI fixtures cover shapes, precedence, selectors and conflicts; diagnostic parse failures must suppress effective selections consistently with the role command. Native catalog fixtures prove only resolver behavior and availability handling, not model execution.
+
+### Task3 independent review R1 correction
+
+First review requested iteration: project overrides bypassed malformed global mapping validation while diagnostics blocked or lost entries. Established 80 failing CLI matrix subcases before fixing. Both chains now validate all selected scopes before success; diagnostic entry handling preserves candidate/source/error and effective inherit for all roles. Final correction gates: 60/60 unittest methods, 92/92 hook assertions, 2/2 round-trip fixtures, compilation and whitespace passed. Logs: /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task3-r1-gates-sz7nwceu. No live changes or PRD completion stamp; independent re-review pending.

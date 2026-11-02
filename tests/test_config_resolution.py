@@ -329,6 +329,48 @@ runpy.run_path(sys.argv[0], run_name='__main__')
                 header = (target / "ship.md").read_text().split("---", 2)[1]
                 self.assertNotIn("model:", header)
 
+    def test_valid_project_override_cannot_bypass_malformed_global_scope(self):
+        for harness in (None, "codex"):
+            model = "sonnet" if harness is None else self.native_catalog(harness)
+            other = (self.neutral if harness is None else self.legacy) / "config.yaml"
+            other.unlink(missing_ok=True)
+            for section in ("roles", "skills", "task_models", "harnesses", "harness"):
+                for malformed in ("scalar", ["list"], None, True):
+                    for skill_default in (False, True):
+                        with self.subTest(harness=harness, section=section, malformed=malformed, skill_default=skill_default):
+                            project = {"roles": {"developer": model}}
+                            if skill_default:
+                                project["default_model"] = "inherit"
+                            bad = {section: malformed}
+                            if section == "harness":
+                                bad = {"harnesses": {harness or "claude": malformed}}
+                            elif harness and section != "harnesses":
+                                bad = {"harnesses": {harness: bad}}
+                            self.global_config(bad, legacy=harness is None)
+                            self.project_config({"harnesses": {harness: project}} if harness else project)
+                            selector = ("--harness", harness) if harness else ()
+                            self.role("role", "developer", *selector)
+                            report = json.loads(self.call("diagnose", *selector).stdout)
+                            self.assertTrue(report["selectionBlocked"])
+                            selection = report["selections"]["role:developer"]
+                            self.assertEqual(selection["configured"], model)
+                            self.assertEqual(selection["source"], f"project.harnesses.{harness}.roles.developer" if harness else "project.roles.developer")
+                            self.assertEqual(selection["effective"], "inherit")
+                            self.assertIn("mapping", selection["error"])
+                            self.assertEqual(len([key for key in report["selections"] if key.startswith("role:")]), 5)
+
+    def test_skill_override_and_explicit_inherit_still_validate_lower_scope(self):
+        for value in ("sonnet", "inherit"):
+            self.global_config({"roles": ["bad"]}, legacy=True)
+            self.project_config({"skills": {"ship": value}, "roles": {"developer": value}})
+            self.role("role", "developer")
+            self.call("show", "ship", rc=2)
+            report = json.loads(self.call("diagnose").stdout)
+            for key in ("skill:ship", "role:developer"):
+                self.assertEqual(report["selections"][key]["configured"], value)
+                self.assertEqual(report["selections"][key]["effective"], "inherit")
+                self.assertIn("global.roles", report["selections"][key]["error"])
+
     def test_legacy_self_test_roundtrip(self):
         self.assertIn("all fixtures round-trip byte-identical", self.call("self-test").stdout)
 

@@ -311,26 +311,52 @@ def config_layer(cfg, label):
     return cfg, label
 
 
+class ConfigResolutionError(ValueError):
+    """Invalid scope blocks dispatch while retaining diagnostic candidate data."""
+
+    def __init__(self, errors, value, source):
+        super().__init__("; ".join(errors))
+        self.value = value
+        self.source = source
+
+
+def selected_layers(global_cfg, project_cfg, scope="project"):
+    """Validate every selected mapping before walking either precedence chain."""
+    configs = [(project_cfg, "project"), (global_cfg, "global")] if scope == "project" else [(global_cfg, "global")]
+    layers, errors = [], []
+    for cfg, label in configs:
+        try:
+            layers.append(config_layer(cfg, label))
+        except ValueError as exc:
+            errors.append(str(exc))
+    return layers, errors
+
+
+def resolved_selection(value, source, errors):
+    if errors:
+        raise ConfigResolutionError(errors, value, source)
+    return value, source
+
+
 def resolve_model(name, bucket, global_cfg, project_cfg, scope):
     """Skill chain; key presence (including null/inherit) stops fallback."""
-    layers = [(project_cfg, "project"), (global_cfg, "global")] if scope == "project" else [(global_cfg, "global")]
+    layers, errors = selected_layers(global_cfg, project_cfg, scope)
     for cfg, label in layers:
-        cfg, label = config_layer(cfg, label)
         for section, key in (("skills", name), ("task_models", bucket), (None, "default_model")):
             mapping = cfg.get(section, {}) if section else cfg
             if key is not None and key in mapping:
-                return mapping[key], f"{label}.{section + '.' if section else ''}{key}"
-    return None, "(session model)"
+                return resolved_selection(mapping[key], f"{label}.{section + '.' if section else ''}{key}", errors)
+    return resolved_selection(None, "(session model)", errors)
 
 
 def resolve_role(name, global_cfg, project_cfg):
     """Roles never use skill defaults; explicit values stop fallback."""
-    for cfg, label in ((project_cfg, "project"), (global_cfg, "global")):
-        cfg, label = config_layer(cfg, label)
+    layers, errors = selected_layers(global_cfg, project_cfg)
+    for cfg, label in layers:
         roles = cfg.get("roles", {})
         if name in roles:
-            return roles[name], f"{label}.roles.{name}"
-    return None, None
+            return resolved_selection(roles[name], f"{label}.roles.{name}", errors)
+    return resolved_selection(None, None, errors)
 
 
 def native_models():
@@ -832,6 +858,22 @@ def guidance_report():
     return guidance, duplicates
 
 
+def diagnostic_selection(resolver, *args):
+    """Resolve one entry without losing other entries on malformed mappings."""
+    blocked = False
+    try:
+        value, source = resolver(*args)
+        error = model_error(value) if source and source != "(session model)" else None
+    except ConfigResolutionError as exc:
+        value, source, error = exc.value, exc.source, str(exc)
+        blocked = True
+    selection = {"configured": value, "source": source,
+                 "effective": "inherit" if error or value is None else value}
+    if error:
+        selection["error"] = error
+    return selection, blocked
+
+
 def cmd_diagnose():
     warnings = []
     report = {
@@ -869,24 +911,25 @@ def cmd_diagnose():
     selections = {}
     global_cfg, project_cfg = configs
     try:
-        for name, meta in read_skills(repo_root() / "commands").items():
-            value, source = resolve_model(name, meta["bucket"], global_cfg, project_cfg, "project")
-            error = model_error(value) if source != "(session model)" else None
-            selections[f"skill:{name}"] = {"configured": value, "source": source, "effective": "inherit" if error or value is None else value}
-            if error:
-                warnings.append(f"{source}: {error}")
-        for name in sorted(ROLES):
-            value, source = resolve_role(name, global_cfg, project_cfg)
-            error = model_error(value) if source else None
-            selections[f"role:{name}"] = {"configured": value, "source": source, "effective": "inherit" if error or value is None else value}
-            if error:
-                warnings.append(f"{source}: {error}")
+        skills = read_skills(repo_root() / "commands")
     except (OSError, ValueError, yaml.YAMLError) as exc:
-        selection_blocked = True
-        warnings.append(str(exc).splitlines()[0])
+        skills = {}
+        warnings.append(f"could not read skills: {str(exc).splitlines()[0]}")
+    for name, meta in skills.items():
+        selection, blocked = diagnostic_selection(resolve_model, name, meta["bucket"], global_cfg, project_cfg, "project")
+        selections[f"skill:{name}"] = selection
+        selection_blocked |= blocked
+    for name in sorted(ROLES):
+        selection, blocked = diagnostic_selection(resolve_role, name, global_cfg, project_cfg)
+        selections[f"role:{name}"] = selection
+        selection_blocked |= blocked
+    for selection in selections.values():
+        if selection.get("error"):
+            warnings.append(selection["error"])
     if conflicts or selection_blocked:
         for selection in selections.values():
             selection["effective"] = "inherit"
+            selection.setdefault("error", "invalid or conflicting personal configuration")
         warnings.append("invalid or conflicting personal configuration blocks selection until explicitly reconciled")
     report["selectionBlocked"] = bool(conflicts or selection_blocked)
     report["selections"] = selections
@@ -900,7 +943,7 @@ def cmd_diagnose():
         report["capabilities"] = {}
         report["shippingVerified"] = False
         warnings.append(f"adapter/surface capability evidence unavailable ({type(exc).__name__}); dependent operations require handoff")
-    report["warnings"] = warnings
+    report["warnings"] = list(dict.fromkeys(warnings))
     print(json.dumps(report, indent=2, default=str))
     return 0
 

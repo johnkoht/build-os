@@ -72,5 +72,5 @@ Read-only "scan every plan dir" commands (`/projects`) prescribe shell one-liner
 
 **What**: `/ship` finalizes before the user merge gate; declined or failed merges retain a finalized branch.
 **Why this matters**: Terminal-only preflight previously prevented safe resume and invited rerunning completed work.
-**Details**: Save `merge-boundary.json` after finalization; `bin/build-boundary inspect` checks commit ancestry and pending workspace evidence. Resume only wrap/gitboss and explicit user consent. Missing evidence is incomplete, never a reason to reset lifecycle status. The finalization commit precedes the boundary-record commit to avoid self-reference.
+**Details**: Save `merge-boundary.json` after finalization; `bin/build-boundary inspect` checks commit ancestry plus surviving branch/workspace drift before any completion claim. Unmerged or dirty boundary/log evidence remains merge-pending; source corrections require review and reconciliation. Resume only wrap/gitboss and explicit user consent. Missing evidence is incomplete, never a reason to reset lifecycle status. The finalization commit precedes the boundary-record commit to avoid self-reference.
 **Source**: multi-harness-build-os task-1, 2026-11-01.

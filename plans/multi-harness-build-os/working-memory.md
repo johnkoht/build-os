@@ -11,6 +11,7 @@
 ## Active Gotchas
 
 - [Task 1] Codex native custom-agent model can supersede spawn model; Task 6 must test actual conflict. Pi current official package namespace is @earendil-works/pi-coding-agent; verify/pin installed version in Task 7.
+- [Task 1 review iteration] Finalization ancestry alone is insufficient: reconcile surviving branch/workspace drift. Only this plan's boundary/log files count as evidence; outstanding evidence stays pending, source corrections are incomplete until reviewed. Inspect staged and unstaged changes separately to avoid cancellation.
 - [Task 1] Boundary metadata SHA is the finalization commit before the separate record/log commit. Mainline ancestry is local evidence; gitboss refreshes it. Never manufacture a missing legacy baseline or infer squash equivalence.
 
 - Do not modify real global installations or stage unrelated main-checkout changes.

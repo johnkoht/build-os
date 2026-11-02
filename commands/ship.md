@@ -67,7 +67,7 @@ Use the resolved home in this snippet even when the environment variable was ini
 
 - `merged` or `terminal`: **HALT** as genuinely terminal; no rebuilding or status reset. Gitboss must verify freshness of the explicit mainline ref before reporting mainline completion.
 - `merge-pending`: switch tool/worker context to the reported existing workspace, preserving its branch and `shipped` stamp. Resume **only** Phase 5.4 wrap and Phase 5.7 gitboss checks/explicit merge consent (refresh mainline, re-check diff/conflicts). Skip Phases 0–5.3 and the already-completed finalization stamp. Update the build log with the resumed harness and outcome.
-- `incomplete`: stop with the diagnostic; reconstruct missing legacy evidence explicitly, never infer merge from filenames or slug grep.
+- `incomplete`: stop with the diagnostic; reconstruct missing legacy evidence explicitly or review post-finalization source corrections and reconcile the saved boundary. Never infer merge from filenames or slug grep. Unmerged/dirty boundary and build-log evidence stays merge-pending and must be committed/rechecked before cleanup.
 
 Declined/failed merge retains the workspace, branch, finalized commit and boundary record. Do not perform Phase 6 cleanup until inclusion is confirmed. This is a saved workflow boundary, not a new lifecycle status or a user approval token.
 

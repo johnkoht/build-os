@@ -32,5 +32,12 @@ missing-pyyaml path is testable by overriding `builtins.__import__` to raise Imp
 
 **What**: `build-boundary` is a small stdlib-only diagnostic called by ship before merge/resume.
 **Why this matters**: Planning artifacts already exist on main before implementation, while model config dependencies may be unavailable. Neither plan presence nor optional YAML parsing should decide merge state.
-**Details**: Validate full commit IDs, base ancestry, finalized plan/PRD and explicit local mainline. Pending resumes require the recorded linked worktree and branch; confirmed ancestry remains terminal after workspace cleanup. The checker never fetches, writes, merges or authorizes. Squashed/rebased histories require explicit evidence reconciliation rather than guessed equivalence.
+**Details**: Validate full commit IDs, base ancestry, finalized plan/PRD and explicit local mainline. Reconcile the surviving branch tip and workspace before returning merged: finalization ancestry alone can hide later corrections. Staged, unstaged and untracked paths must be checked separately (staged and working changes can cancel in a HEAD-to-working-tree diff). Only the current plan's boundary/log files count as evidence, and outstanding evidence remains merge-pending. Confirmed inclusion remains terminal after legitimate cleanup when no surviving branch has unmerged work. The checker never fetches, writes, merges or authorizes. Squashed/rebased histories require explicit evidence reconciliation rather than guessed equivalence.
 **Source**: multi-harness-build-os task-1, 2026-11-01.
+
+## Do not return merged before checking surviving feature work
+
+**What**: Independent Task 1 review reproduced an early-return bug: merging the finalization SHA hid a later unmerged source correction or dirty workspace.
+**Why this matters**: A valid saved commit proves inclusion of that snapshot, not completion of subsequent work.
+**Details**: Five regression cases failed before the fix. Inspect surviving branch changes and index/worktree/untracked paths before terminal classification; evidence-only changes keep merge pending, while source corrections return incomplete for review. Never expand the two-file evidence allowance to whole plan directories.
+**Source**: multi-harness-build-os Task 1 independent-review iteration, 2026-11-01.

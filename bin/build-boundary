@@ -16,7 +16,7 @@ def git(repo, *args):
     result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
     if result.returncode:
         raise BoundaryError(f"Git check failed ({' '.join(args[:2])}); verify repository, refs and saved evidence")
-    return result.stdout.strip()
+    return result.stdout.rstrip("\n")
 
 
 def ancestor(repo, older, newer):
@@ -71,31 +71,74 @@ def validate_record(record, plan):
         raise BoundaryError("Feature branch cannot be its own mainline")
 
 
-def inspect(repo, plan, record):
-    validate_record(record, plan)
-    base, final, mainline = (record[k] for k in ("baseCommit", "finalizedCommit", "mainlineRef"))
-    for ref in (base, final, mainline):
-        git(repo, "rev-parse", "--verify", ref + "^{commit}")
-    if base == final or not ancestor(repo, base, final):
-        raise BoundaryError("Base must precede the finalized implementation")
-    finalized(repo, final, plan)
-    if ancestor(repo, final, mainline):
-        return {"state": "merged", "next": "terminal; do not rebuild or reset status", "mainlineCommit": git(repo, "rev-parse", mainline)}
-    workspace = Path(record["workspace"])
-    if not workspace.is_dir():
-        raise BoundaryError("Pending workspace missing; restore the recorded worktree before resume")
+def ref_exists(repo, ref):
+    result = subprocess.run(["git", "-C", str(repo), "show-ref", "--verify", "--quiet", ref], capture_output=True)
+    if result.returncode not in (0, 1):
+        raise BoundaryError("Cannot inspect the saved feature branch")
+    return result.returncode == 0
+
+
+def paths(repo, *args):
+    return set(filter(None, git(repo, *args).split("\0")))
+
+
+def validate_workspace(repo, workspace, branch, plan):
     common = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
     if git(workspace, "rev-parse", "--path-format=absolute", "--git-common-dir") != common:
         raise BoundaryError("Saved workspace belongs to a different repository")
     if git(workspace, "rev-parse", "--absolute-git-dir") == common:
         raise BoundaryError("Pending execution requires an isolated linked worktree")
-    if git(workspace, "symbolic-ref", "--short", "HEAD") != record["branch"]:
+    if git(workspace, "symbolic-ref", "--short", "HEAD") != branch:
         raise BoundaryError("Saved workspace branch changed; restore it before resume")
-    if not ancestor(repo, final, "refs/heads/" + record["branch"]):
-        raise BoundaryError("Saved branch no longer contains its finalized commit")
     if plan_status((workspace / plan / "plan.md").read_text()) != "shipped" or not completed((workspace / plan / "prd.json").read_text()):
         raise BoundaryError("Current finalized artifacts drifted; reconcile evidence without rebuilding")
-    return {"state": "merge-pending", "next": "resume wrap and gitboss checks; obtain explicit user merge consent", "workspace": str(workspace), "branch": record["branch"], "finalizedCommit": final, "rebuild": False, "mergeAuthorized": False}
+
+
+def reconcile_surviving_work(repo, plan, record, final_included):
+    """Return whether the branch and workspace are fully included and clean."""
+    branch = "refs/heads/" + record["branch"]
+    final, mainline = record["finalizedCommit"], record["mainlineRef"]
+    evidence = {f"{plan}/merge-boundary.json", f"{plan}/build-log.md"}
+    branch_present = ref_exists(repo, branch)
+    branch_included = final_included
+    if branch_present:
+        if not ancestor(repo, final, branch):
+            raise BoundaryError("Saved branch no longer contains its finalized commit")
+        branch_included = ancestor(repo, branch, mainline)
+        if not branch_included:
+            baseline = mainline if final_included else final
+            changed = paths(repo, "diff", "--name-only", "-z", "--no-renames", f"{baseline}...{branch}", "--")
+            if changed - evidence:
+                raise BoundaryError("Unmerged source changes after finalization; review corrections and reconcile finalization evidence before merge")
+    workspace = Path(record["workspace"])
+    if not workspace.is_dir():
+        if final_included and branch_included:
+            return True
+        raise BoundaryError("Pending workspace missing; restore the recorded worktree before resume")
+    validate_workspace(repo, workspace, record["branch"], plan)
+    dirty = paths(workspace, "diff", "--name-only", "-z", "--no-renames", "--")
+    dirty |= paths(workspace, "diff", "--cached", "--name-only", "-z", "--no-renames", "HEAD", "--")
+    dirty |= paths(workspace, "ls-files", "--others", "--exclude-standard", "-z")
+    if dirty - evidence:
+        raise BoundaryError("Dirty source changes after finalization; preserve and review corrections before reporting completion")
+    return branch_included and not dirty
+
+
+def inspect(repo, plan, record):
+    validate_record(record, plan)
+    base, final, mainline = (record[k] for k in ("baseCommit", "finalizedCommit", "mainlineRef"))
+    for ref in (mainline, "refs/heads/" + record["branch"]):
+        git(repo, "check-ref-format", ref)
+    for ref in (base, final, mainline):
+        git(repo, "rev-parse", "--verify", ref + "^{commit}")
+    if base == final or not ancestor(repo, base, final):
+        raise BoundaryError("Base must precede the finalized implementation")
+    finalized(repo, final, plan)
+    final_included = ancestor(repo, final, mainline)
+    reconciled = reconcile_surviving_work(repo, plan, record, final_included)
+    if final_included and reconciled:
+        return {"state": "merged", "next": "terminal; do not rebuild or reset status", "mainlineCommit": git(repo, "rev-parse", mainline)}
+    return {"state": "merge-pending", "next": "commit pending boundary/log evidence if needed; resume wrap and gitboss checks; obtain explicit user merge consent", "workspace": record["workspace"], "branch": record["branch"], "finalizedCommit": final, "rebuild": False, "mergeAuthorized": False}
 
 
 def capture(repo, plan, args):
@@ -132,6 +175,8 @@ def main():
         elif current in ("archived", "superseded"):
             result = {"state": "terminal", "next": "new work requires a new plan"}
         elif current != "shipped":
+            if (directory / "merge-boundary.json").exists():
+                raise BoundaryError("Finalized plan status drifted; reconcile boundary evidence without rebuilding")
             result = {"state": "not-finalized", "next": "use normal lifecycle preflight; this does not grant approval"}
         else:
             result = inspect(repo, plan, json.loads((directory / "merge-boundary.json").read_text()))

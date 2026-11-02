@@ -84,6 +84,80 @@ class BoundaryTests(unittest.TestCase):
         self.git(self.repo, "merge", "--no-ff", "feature/example", "-m", "merge")
         self.git(self.repo, "worktree", "remove", str(self.work))
         self.assertEqual(self.call("inspect", plan=self.repo / self.relative)["state"], "merged")
+        self.git(self.repo, "branch", "-d", "feature/example")
+        self.assertEqual(self.call("inspect", plan=self.repo / self.relative)["state"], "merged")
+
+    def test_unmerged_source_commit_after_finalization_blocks_completion(self):
+        self.git(self.repo, "merge", "--ff-only", self.final)
+        (self.work / "code").write_text("later correction\n")
+        self.git(self.work, "commit", "-am", "correct implementation")
+        result = self.call("inspect", rc=2)
+        self.assertEqual(result["state"], "incomplete")
+        self.assertIn("source", result["next"])
+
+    def test_dirty_source_after_finalization_blocks_completion(self):
+        self.git(self.repo, "merge", "--ff-only", self.final)
+        (self.work / "code").write_text("dirty correction\n")
+        self.assertEqual(self.call("inspect", rc=2)["state"], "incomplete")
+        self.git(self.work, "add", "code")
+        self.assertEqual(self.call("inspect", rc=2)["state"], "incomplete")
+        (self.work / "code").write_text("feature\n")
+        self.assertEqual(self.call("inspect", rc=2)["state"], "incomplete")
+        self.git(self.work, "restore", "--staged", "code")
+        self.git(self.work, "restore", "code")
+        (self.work / "new-source").write_text("untracked correction\n")
+        self.assertEqual(self.call("inspect", rc=2)["state"], "incomplete")
+
+    def test_unmerged_evidence_commit_keeps_merge_pending(self):
+        self.git(self.repo, "merge", "--ff-only", self.final)
+        (self.artifacts / "build-log.md").write_text("finalized; awaiting merge\n")
+        self.git(self.work, "add", ".")
+        self.git(self.work, "commit", "-m", "record boundary")
+        result = self.call("inspect")
+        self.assertEqual(result["state"], "merge-pending")
+        self.assertFalse(result["rebuild"])
+        self.assertFalse(result["mergeAuthorized"])
+
+    def test_complete_merge_with_surviving_workspace_is_terminal(self):
+        self.git(self.work, "add", ".")
+        self.git(self.work, "commit", "-m", "record boundary")
+        self.git(self.repo, "merge", "--ff-only", "feature/example")
+        self.assertEqual(self.call("inspect")["state"], "merged")
+
+    def test_merged_source_correction_then_unmerged_evidence_is_pending(self):
+        (self.work / "code").write_text("reviewed correction\n")
+        self.git(self.work, "commit", "-am", "reviewed implementation correction")
+        self.git(self.repo, "merge", "--ff-only", "feature/example")
+        self.git(self.work, "add", ".")
+        self.git(self.work, "commit", "-m", "record boundary")
+        self.assertEqual(self.call("inspect")["state"], "merge-pending")
+        self.git(self.repo, "merge", "--ff-only", "feature/example")
+        self.assertEqual(self.call("inspect")["state"], "merged")
+
+    def test_dirty_evidence_after_complete_merge_is_pending(self):
+        self.git(self.work, "add", ".")
+        self.git(self.work, "commit", "-m", "record boundary")
+        self.git(self.repo, "merge", "--ff-only", "feature/example")
+        (self.artifacts / "build-log.md").write_text("resumed session evidence\n")
+        self.assertEqual(self.call("inspect")["state"], "merge-pending")
+
+    def test_removed_workspace_with_unmerged_source_is_incomplete(self):
+        self.git(self.repo, "merge", "--ff-only", self.final)
+        (self.work / "code").write_text("later correction\n")
+        self.git(self.work, "add", ".")
+        self.git(self.work, "commit", "-m", "correction plus evidence")
+        (self.repo / self.relative / "merge-boundary.json").write_text(json.dumps(self.record))
+        self.git(self.repo, "worktree", "remove", str(self.work))
+        self.assertEqual(self.call("inspect", plan=self.repo / self.relative, rc=2)["state"], "incomplete")
+
+    def test_premerge_source_correction_requires_reconciliation(self):
+        (self.work / "code").write_text("later correction\n")
+        self.git(self.work, "commit", "-am", "correct implementation")
+        self.assertEqual(self.call("inspect", rc=2)["state"], "incomplete")
+
+    def test_finalized_plan_status_drift_does_not_rebuild(self):
+        (self.artifacts / "plan.md").write_text("---\nstatus: approved\n---\n")
+        self.assertEqual(self.call("inspect", rc=2)["state"], "incomplete")
 
     def test_plan_presence_is_not_merge_evidence(self):
         self.assertTrue((self.repo / self.relative / "plan.md").exists())

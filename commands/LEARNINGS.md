@@ -67,3 +67,10 @@ Read-only "scan every plan dir" commands (`/projects`) prescribe shell one-liner
 
 - **Bare unmatched glob aborts the loop.** `for d in plans/*/ plans/archive/*/` fails with `no matches found` in zsh the moment `plans/archive/` is absent — *before* any `[ -d "$d" ] || continue` guard runs (bash with nullglob-off would instead pass the literal string, which the guard catches; zsh does neither by default). Fix: enumerate with `find plans -mindepth 1 -maxdepth 1 -type d` (+ a second `find plans/archive … 2>/dev/null`) — no shell glob, missing dir skipped silently in any shell.
 - **`status` is a read-only special var in zsh** (`$status` == `$?`). `status=$(grep …)` dies with `read-only variable: status`. Never name a scan var `status` (or `path`, `argv`, `cdpath`, `fpath` — all zsh specials). Use `pstatus` etc.
+
+## A feature-branch shipped stamp is not proof of merge
+
+**What**: `/ship` finalizes before the user merge gate; declined or failed merges retain a finalized branch.
+**Why this matters**: Terminal-only preflight previously prevented safe resume and invited rerunning completed work.
+**Details**: Save `merge-boundary.json` after finalization; `bin/build-boundary inspect` checks commit ancestry and pending workspace evidence. Resume only wrap/gitboss and explicit user consent. Missing evidence is incomplete, never a reason to reset lifecycle status. The finalization commit precedes the boundary-record commit to avoid self-reference.
+**Source**: multi-harness-build-os task-1, 2026-11-01.

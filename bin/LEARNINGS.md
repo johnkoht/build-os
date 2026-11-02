@@ -27,3 +27,10 @@ real `~/.claude`). Gotcha: sync-dependent subcommands exit 4 ("run install.sh fi
 `<scratch>/claude/commands` exists — seed it as a symlink to `$REPO/commands` first. The
 missing-pyyaml path is testable by overriding `builtins.__import__` to raise ImportError for
 `yaml` only, then exec'ing the script source.
+
+## Merge boundaries use Git ancestry, not plan presence
+
+**What**: `build-boundary` is a small stdlib-only diagnostic called by ship before merge/resume.
+**Why this matters**: Planning artifacts already exist on main before implementation, while model config dependencies may be unavailable. Neither plan presence nor optional YAML parsing should decide merge state.
+**Details**: Validate full commit IDs, base ancestry, finalized plan/PRD and explicit local mainline. Pending resumes require the recorded linked worktree and branch; confirmed ancestry remains terminal after workspace cleanup. The checker never fetches, writes, merges or authorizes. Squashed/rebased histories require explicit evidence reconciliation rather than guessed equivalence.
+**Source**: multi-harness-build-os task-1, 2026-11-01.

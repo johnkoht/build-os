@@ -2,10 +2,16 @@
 
 ## Discovered Patterns
 
+- [Task 1] Contract/inventory: adapters/README.md and workflow-inventory.md own operation boundaries and all 14 workflows; runtime manifests separate six capabilities per surface, with no native shipping verification yet.
+- [Task 1] Merge boundary: ship finalization precedes merge consent; read-only bin/build-boundary captures/inspects saved evidence, preserving pending state and checking actual mainline ancestry.
+
 - Existing build-config role chain is distinct from skill defaults; preserve it.
 - Installed command bodies can be stale; canonical source plus provenance must drive sync.
 
 ## Active Gotchas
+
+- [Task 1] Codex native custom-agent model can supersede spawn model; Task 6 must test actual conflict. Pi current official package namespace is @earendil-works/pi-coding-agent; verify/pin installed version in Task 7.
+- [Task 1] Boundary metadata SHA is the finalization commit before the separate record/log commit. Mainline ancestry is local evidence; gitboss refreshes it. Never manufacture a missing legacy baseline or infer squash equivalence.
 
 - Do not modify real global installations or stage unrelated main-checkout changes.
 - Original main HEAD: 9bb1d00. Initial unrelated dirty-file hashes: /var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-ship-baseline-c1zk__je/unrelated-files.json.
@@ -15,7 +21,7 @@
 
 ## Shared Utilities Created
 
-None yet.
+- [Task 1] bin/build-boundary: stdlib-only capture/inspect CLI, production caller commands/ship.md. Installer Task 4 must include this bin helper in snapshots. No YAML dependency for lifecycle safety.
 
 ## Context Corrections
 

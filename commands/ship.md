@@ -44,13 +44,32 @@ Read plan frontmatter and detect invocation mode:
 - `status: idea/draft` → **HALT**: "Approve the plan first."
 - `status: planned/approved` → proceed
 - `status: in-progress` → proceed (resume path — the build-log detects where the prior run left off; the Phase 0 start stamp already fired, so leave status as-is)
-- `status: shipped/archived/superseded` → **HALT**: this plan is already finalized/terminal. A new change needs a new plan.
+- `status: archived/superseded` → **HALT**: terminal plan; new work needs a new plan.
+- `status: shipped` → run the merge-boundary preflight below. A finalized feature branch may still await merge; never reset its status or rebuild completed tasks.
 - **`/ship lite {slug}` detected** → set `lite=true`; bypass Phase 1.2 AND Phase 1.3 regardless of frontmatter flags
 - `has_pre_mortem: true` → skip Phase 1.2 (only checked when `lite=false`)
 - `has_review: true` → skip Phase 1.3 (only checked when `lite=false`)
 - `has_prd: true` → skip Phase 2.2
 
 **Lite detection**: inspect the invocation args. If the first arg is the literal keyword `lite`, set `lite=true` and treat the second arg as `{slug}`. The `lite` signal is a separate pre-flight condition — it is NOT a frontmatter flag and cannot be set by the model.
+
+---
+
+## Merge-boundary preflight (finalized plans only)
+
+Resolve `bin/build-boundary` from the active Build OS snapshot (`BUILD_OS_HOME`, default `~/.local/share/build-os`); while developing Build OS, use the explicit isolated source root. Run:
+
+```bash
+python3 "$BUILD_OS_HOME/bin/build-boundary" inspect --plan "plans/$slug"
+```
+
+Use the resolved home in this snippet even when the environment variable was initially unset. A missing helper or nonzero exit is **INCOMPLETE**, never permission to rebuild. The contract and metadata fields are defined in `adapters/README.md`.
+
+- `merged` or `terminal`: **HALT** as genuinely terminal; no rebuilding or status reset. Gitboss must verify freshness of the explicit mainline ref before reporting mainline completion.
+- `merge-pending`: switch tool/worker context to the reported existing workspace, preserving its branch and `shipped` stamp. Resume **only** Phase 5.4 wrap and Phase 5.7 gitboss checks/explicit merge consent (refresh mainline, re-check diff/conflicts). Skip Phases 0–5.3 and the already-completed finalization stamp. Update the build log with the resumed harness and outcome.
+- `incomplete`: stop with the diagnostic; reconstruct missing legacy evidence explicitly, never infer merge from filenames or slug grep.
+
+Declined/failed merge retains the workspace, branch, finalized commit and boundary record. Do not perform Phase 6 cleanup until inclusion is confirmed. This is a saved workflow boundary, not a new lifecycle status or a user approval token.
 
 ---
 
@@ -210,6 +229,14 @@ Stamp the finalized state ON the worktree branch so the merge carries it to main
 
 This runs AFTER 5.4 (`/wrap` sees the correct `in-progress`) and BEFORE the 5.7 merge gate. Placing it at a phase that always executes on the happy path keeps the stamp off any skippable/resume branch.
 
+**Persist the merge boundary before asking for merge.** After the finalization commit, run the resolved helper:
+
+```bash
+python3 "$BUILD_OS_HOME/bin/build-boundary" capture --plan "plans/$slug" --base "$worktree_base_commit" --mainline "$mainline_ref" --harness "$active_harness"
+```
+
+`worktree_base_commit` is the intended committed HEAD recorded at Phase 3; `mainline_ref` is the explicit local target ref (for example `refs/heads/main`), never the feature branch; `active_harness` is `claude`, `codex`, or `pi`. Save JSON only after exit 0 to `plans/{slug}/merge-boundary.json`; do not replace valid evidence with failed output. Append its workspace/branch/base/finalized commit/mainline/harness to build-log and commit the record plus log. The finalization SHA intentionally precedes this evidence commit. Then continue to the merge consent gate. `capture` only diagnoses and emits metadata; it neither writes files nor grants consent.
+
 ### 5.6 Ship Report
 ```markdown
 # Ship Complete: {slug}
@@ -229,7 +256,7 @@ Dispatch gitboss for: pre-merge checks → diff review → builder prompt → me
 
 ## Phase 6: Cleanup
 
-Use the native `ExitWorktree` tool to remove the worktree and its branch:
+Only after confirmed mainline inclusion (not a shipped stamp or declined/failed merge), use the native `ExitWorktree` tool to remove the worktree and its branch:
 
 ```
 ExitWorktree(action: "remove")

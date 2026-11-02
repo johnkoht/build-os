@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "harness": "claude",
+  "observedVersion": "2.1.309",
+  "evidenceDate": "2026-11-01",
+  "surfaces": {
+    "cli": {
+      "capabilities": {
+        "discovery": {
+          "state": "procedural",
+          "evidence": "Legacy slash-command source exists; native smoke pending Task 5."
+        },
+        "independent_review": {
+          "state": "procedural",
+          "evidence": "Agent dispatch instructions exist; separate runtime review pending."
+        },
+        "model_overrides": {
+          "state": "procedural",
+          "evidence": "Legacy aliases resolve; actual dispatch selection unverified."
+        },
+        "workspace": {
+          "state": "procedural",
+          "evidence": "EnterWorktree/baseRef instructions exist; native base/cwd smoke pending."
+        },
+        "user_intent": {
+          "state": "procedural",
+          "evidence": "User-only command metadata exists; actual invocation restriction unverified."
+        },
+        "tool_interception": {
+          "state": "procedural",
+          "evidence": "Legacy PreToolUse transport exists; native event coverage unverified."
+        }
+      },
+      "shippingVerified": false
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "harness": "pi",
+  "observedVersion": null,
+  "evidenceDate": "2026-11-01",
+  "surfaces": {
+    "interactive": {
+      "capabilities": {
+        "discovery": {
+          "state": "experimental",
+          "evidence": "Official skills/templates documented; Pi absent on PATH."
+        },
+        "independent_review": {
+          "state": "experimental",
+          "evidence": "No built-in subagents; minimal separate-session bridge not implemented."
+        },
+        "model_overrides": {
+          "state": "experimental",
+          "evidence": "Native provider/model selection documented; runtime absent."
+        },
+        "workspace": {
+          "state": "experimental",
+          "evidence": "Subprocess cwd binding not implemented or verified."
+        },
+        "user_intent": {
+          "state": "experimental",
+          "evidence": "Extension interaction documented; user-origin approval binding not verified."
+        },
+        "tool_interception": {
+          "state": "experimental",
+          "evidence": "Extension tool_call documented; native trust/event smoke absent."
+        }
+      },
+      "shippingVerified": false
+    },
+    "print": {
+      "capabilities": {
+        "discovery": {
+          "state": "experimental",
+          "evidence": "Official skills/templates documented; Pi absent on PATH."
+        },
+        "independent_review": {
+          "state": "experimental",
+          "evidence": "No built-in subagents; minimal separate-session bridge not implemented."
+        },
+        "model_overrides": {
+          "state": "experimental",
+          "evidence": "Native provider/model selection documented; runtime absent."
+        },
+        "workspace": {
+          "state": "experimental",
+          "evidence": "Subprocess cwd binding not implemented or verified."
+        },
+        "user_intent": {
+          "state": "experimental",
+          "evidence": "Extension interaction documented; user-origin approval binding not verified."
+        },
+        "tool_interception": {
+          "state": "experimental",
+          "evidence": "Extension tool_call documented; native trust/event smoke absent."
+        }
+      },
+      "shippingVerified": false
+    }
+  }
+}

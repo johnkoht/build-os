@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "harness": "pi",
-  "observedVersion": null,
-  "evidenceDate": "2026-11-01",
+  "observedVersion": "1.5.0",
+  "evidenceDate": "2026-11-03",
   "surfaces": {
     "interactive": {
       "capabilities": {

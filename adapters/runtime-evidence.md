@@ -1,4 +1,8 @@
-# Runtime evidence baseline
+# Runtime evidence
+
+Current source checkpoint (2026-11-03): Claude2.1.309 CLI print and Codex CLI0.166.0 have independently accepted bounded native scenarios; Pi1.5.0 source is independently approved with scratch initialization/TUI-decline/public-tool cleanup evidence, but mandatory authenticated roles/positive approval/model-origin policy remain INCOMPLETE after invalid_grant. Native Claude→Codex→Pi saved-boundary handoff is also INCOMPLETE. No Task8 auth retry or paid repetition occurred; capability flags and [README support matrix](../README.md#runtime-evidence-and-limits) retain surface limits and shippingVerified:false. Task7's initial real-HOME help provisioned configured packages; complete prior mutation/settings state remains unknown, with no speculative cleanup. Historical baseline/prerequisite observations below retain their dates and are superseded only within the later executed scopes.
+
+## Runtime evidence baseline
 
 Observed 2026-11-01 in the isolated Build OS worktree: `codex --version` → `codex-cli 0.166.0`; `claude --version` → `2.1.309 (Claude Code)`; `command -v pi` → no executable. `codex --help` exposes exec/review and explicit working-directory/model options. These are binary/help observations only, not authentication, skill discovery, dispatch, guard or model execution tests. No global settings were changed. No native workflow smoke is claimed in Task 1.
 

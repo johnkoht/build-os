@@ -10,7 +10,7 @@ The default `json.dump(..., ensure_ascii=True)` re-escapes every non-ASCII chara
 
 **What**: Task4 regenerates bodies from commands/, with last-generated digests rather than installed-body reuse or managed-marker adoption.
 **Why this matters**: Source updates must propagate without erasing personalized commands. A filename, marker or known link target does not establish an untouched generated baseline.
-**Details**: Unknown/edited targets conflict before writes; legacy links and generated child files require a trusted prior manifest. Preserve those originals and reconcile explicitly, never delete an unknown target to make sync succeed. Shared Codex/Pi skills require explicit harness selection and remain runtime-unverified. Automatic scaffold/bootstrap creates missing files; cleanup/retrofit retain explicit proposal/review/approval and zero-information-loss maintenance scope. Shared starters live only in templates/project-agents.md.
+**Details**: Unknown/edited targets conflict before writes; legacy links and generated child files require a trusted prior manifest. Preserve those originals and reconcile explicitly, never delete an unknown target to make sync succeed. Shared Codex/Pi skills require explicit harness selection; accepted Codex CLI evidence is bounded, while Pi remains experimental with mandatory authenticated acceptance incomplete. Automatic scaffold/bootstrap creates missing files; cleanup/retrofit retain explicit proposal/review/approval and zero-information-loss maintenance scope. Shared starters live only in templates/project-agents.md.
 **Source**: multi-harness-build-os Task4, 2026-11-01.
 
 ## /wrap runs BEFORE the /ship finalize stamp — `in-progress` is correct at wrap time
@@ -47,7 +47,7 @@ a later stage's output.
 **What**: The historical assertion that inline Claude commands always ignore `model:` is superseded by the current [skills reference](https://code.claude.com/docs/en/skills), checked 2026-11-01: model frontmatter is documented to override the current turn, subject to native model policy, then restore the session selection on the next prompt. This documentation is not an observed execution result for installed Claude 2.1.309; Task5 native smoke was blocked by the account usage limit.
 **Why this matters**: Neither a generated header nor an old cost-control anecdote proves which model ran. Keep configured selection separate from native telemetry.
 **Details**: Preserve the deliberate projects mechanical worker selection in the Claude adapter (explicit Explore/haiku at dispatch). Keep the interactive cleanup parent inline so it can propose changes and wait for the builder. Do not add context: fork to that mixed interactive workflow. Build-pipeline roles still resolve their separate configured chain at the actual dispatch boundary; projects workers do not consume role defaults. Runtime identity and effective override behavior require a successful bounded native scenario.
-**Source**: multi-harness-build-os Task5 documentation audit, 2026-11-01; supersedes the earlier inline-frontmatter claim.
+**Source**: multi-harness-build-os Task5 documentation audit, 2026-11-01; supersedes the earlier inline-frontmatter claim. November2 native print acceptance supersedes the historical quota blocker for bounded child-role scenarios; inline-frontmatter execution itself remains unverified (see Task5 evidence).
 
 ## Scan-style commands: two zsh traps in prescribed shell snippets
 

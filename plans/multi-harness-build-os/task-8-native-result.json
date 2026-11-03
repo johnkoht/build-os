@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-03",
+  "harness": "claude",
+  "runtimeVersion": "2.1.309",
+  "surface": "cli-print-project-discovery",
+  "scenarioCount": 1,
+  "scenario": "legacy-source-upgraded-bridge",
+  "exitCode": 0,
+  "nativeResultError": false,
+  "costUsd": 0.00504512,
+  "nativeModels": [
+    "claude-haiku-5-5"
+  ],
+  "readinessRepeated": false,
+  "rawLogSha256": "80271ab08cd3a6e816c427b401bbdb2397742253fb231393a691057549339182",
+  "checks": {
+    "automaticInstructionPathsScratchOnly": true,
+    "projectLoadedExactSourceLinkedBridge": true,
+    "nativeBashReadCoreRuntimeAdapterAndSyntheticPreference": true,
+    "actualSourceLinkedCliVerifierPassed": true,
+    "legacyConfigAndPreferenceAuthorityRetained": true,
+    "roleHaikuAndPlanSonnet": true,
+    "neutralCoreAndConfigAbsent": true,
+    "homeSourceProjectTreesPreserved": true,
+    "mcpEmptyAndPluginsBuiltinOnly": true,
+    "noChildrenOrSourceAction": true
+  },
+  "discovery": "Fourteen old materialized workflow commands plus the old incidental LEARNINGS command were project-discovered; native builtins remain. No personal john-voice skill or user plugin/MCP appeared.",
+  "limitations": [
+    "Project discovery exposes the exact source-upgraded global bridge; real global bootstrap discovery not tested.",
+    "Native used Bash cat/readlink/find to read scratch context; no Read tool event is claimed.",
+    "Owning native HOME/auth retained using accepted Task5 route; product diagnostic subprocess HOME explicitly scratch. Ordinary native-owned logs/auth bookkeeping allowed.",
+    "No Pi auth retry or native cross-harness saved-boundary workflow evidence; those mandatory ACs remain INCOMPLETE."
+  ]
+}

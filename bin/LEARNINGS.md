@@ -124,3 +124,10 @@ missing-pyyaml path is testable by overriding `builtins.__import__` to raise Imp
 **Why this matters**: A valid owned shared global file does not make authored native duplicates safe; the Task6 complete-scan invariant applies to Pi too.
 **Details**: Shared approve uses portable disable-model-invocation metadata; Codex keeps its separate native policy sidecar. No automatic Pi extension wrapper is generated: the thin extension is part of the validated core snapshot and explicitly loaded with -e. Consequently no new discoverable retirement family bypasses the accepted can_retire/require_retirement/exact-origin/scoped-retirement guard. Unknown Pi native skills conflict without adoption/deletion. Preserve explicit remove/rollback and Claude restoration semantics.
 **Source**: Task7 production installer fixtures, 2026-11-03.
+
+## Source-linked legacy upgrades happen before installer migration
+
+**What**: Old tracked9bb1d00 installs materialized commands while support and CLI remain linked to source; upgrading source therefore immediately exposes new bootstrap/helper behavior.
+**Why this matters**: A separate post-merge installer decision alone cannot isolate legacy sessions from the merge.
+**Details**: Actual old installer/generator fixtures upgrade only tracked source and preserve personal bytes/modes. core_home permits only Claude's known build symlink when the default neutral core is absent, with no explicit root; validate build basename/runtime/adapter context. Explicit roots, existing/broken neutral roots and Codex/Pi never fall back. Legacy personal authority remains no-selector; neutral selection never silently adopts it. Unknown materialized outputs still conflict without writes; only genuinely prior captured generated descriptors authorize sync. The installed modern launcher preserves its interpreter, while old source-linked CLI continues its existing PATH-python contract. Bootstrap, global bridge and scaffold must describe the same rule.
+**Source**: multi-harness-build-os Task8,2026-11-03.

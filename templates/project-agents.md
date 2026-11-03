@@ -10,7 +10,9 @@
 
 Resolve `BUILD_OS_HOME` (default `$HOME/.local/share/build-os`) and read `$BUILD_OS_HOME/build/runtime.md` for adapter selection and config-path defaults.
 
-**At the start of development work, read `$BUILD_OS_HOME/build/AGENTS.md`** (operating instructions, skills index, agent roles, memory protocol) and `$BUILD_OS_CONFIG_HOME/collaboration.md` (how to work with this builder).
+For legacy Claude only, if no explicit root was supplied and that default is absent (not a broken symlink), resolve the existing `$HOME/.claude/build` symlink (or `BUILD_OS_CLAUDE_HOME/build`). Its target must be named `build`, contain `runtime.md`, and have `adapters/claude/README.md` in its parent; use that parent as the core. Retain compatibility `memory/collaboration.md` and no-selector build-config calls until personal migration. Never guess another checkout or apply this fallback to Codex/Pi. Missing required core stops development.
+
+**At the start of development work, read `$BUILD_OS_HOME/build/AGENTS.md`** (operating instructions, skills index, agent roles, memory protocol) and the selected personal preference file (how to work with this builder): `$BUILD_OS_CONFIG_HOME/collaboration.md` after migration, or the known legacy Claude compatibility path's `memory/collaboration.md` before migration.
 
 `memory/MEMORY.md` is the project's **index** — one line per entry (date · slug · link · one clause). Open the linked `entries/*.md` for detail.
 

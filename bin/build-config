@@ -109,7 +109,19 @@ def resolved_path(variable, default):
 
 
 def core_home() -> Path:
-    return resolved_path("BUILD_OS_HOME", Path.home() / ".local/share/build-os")
+    default = Path.home() / ".local/share/build-os"
+    core = resolved_path("BUILD_OS_HOME", default)
+    # A legacy install links build/ and this CLI to source. A source upgrade
+    # precedes installer migration, so only Claude may use that known link.
+    # Explicit roots (including broken ones) and existing neutral roots win.
+    if HARNESS == "claude" and "BUILD_OS_HOME" not in os.environ and not default.exists() and not default.is_symlink():
+        legacy = claude_home() / "build"
+        if legacy.is_symlink():
+            support = legacy.resolve()
+            source = support.parent
+            if support.name == "build" and (support / "runtime.md").is_file() and (source / "adapters/claude/README.md").is_file():
+                return source
+    return core
 
 
 def config_home() -> Path:

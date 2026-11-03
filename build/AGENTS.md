@@ -1,8 +1,8 @@
 # Build OS — Agent Operating Instructions
 
-> System awareness for build mode agents. Resolve `BUILD_OS_HOME` to an absolute root (default `$HOME/.local/share/build-os`), then read `$BUILD_OS_HOME/build/runtime.md` for personal-path defaults and explicit adapter selection.
+> System awareness for build mode agents. Resolve `BUILD_OS_HOME` to an absolute root (default `$HOME/.local/share/build-os`), then read `$BUILD_OS_HOME/build/runtime.md` for personal-path defaults and explicit adapter selection. For legacy Claude only, if no explicit root was supplied and the neutral root is absent (not a broken symlink), resolve the existing `$HOME/.claude/build` symlink (or `BUILD_OS_CLAUDE_HOME/build`); its target must be `build/` containing `runtime.md`, with `adapters/claude/README.md` in its parent. Use that parent as the core for this session. Never guess another checkout. Until personal migration, read collaboration at that compatibility path's `memory/collaboration.md` and retain no-selector `build-config role` for legacy configuration.
 > For coding standards and quality gates, see `$BUILD_OS_HOME/build/standards/build-standards.md`.
-> For personal preferences and corrections, see `$BUILD_OS_CONFIG_HOME/collaboration.md`.
+> For personal preferences and corrections, see `$BUILD_OS_CONFIG_HOME/collaboration.md` (legacy Claude uses the compatibility preference location above until migration).
 
 ---
 
@@ -56,8 +56,8 @@
 |cleanup:{triggers:"/cleanup, clean up my context/memory, compact MEMORY.md, my CLAUDE.md is bloated, groom the project",does:"Groom a project's own context files — compact a bloated MEMORY.md index, relocate reference material out of always-load project guidance, prune stale LEARNINGS/PROFILEs. Audits → shows diffs → applies on approval. Zero information loss."}
 
 [Memory]|entry:memory/MEMORY.md (project-local)
-|personal:$BUILD_OS_CONFIG_HOME/collaboration.md (cross-project preferences)
-|before_work:scan memory/MEMORY.md + $BUILD_OS_CONFIG_HOME/collaboration.md
+|personal:$BUILD_OS_CONFIG_HOME/collaboration.md after migration; legacy Claude uses the known compatibility path's memory/collaboration.md until migration (cross-project preferences)
+|before_work:scan memory/MEMORY.md + the selected personal preference file above
 |after_work:add entry to memory/entries/, update index
 |index_hygiene:MEMORY.md is an INDEX — one line per entry (date · slug · link · one clause + any load-bearing status). Detail lives in the linked entries/*.md, NEVER inline in the index. If it drifts to multi-line paragraphs, run /cleanup.
 |learnings:LEARNINGS.md = component-local gotchas/invariants; create in any directory where recurring patterns emerge

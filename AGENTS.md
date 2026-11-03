@@ -32,7 +32,7 @@ You are a skilled product builder. Your default mode is autonomous execution wit
 
 ## Memory
 
-- Before starting work: scan `memory/MEMORY.md` and `$BUILD_OS_CONFIG_HOME/collaboration.md`; preserve and read project-local `memory/collaboration.md` too if present
+- Before starting work: scan `memory/MEMORY.md` and the selected personal preference file: `$BUILD_OS_CONFIG_HOME/collaboration.md` after migration, or the known legacy Claude compatibility path's `memory/collaboration.md` before migration (see `build/AGENTS.md` bootstrap); preserve and read project-local `memory/collaboration.md` too if present
 - After significant work: add entry to `memory/entries/`, update index
 - `memory/MEMORY.md` is an **index** — one line per entry (date · slug · link · one clause). Detail goes in the linked `entries/*.md`, never inline in the index. Run `/cleanup` if it drifts.
-- Personal preferences live in `$BUILD_OS_CONFIG_HOME/collaboration.md`
+- Personal preferences live in the selected personal file above; legacy Claude retains its existing authority until explicit migration

@@ -78,6 +78,28 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(self.call("inspect")["state"], "merge-pending")
         self.git(self.repo, "merge", "--abort")
 
+    def test_saved_boundary_handoff_preserves_one_plan_memory_and_original_provenance(self):
+        memory = self.work / 'memory/MEMORY.md'
+        memory.parent.mkdir()
+        memory.write_text('# One project memory\n')
+        working = self.artifacts / 'working-memory.md'
+        working.write_text('Saved boundary; completed tasks must not rerun.\n')
+        # Save the shared artifacts in the fixture finalization, then capture
+        # once. Later harnesses inspect the same record rather than relabel it.
+        self.git(self.work, 'add', '.')
+        self.git(self.work, 'commit', '-m', 'save shared boundary artifacts')
+        self.record = self.call('capture', '--base', self.base, '--mainline', 'refs/heads/main', '--harness', 'claude')
+        self.save()
+        before = {p: p.read_bytes() for p in (memory, working, self.artifacts / 'plan.md', self.artifacts / 'prd.json', self.artifacts / 'merge-boundary.json')}
+        for harness in ('claude', 'codex', 'pi'):
+            # The shared checker has no harness selector: provenance is immutable.
+            result = self.call('inspect')
+            self.assertEqual(result['state'], 'merge-pending')
+            self.assertFalse(result['rebuild'])
+            self.assertFalse(result['mergeAuthorized'])
+            self.assertEqual({p: p.read_bytes() for p in before}, before)
+        self.assertEqual(json.loads((self.artifacts / 'merge-boundary.json').read_text())['harness'], 'claude')
+
     def test_confirmed_inclusion_is_terminal_even_after_worktree_removed(self):
         self.git(self.work, "add", ".")
         self.git(self.work, "commit", "-m", "record boundary")

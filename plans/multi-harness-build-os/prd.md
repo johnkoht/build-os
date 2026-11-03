@@ -153,6 +153,8 @@ Run combined conformance, audit production callers and final docs, record accura
 
 **Dependencies:** task-5, task-7. Task5 is independently complete; final completion still requires accepted Pi evidence and combined conformance. **Pre-mortem risks:** 1, 2, 3, 4, 5, 6, 7, 8.
 
+**Current status (November3):** SOURCE independently APPROVED at `3d023f7` on first review; overall in-progress/passes false. Final authenticated Pi and native cross-harness evidence remain mandatory. Six of eight tasks are complete; no finalize, wrap-ready or merge claim.
+
 **Acceptance criteria:**
 
 - Automated config/generation/policy/installer tests and existing quality gates pass; fixtures cover all review refinements and run production entrypoints, not copied implementation logic.

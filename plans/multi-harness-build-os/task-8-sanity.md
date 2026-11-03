@@ -1,0 +1,19 @@
+## Sanity Check: Task 8 — Conformance, documentation and activation handoff
+
+**Verdict: APPROVED**
+
+Reviewed the entire task-8-prompt.md, current PRD Markdown/JSON, Task7 review/evidence, working memory, runtime/installation guidance and applicable component LEARNINGS. Reviewer Layers1–3 and personal collaboration context remain loaded; no expertise profiles exist. Current tracking6122b51 records Task7 SOURCE APPROVED at74c019f with overall native acceptance still incomplete. Six of eight tasks are complete.
+
+The prompt clearly authorizes independent source/docs/legacy-upgrade conformance after reviewed Pi foundations while preserving final dependencies Task5+Task7 and all original ACs. Missing native auth does not block useful independent implementation and does not permit final Task8 acceptance, all-complete marking, finalize/shipped state or merge. No paid repetition, auth retry before confirmed user refresh, secret access, live activation or real global mutation is authorized. Scratch fixture, unauthenticated native initialization/public-tool checks and authenticated workflow results remain distinct evidence scopes. The help-startup incident retains its unknown prior mutation/settings qualification.
+
+The source-upgrade-before-installer-migration regression is concrete and necessary: disposable old materialized/native command bodies plus source-linked build support/CLI, missing neutral core/config, then upgrade only the source files without invoking installer. Actual legacy Claude bootstrap/role/show/sync/project/scaffold entrypoints must remain usable with personal files preserved, or a concrete reviewed safe cutover must prevent pre-migration merge breakage. The read list includes bootstrap/default-runtime demand, compatibility binding, helpers, installed interpreter and scaffold paths so this cannot be reduced to a helper-only test. The narrow explicit legacy-Claude compatibility/source link fallback is authorized; arbitrary source guessing and inferred harness selection remain prohibited. Preserve before/after evidence and production-entrypoint coverage.
+
+Combined conformance is bounded to existing config/generation/policy/installation/boundary/runtime interfaces, preservation matrices, exact caller auditing and accurate docs/memory. No new platform or duplicated workflow engine is requested. Shared-boundary Claude→Codex→Pi automated fixtures may proceed, but file-only simulations cannot be called real native handoff evidence. Existing accepted native Task5/6 scenarios need no repetition absent a new relevant concern. Task7 authenticated worker/reviewer, accepted canonical approval and model-origin policy gaps remain explicit.
+
+Activation/rollback instructions must name exact source/targets/roots, preview first, preserve later edits and unknown files, and stay unexecuted against live installation. Root retains independent final review, wrap, unrelated dirty-main preservation verification and fresh concrete merge consent. Current required baseline is128 tests,92 hook assertions,two round-trip fixtures,five actual Python3.9 checks and applicable native TypeScript checks; implementation adds meaningful source-upgrade regressions and runs final combined gates after source changes.
+
+No refinement blocker found. This approval covers Task8 prework readiness only, not final dependency satisfaction or an implementation/native acceptance claim. Only this sanity artifact was written; no production source, native/auth process, live config, commit or PRD status was changed. No full suite was repeated for this prework review.
+
+**Model:** Explicitly configured gpt-6.1-sol per reviewer dispatch; independent runtime identity telemetry unavailable.
+
+**Signals:** REUSE; NOTHING_NOVEL; OTHER (independent implementation authorized; mandatory native/final gates retained).

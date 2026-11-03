@@ -243,7 +243,7 @@
       "attemptCount": 2,
       "commitSha": "74c019f1efcd8e587a61b47dce96af75565c4487",
       "sourceReview": "APPROVED; authenticated native evidence remains incomplete",
-      "verificationPrerequisite": "User refresh of Pi Anthropic login; no retry until confirmation"
+      "verificationPrerequisite": "User-confirmed native login in the isolated scratch Pi profile; no retry until confirmation. A refreshed ordinary profile alone is not isolated production CLI proof."
     },
     {
       "id": "task-8",
@@ -282,9 +282,12 @@
         "task-5",
         "task-7"
       ],
-      "status": "pending",
+      "status": "in-progress",
       "passes": false,
-      "attemptCount": 0
+      "attemptCount": 1,
+      "commitSha": "3d023f78047c6295ffc839ae5bc1410d11a3ce02",
+      "sourceReview": "APPROVED; final Task7 and native cross-harness evidence remain incomplete",
+      "verificationPrerequisite": "Authenticated isolated Pi production CLI/bridge evidence and native saved-boundary Claude→Codex→Pi handoff"
     }
   ],
   "metadata": {

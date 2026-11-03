@@ -8,7 +8,7 @@ Project-local memory for the build-os meta-system. Cross-project preferences liv
 
 - [2026-11-02] [claude-native-smoke](entries/2026-11-02_claude-native-smoke.md) — fourteen bounded print scenarios independently accepted for Task5; TUI/full shipping remain unverified
 
-- [2026-11-01] [multi-harness-build-os](entries/2026-11-01_multi-harness-build-os-learnings.md) — 6/8 accepted; Pi source approved/native incomplete; Task8 conformance under independent review
+- [2026-11-01] [multi-harness-build-os](entries/2026-11-01_multi-harness-build-os-learnings.md) — 6/8 accepted; Pi source approved/native incomplete; Task8 source approved; final native handoff pending
 
 - [2026-11-01] [claude-binding-partial](entries/2026-11-01_claude-binding-partial.md) — historical hook correction/usage-limit checkpoint; superseded by November2 native print acceptance
 

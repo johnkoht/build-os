@@ -1,6 +1,6 @@
 # Task8 source conformance and activation handoff
 
-**Status: source implementation prepared for independent review; overall Task8 INCOMPLETE.** Tasks1–6 are independently accepted. Task7 SOURCE is approved at74c019f, but authenticated Pi worker/reviewer, accepted canonical approval and model-origin policy remain mandatory INCOMPLETE after owning Anthropic invalid_grant/zero usage. Native Claude→Codex→Pi saved-boundary workflow handoff also remains INCOMPLETE. No native Pi retry, login, secret copying, PRD completion, shipped/finalize stamp, merge, push or live activation occurred in Task8. Root owns independent source review and final native acceptance/wrap/merge consent.
+**Status: SOURCE independently APPROVED at `3d023f7`; overall Task8 INCOMPLETE.** Tasks1–6 are independently accepted. Task7 SOURCE is approved at74c019f, but authenticated Pi worker/reviewer, accepted canonical approval and model-origin policy remain mandatory INCOMPLETE after owning Anthropic invalid_grant/zero usage. Native Claude→Codex→Pi saved-boundary workflow handoff also remains INCOMPLETE. No native Pi retry, login, secret copying, PRD completion, shipped/finalize stamp, merge, push or live activation occurred in Task8. Root owns independent source review and final native acceptance/wrap/merge consent.
 
 ## Source and legacy regression
 
@@ -59,3 +59,7 @@ Sanitized durable result: task-8-native-result.json. Exact driver, command, prom
 Full Task7/Task8 acceptance requires authenticated Pi distinct worker/reviewer task/workspace/report, positive exact-plan canonical approval, actual model-origin policy evidence, and native saved-boundary Claude→Codex→Pi workflow handoff preserving one plan/memory and merge-pending semantics. Existing private API readiness/init/public-tool shutdown and fixture role/report/cancellation checks never substitute. User auth refresh is not confirmed; no Pi retry occurred. Codex App, Claude TUI/App/full ship/ExitWorktree/global discovery, native custom-file model precedence, Pi broad parity and full shipping remain outside support claims. Task7's initial real-HOME startup package provisioning and unknown complete prior mutation/settings state remain disclosed; no speculative cleanup.
 
 **Model:** Explicitly configured gpt-6.1-sol per developer dispatch; independent runtime identity telemetry unavailable. Native Claude scenario uses its separately authorized product-test model. **Signals:** REUSE (existing resolver, old production installer/generator, transaction/test infrastructure and boundary checker); NEW_PATTERN (source-upgrade-before-installer regression); OTHER (source-ready versus full-native-ready split).
+
+## Independent source acceptance
+
+Sol SOURCE APPROVED on first review; see task-8-review.md. Independent133 tests (322.200s),92 hooks,two fixtures,five actual Python3.9 checks,strict TypeScript,compile/syntax/whitespace,seven dirty-main hashes and six extra fallback boundary cases pass. Native raw evidence re-extracted without inference. Original overall native gaps above remain mandatory; no final acceptance or activation follows from source approval.

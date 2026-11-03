@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
+import signal
 import unittest
 
 import test_installation as installation
@@ -121,6 +123,166 @@ print(json.dumps({'type':'agent_settled','aborted':False}))
         if (self.base / 'pid').exists():
             with self.assertRaises(ProcessLookupError):
                 os.kill(int((self.base / 'pid').read_text()), 0)
+
+    def nested_cancellation(self, role, cancel_root, ignore_term=False, exit_early=False):
+        self.fixture()
+        outer = {**self.request, 'role': 'orchestrator'}
+        nested = {**self.request, 'role': role}
+        self.env.update(PI_OUTER_REQUEST=json.dumps(outer), PI_NESTED_REQUEST=json.dumps(nested),
+                        PI_CANCEL_ROOT='1' if cancel_root else '0', PI_NESTED_ROOT=str(self.base),
+                        PI_IGNORE_TERM='1' if ignore_term else '0', PI_EARLY_EXIT='1' if exit_early else '0')
+        bridge = (self.source / 'adapters/pi/role-bridge.ts').as_uri()
+        executable = self.base / 'pi'
+        executable.write_text('''#!/usr/bin/env node
+import {writeFileSync,existsSync} from 'node:fs';
+import {runRole} from BRIDGE;
+const root=process.env.PI_NESTED_ROOT;
+const coordinator=process.env.BUILD_OS_PI_ROLE_CHILD==='orchestrator';
+writeFileSync(root+(coordinator?'/coordinator.pid':'/worker.pid'),String(process.pid));
+if(process.env.PI_IGNORE_TERM==='1') process.on('SIGTERM',()=>{});
+function report(state,summary){
+ const report={...JSON.parse(process.env.PI_OUTER_REQUEST),state,checks:['nested lifecycle'],summary};
+ console.log(JSON.stringify({type:'session',id:'coordinator',cwd:process.cwd()}));
+ console.log(JSON.stringify({type:'message_end',message:{role:'assistant',provider:'fixture',model:'parent',stopReason:'stop',content:[{type:'text',text:JSON.stringify(report)}]}}));
+ console.log(JSON.stringify({type:'agent_settled',aborted:false}));
+}
+if(!coordinator){
+ setTimeout(()=>writeFileSync(root+'/delayed-write','UNSAFE'),1000);
+ setTimeout(()=>process.exit(0),30000);
+}else{
+ const request=JSON.parse(process.env.PI_NESTED_REQUEST);
+ const controller=new AbortController();
+ const timer=setInterval(()=>{if(existsSync(root+'/worker.pid')){if(process.env.PI_EARLY_EXIT==='1'){report('COMPLETE','Premature coordinator completion');process.exit(0);}if(process.env.PI_CANCEL_ROOT!=='1'){clearInterval(timer);controller.abort();}}},10);
+ const result=await runRole(request,request.workspace,process.env.BUILD_OS_HOME,'fixture/parent',controller.signal);
+ clearInterval(timer);
+ writeFileSync(root+'/nested-result.json',JSON.stringify(result));
+ report('INCOMPLETE','Dependent operation blocked');
+}
+'''.replace('BRIDGE', json.dumps(bridge)))
+        executable.chmod(0o755)
+        driver = self.base / 'nested-driver.mjs'
+        driver.write_text('''import {writeFileSync,existsSync} from 'node:fs';
+import {runRole} from BRIDGE;
+const root=process.env.PI_NESTED_ROOT;
+writeFileSync(root+'/driver.pid',String(process.pid));
+const request=JSON.parse(process.env.PI_OUTER_REQUEST);
+const controller=new AbortController();
+const timer=setInterval(()=>{if(existsSync(root+'/worker.pid')&&process.env.PI_CANCEL_ROOT==='1'){clearInterval(timer);controller.abort();}},10);
+const result=await runRole(request,request.workspace,process.env.BUILD_OS_HOME,'fixture/parent',controller.signal);
+clearInterval(timer);
+console.log(JSON.stringify(result));
+'''.replace('BRIDGE', json.dumps(bridge)))
+        pids = []
+        try:
+            completed = subprocess.run(['node', str(driver)], cwd=self.workspace, env=self.env,
+                                       capture_output=True, text=True, timeout=10)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            result = json.loads(completed.stdout)
+            self.assertEqual(result['state'], 'INCOMPLETE')
+            if cancel_root:
+                self.assertIn('Cancelled', result['error'])
+            elif exit_early:
+                self.assertIn('active owned roles', result['error'])
+            elif not exit_early:
+                nested_result = json.loads((self.base / 'nested-result.json').read_text())
+                self.assertEqual(nested_result['state'], 'INCOMPLETE')
+                self.assertIn('Cancelled', nested_result['error'])
+            pids = [int((self.base / name).read_text()) for name in
+                    ('driver.pid', 'coordinator.pid', 'worker.pid')]
+            def alive(pid):
+                try:
+                    os.kill(pid, 0)
+                    return True
+                except ProcessLookupError:
+                    return False
+            deadline = time.monotonic() + 1.5
+            while any(alive(pid) for pid in pids) and time.monotonic() < deadline:
+                time.sleep(0.02)
+            survivors = [pid for pid in pids if alive(pid)]
+            time.sleep(1.1)  # The fixture's delayed write must never run after return.
+            self.assertEqual(survivors, [], f'Role processes survived cancellation: {survivors}')
+            self.assertFalse((self.base / 'delayed-write').exists())
+        finally:
+            # Before-fix regressions deliberately expose scratch orphans. Clean
+            # only PIDs recorded by this fixture, never external process trees.
+            for name in ('driver.pid', 'coordinator.pid', 'worker.pid'):
+                path = self.base / name
+                if not path.exists():
+                    continue
+                pid = int(path.read_text())
+                try:
+                    if os.getpgid(pid) == pid:
+                        os.killpg(pid, signal.SIGKILL)
+                    else:
+                        os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+    def test_root_cancellation_stops_nested_developer_and_reviewer(self):
+        for role in ('developer', 'reviewer'):
+            with self.subTest(role=role):
+                fixture = PiBindingTests()
+                fixture.setUp()
+                try:
+                    fixture.nested_cancellation(role, True)
+                finally:
+                    fixture.doCleanups()
+
+    def test_nested_cancellation_stops_only_assigned_developer_or_reviewer(self):
+        for role in ('developer', 'reviewer'):
+            with self.subTest(role=role):
+                fixture = PiBindingTests()
+                fixture.setUp()
+                try:
+                    fixture.nested_cancellation(role, False)
+                finally:
+                    fixture.doCleanups()
+
+    def test_execution_rejects_regular_repo_named_worktrees(self):
+        self.fixture()
+        ordinary = self.base / 'worktrees/ordinary-repo'
+        ordinary.mkdir(parents=True)
+        self.write(ordinary / 'README.md', 'Ordinary main repository\n')
+        for args in (('init', '-b', 'main'), ('config', 'user.name', 'Fixture'),
+                     ('config', 'user.email', 'fixture@example.invalid'), ('add', '.'),
+                     ('commit', '-m', 'base')):
+            result = subprocess.run(['git', '-C', str(ordinary), *args], env=self.env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        base = subprocess.check_output(['git', '-C', str(ordinary), 'rev-parse', 'HEAD'], env=self.env, text=True).strip()
+        request = {**self.request, 'workspace': str(ordinary), 'base': base,
+                   'branch': 'main', 'readFiles': [str(ordinary / 'README.md')]}
+        report = {k: request[k] for k in ('task', 'phase', 'role', 'workspace', 'base', 'branch')}
+        report.update(state='COMPLETE', checks=['ordinary fixture'], summary='Unsafe ordinary checkout accepted')
+        self.env['PI_REPORT'] = json.dumps(report)
+        script = self.base / 'isolation.mjs'
+        script.write_text('import {runRole} from ' + json.dumps((self.source / 'adapters/pi/role-bridge.ts').as_uri()) +
+                          ';console.log(JSON.stringify(await runRole(' + json.dumps(request) + ',' +
+                          json.dumps(str(ordinary)) + ',' + json.dumps(str(self.source)) + ',"fixture/parent")));')
+        result = subprocess.run(['node', str(script)], env=self.env, cwd=ordinary, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.base / 'args.json').exists(), result.stdout)
+        self.assertEqual(json.loads(result.stdout)['state'], 'INCOMPLETE')
+
+    def test_nested_role_cancellation_escalates_when_term_is_ignored(self):
+        for role in ('developer', 'reviewer'):
+            for cancel_root in (True, False):
+                with self.subTest(role=role, cancel_root=cancel_root):
+                    fixture = PiBindingTests()
+                    fixture.setUp()
+                    try:
+                        fixture.nested_cancellation(role, cancel_root, ignore_term=True)
+                    finally:
+                        fixture.doCleanups()
+
+    def test_coordinator_exit_cleans_lingering_owned_roles(self):
+        for role in ('developer', 'reviewer'):
+            with self.subTest(role=role):
+                fixture = PiBindingTests()
+                fixture.setUp()
+                try:
+                    fixture.nested_cancellation(role, False, ignore_term=True, exit_early=True)
+                finally:
+                    fixture.doCleanups()
 
     def test_invalid_input_and_identity_stop_before_spawn(self):
         self.fixture()

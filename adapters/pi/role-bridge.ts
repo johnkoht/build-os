@@ -1,7 +1,7 @@
 /** One native Pi subprocess per assigned role. No session/transcript storage. */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, realpathSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 
 export type Role = "developer" | "reviewer" | "orchestrator" | "gitboss" | "product-manager";
 const ROLES: string[] = ["developer", "reviewer", "orchestrator", "gitboss", "product-manager"];
@@ -47,7 +47,11 @@ export function validateRequest(value: unknown, currentWorkspace: string): RoleR
   const result = request as unknown as RoleRequest;
   if (!isAbsolute(result.workspace) || realpathSync(result.workspace) !== realpathSync(currentWorkspace)) throw new Error("Assigned workspace must match the current absolute workspace");
   if (git(result.workspace, "rev-parse", "--show-toplevel") !== realpathSync(result.workspace)) throw new Error("Use the Git workspace root");
-  if (result.phase === "execution" && !git(result.workspace, "rev-parse", "--absolute-git-dir").includes("/worktrees/")) throw new Error("Role execution requires an isolated linked worktree");
+  if (result.phase === "execution") {
+    const gitDir = realpathSync(git(result.workspace, "rev-parse", "--absolute-git-dir"));
+    const commonDir = realpathSync(resolve(result.workspace, git(result.workspace, "rev-parse", "--git-common-dir")));
+    if (gitDir === commonDir) throw new Error("Role execution requires an isolated linked worktree");
+  }
   if (!/^[a-f0-9]{40,64}$/.test(result.base) || git(result.workspace, "rev-parse", result.base) !== result.base) throw new Error("Supply the intended committed base hash");
   git(result.workspace, "merge-base", "--is-ancestor", result.base, "HEAD");
   if (git(result.workspace, "branch", "--show-current") !== result.branch) throw new Error("Assigned branch does not match workspace");
@@ -115,15 +119,70 @@ export async function runRole(value: unknown, workspace: string, core: string, p
     const args = roleArguments(request, core, model, parentModel);
     if (signal?.aborted) return { state: "INCOMPLETE", error: "Cancelled before spawn" };
     return await new Promise(resolveResult => {
-      const child = spawn(process.env.BUILD_OS_PI_EXECUTABLE || "pi", args, { cwd: workspace, env: { ...process.env, BUILD_OS_PI_ROLE_CHILD: request.phase === "execution" ? request.role : "planning" }, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
+      // Only the outer invocation creates/owns a POSIX group. Its coordinator's
+      // developer/reviewer joins that group, so killing the coordinator cannot
+      // strand a separately detached role. No caller-supplied group ID is used.
+      const ownsGroup = process.platform !== "win32" && process.env.BUILD_OS_PI_ROLE_CHILD !== "orchestrator";
+      const child = spawn(process.env.BUILD_OS_PI_EXECUTABLE || "pi", args, { cwd: workspace, env: { ...process.env, BUILD_OS_PI_ROLE_CHILD: request.phase === "execution" ? request.role : "planning" }, detached: ownsGroup, stdio: ["ignore", "pipe", "pipe"] });
       let stdout = "", stderr = "", cancelled = false;
-      const cancel = () => { cancelled = true; try { if (child.pid && process.platform !== "win32") process.kill(-child.pid, "SIGKILL"); else child.kill("SIGKILL"); } catch { /* already exited */ } };
+      let cleanupError: string | undefined;
+      const graceMs = 500;
+      let deadline: number | undefined;
+      let forceTimer: ReturnType<typeof setTimeout> | undefined;
+      const stopOwned = (terminationSignal: "SIGTERM" | "SIGKILL") => {
+        try {
+          if (ownsGroup && child.pid) process.kill(-child.pid, terminationSignal);
+          else child.kill(terminationSignal); // Nested PID is not a group leader.
+        } catch (error) {
+          if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) cleanupError = String(error);
+        }
+      };
+      const groupAlive = () => {
+        if (!ownsGroup || !child.pid) return false;
+        try { process.kill(-child.pid, 0); return true; }
+        catch (error) {
+          if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) cleanupError = String(error);
+          return false;
+        }
+      };
+      const cancel = () => {
+        cancelled = true;
+        deadline = Date.now() + graceMs;
+        stopOwned("SIGTERM"); // Let native Pi clean its tracked shell groups.
+        forceTimer = setTimeout(() => stopOwned("SIGKILL"), graceMs);
+      };
       signal?.addEventListener("abort", cancel, { once: true });
       if (signal?.aborted) cancel();
       child.stdout.on("data", data => { stdout += data.toString(); });
       child.stderr.on("data", data => { stderr += data.toString(); });
       child.on("error", error => { signal?.removeEventListener("abort", cancel); resolveResult({ state: "INCOMPLETE", error: `Pi unavailable: ${error.message}; install pinned 1.5.0 or complete separate native handoff` }); });
-      child.on("close", code => { signal?.removeEventListener("abort", cancel); const result = collectResult(request, stdout, code, model); const selected = model === "inherit" ? parentModel : model; if (result.observedModel && result.observedModel !== selected) { result.state = "INCOMPLETE"; result.error = "Native reported model differs from requested role/inherited scope; stop before dependent work"; } if (cancelled) { result.state = "INCOMPLETE"; result.error = "Cancelled; child process group stopped"; } if (stderr) result.output = `${stdout}\nDiagnostics:\n${stderr}`; resolveResult(result); });
+      child.on("close", async code => {
+        signal?.removeEventListener("abort", cancel);
+        const abandonedRoles = !cancelled && groupAlive();
+        // Also clean joined roles if a coordinator crashes/exits without
+        // awaiting them. The group remains ours after its leader exits.
+        if (ownsGroup && groupAlive()) {
+          if (!cancelled) { deadline = Date.now() + graceMs; stopOwned("SIGTERM"); }
+          while (groupAlive() && Date.now() < (deadline ?? 0)) await new Promise(done => setTimeout(done, 10));
+          if (groupAlive()) stopOwned("SIGKILL");
+          const reapDeadline = Date.now() + graceMs;
+          while (groupAlive() && Date.now() < reapDeadline) await new Promise(done => setTimeout(done, 10));
+          if (groupAlive()) cleanupError = "owned role group termination could not be confirmed";
+        }
+        if (forceTimer) clearTimeout(forceTimer);
+        const result = collectResult(request, stdout, code, model);
+        const selected = model === "inherit" ? parentModel : model;
+        if (result.observedModel && result.observedModel !== selected) {
+          result.state = "INCOMPLETE";
+          result.error = "Native reported model differs from requested role/inherited scope; stop before dependent work";
+        }
+        if (cancelled || cleanupError || abandonedRoles) {
+          result.state = "INCOMPLETE";
+          result.error = cleanupError ? `Role cleanup failed: ${cleanupError}; stop and reconcile owned processes` : cancelled ? "Cancelled; owned role process stopped" : "Coordinator exited with active owned roles; stopped before dependent work";
+        }
+        if (stderr) result.output = `${stdout}\nDiagnostics:\n${stderr}`;
+        resolveResult(result);
+      });
     });
   } catch (error) { return { state: "INCOMPLETE", error: String(error), task: request.task, workspace }; }
 }

@@ -20,3 +20,17 @@
 **Why this matters**: A blanket linked-worktree/committed-PRD gate would break pre-PRD review, projects verifiers and lighter hotfix review.
 **Details**: Planning nondevelopers get read-only native tools at the verified Git root/base/branch; drafts need not be committed and PRD need not exist. Developers/execution/code review require linked isolation. Supplied execution plan artifacts are checked at the intended base; developer PRD membership is checked when a PRD is supplied. Canonical callers still own their actual workflow prerequisites. Only an execution orchestrator exposes sequential developer/reviewer delegation; no coordinator fanout. User intent stays with the interactive parent.
 **Source**: Task7 canonical caller audit (plan/review/pre-mortem/plan-to-prd/projects/hotfix/build/ship), 2026-11-03.
+
+## Nested role cancellation shares the root owner
+
+**What**: Detaching every role created a second group that survived root coordinator cancellation.
+**Why this matters**: A cancelled coordinator must not leave its source-writing developer/reviewer role running after INCOMPLETE returns.
+**Details**: Only the outer invocation owns a newly detached POSIX group. Nested developer/reviewer joins it; root cancellation/exit cleans that group. An individual nested cancel signals its actual child PID rather than a negative nonleader PID. Ownership comes from the process this invocation spawned, never an arbitrary supplied PID/group or global registry. Two-level production regressions cover both roles and both cancellation levels, all recorded role PIDs and delayed writes. Production hierarchy tests prove bridge-owned role cleanup, including ignored TERM and premature coordinator exit. An actual pinned1.5 public createBashTool print command additionally verified native managed shell/sleep cleanup without auth or inference. Arbitrary escaped/daemonized tool descendants, authenticated model-origin tool cancellation and Windows trees remain outside the verified guarantee.
+**Source**: Task7 first independent SOURCE review R1 and focused correction, 2026-11-03.
+
+## Linked Git identity is structural
+
+**What**: Matching `/worktrees/` inside the Git-dir pathname accepted an ordinary main repository placed beneath a directory with that name.
+**Why this matters**: A suggestive directory name cannot authorize source execution in a main checkout.
+**Details**: Execution now canonicalizes the actual Git-dir and Git common-dir and requires them to differ. Real linked worktrees pass; ordinary repositories (including names containing worktrees) reject before spawn. Planning remains read-only and may use the main Git root.
+**Source**: Task7 root audit R2 and actual-Git production regression, 2026-11-03.

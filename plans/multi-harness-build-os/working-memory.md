@@ -41,6 +41,8 @@
 
 ## Decision Ledger
 
+- [2026-11-03] Root authorized useful Task8 implementation after independently reviewed Pi source while authenticated native evidence waits for user login refresh — docs affected: task-8-prompt.md, prd.md, prd.json, working-memory.md, build-log.md — status: folded. Final Task7/Task8 acceptance and original dependencies are unchanged; no native retry until confirmation.
+
 - [2026-11-03] Builder authorized focused Task6 native-agent retirement correction, all-family regression matrix and another independent Sol review, then continuation with Pi/integration — docs affected: task-6-pause.md, task-7-prompt.md, prd.md, prd.json, working-memory.md, build-log.md — status: folded. Preserve prior attempts and unchanged ACs; no automatic acceptance or live activation.
 
 
@@ -162,3 +164,9 @@ Final Task7 source gates:123/123 methods (270.405s),92 hooks,two fixtures,five a
 Independent SOURCE review found nested detached-role cancellation leakage; root also reproduced ordinary-main isolation bypass by naming a parent directory worktrees. Before-source production tests reproduced both surviving nested roles and incorrect ordinary-repository COMPLETE. Fix uses one outer-owned POSIX group, joined nested roles, TERM→500ms→KILL and confirmed bounded owned cleanup; nested cancel addresses actual PID, not negative nonleader PID. Premature coordinator exit with active joined roles forces INCOMPLETE. Actual pinned native public createBashTool print shutdown (no auth/inference) stopped managed native/shell/sleep PIDs and prevented delayed write. Arbitrary escaped/daemonized descendants/Windows and authenticated model-origin tool events remain unverified. Execution isolation now compares canonical actual Git-dir/common-dir structurally; planning-main/hotfix/multi-plan semantics stay intact. Final gates/source re-review pending; no PRD stamp or auth retry.
 
 Task7 first correction final gates pass128/128 methods (302.506s),92 hook assertions,two fixtures,five actual Python3.9 checks, strict native TS,compile/syntax/whitespace; focused17/17 (37.312s). Source frozen for independent re-review. Root/nested TERM→KILL, premature coordinator exit, native managed-shell cleanup and structural Git proof are recorded in task-7-evidence.md. Authenticated acceptance remains INCOMPLETE, no Task8 work or PRD stamp by this developer.
+
+## Task7 independent SOURCE acceptance —2026-11-03
+
+SOURCE independently APPROVED at `74c019f1efcd8e587a61b47dce96af75565c4487` after one correction. Reviewer passed128 tests (309.756s),92 hook assertions,two fixtures,five actual Python3.9 checks,strict TypeScript/native declarations,compile/syntax/whitespace; two extra coordinator-crash cases proved TERM-ignoring nested developer/reviewer cleanup without delayed writes. R1/R2 resolved. Root independently confirmed its retained ordinary-repository fixture now rejects execution; reviewer owns acceptance.
+
+Overall Task7 remains in-progress/passesfalse/experimental: authenticated independent worker/reviewer, accepted canonical approval update and model-origin policy evidence are missing after invalid_grant. No auth retry until user confirms refresh; no failure-count inflation. Six of eight tasks complete. Under root direction continue independent Task8 legacy source-upgrade compatibility, documentation and conformance work now, retaining original final dependencies5+7 and all native ACs. Historical incident qualification remains: initial real-HOME help provisioned packages, complete prior mutation/settings state unknown, no speculative cleanup.

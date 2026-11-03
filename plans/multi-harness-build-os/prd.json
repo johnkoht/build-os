@@ -238,9 +238,12 @@
       "dependsOn": [
         "task-6"
       ],
-      "status": "pending",
+      "status": "in-progress",
       "passes": false,
-      "attemptCount": 0
+      "attemptCount": 2,
+      "commitSha": "74c019f1efcd8e587a61b47dce96af75565c4487",
+      "sourceReview": "APPROVED; authenticated native evidence remains incomplete",
+      "verificationPrerequisite": "User refresh of Pi Anthropic login; no retry until confirmation"
     },
     {
       "id": "task-8",

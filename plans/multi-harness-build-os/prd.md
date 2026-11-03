@@ -135,6 +135,8 @@ Provide Pi workflow skills/templates and only the minimal extension or subproces
 
 **Dependencies:** task-6. **Pre-mortem risks:** 4, 5, 7, 8.
 
+**Current status (November3):** SOURCE independently APPROVED at `74c019f` after one correction; overall in-progress/passes false pending authenticated Pi evidence. No auth retry until builder confirms refresh. Root authorized independently useful Task8 implementation after this source review; final dependencies and ACs remain unchanged.
+
 **Acceptance criteria:**
 
 - Pin and record a tested Pi version; official discovery/extensions/interfaces are verified before coding; shared skills never assume Codex when loaded by Pi.

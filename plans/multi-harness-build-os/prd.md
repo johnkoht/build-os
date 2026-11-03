@@ -111,13 +111,13 @@ Map existing native command metadata, role dispatch, policies and workspace oper
 
 ### task-6: Implement Codex CLI adapter
 
-**Status:** in-progress, paused after two post-work ITERATE verdicts. `2bc0cc2` + `a106693` are reviewable but not accepted; shared-skill reuse is fixed, native-agent prior-state retirement remains unsafe. Builder direction is required before another correction; Task7 is not started. Native claims are separately scoped in evidence.
+**Status:** complete; independent attempt3 APPROVED after the builder-authorized focused correction `a199398`. Earlier implementation `2bc0cc2` and first correction `a106693` remain recorded. Shared skill/policy/native-agent automatic retirement now shares exact origin/current/previous-state validation; native capability limits remain explicitly scoped.
 
 **File:** `adapters/codex/`, `bin/build-config`, `install.sh`, `tests/`, `docs/`
 
 Generate portable discoverable skills and role wiring using documented Codex interfaces. Preserve dynamic role context, native model precedence, explicit user approval and workspace/policy diagnostics. CLI is the initial support surface.
 
-**Dependencies:** task-4; Task 5 source review passed. Its native verification is deferred by builder authorization below. **Pre-mortem risks:** 4, 5, 8.
+**Dependencies:** task-4; Task5 is independently complete, including the recorded native print verification. **Pre-mortem risks:** 4, 5, 8.
 
 **Acceptance criteria:**
 
@@ -149,7 +149,7 @@ Provide Pi workflow skills/templates and only the minimal extension or subproces
 
 Run combined conformance, audit production callers and final docs, record accurate support evidence, prepare rollback/post-merge activation instructions, and complete Build OS memory and holistic review.
 
-**Dependencies:** task-5, task-7. Final completion requires the deferred Claude verification. **Pre-mortem risks:** 1, 2, 3, 4, 5, 6, 7, 8.
+**Dependencies:** task-5, task-7. Task5 is independently complete; final completion still requires accepted Pi evidence and combined conformance. **Pre-mortem risks:** 1, 2, 3, 4, 5, 6, 7, 8.
 
 **Acceptance criteria:**
 

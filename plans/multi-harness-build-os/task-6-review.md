@@ -64,3 +64,26 @@ All required gates pass in `/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000
 **Model:** Explicitly configured gpt-6.1-sol per reviewer dispatch; independent runtime identity telemetry unavailable.
 
 **Signals:** REUSE; ITERATION_REQUIRED; OTHER (remaining native-agent retirement source blocker; pause gate).
+
+
+## Post-work attempt 3 — APPROVED
+
+**Final verdict: APPROVED**
+
+Independently reviewed user-authorized correction a19939831aed55c666cccce735a72f795c8279ea against source baseline a106693 and tracking authorization 784bfd8, including the entire focused diff, correction prompt/sanity, pre-edit path audit, updated evidence/pause/working memory, prior review history and reviewer context. R1 and R2 are resolved; no remaining must-fix finding. Historical ITERATE verdicts remain above. No expertise profiles exist.
+
+The correction checks all analogous consumers together: neutral SKILL global reuse, approve policy, native TOML reuse and common automatic selected-output retirement. Global reuse requires the exact canonical origin as well as expected owned/current descriptors. Shared can_retire/require_retirement require exact local origin, unchanged generated state and previous absent. The common retirement path derives expected origin from the scoped artifact path, independently of the stored label, protecting stale cross-family metadata. Unknown/authored/edited outputs and prior file/link/malformed/different-name states conflict before publication. The entire transaction remains planned/validated before staging or publication, so late retirement failure cannot publish earlier queued source updates. Native identity remains TOML name. This reuses existing transaction/provenance and adds no platform, parser or native runtime behavior.
+
+Claude equal-model retirement and explicit remove/rollback remain outside the conservative automatic neutral reconciliation guard; their exact prior-state restoration semantics are preserved. LEARNINGS documents both the regression and missed-sibling-path audit. Installation documentation and evidence describe the actual conservative boundary. Saved before-fix output confirms ten faithful actual CLI subcases failed as (exit 0, tree changed), not setup failures. The final 9-method/97-scenario matrix exercises the required families, all five names, pure/mixed selection, provenance/current/prior variations, source propagation/late failure, safe retirement, rollback and Claude compatibility.
+
+Independent required gates pass at `/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/task6-attempt3-review-stvabv8g`: **111/111 unittest methods in 263.825 seconds**, **92/92 hook assertions** (13 isolation, 8 plan redirect, 34 worktree guard, 37 historical settings merge), **2/2 byte-identical round-trip fixtures**, Python compilation of four executables/all tests, install.sh syntax and worktree whitespace. Correction-range whitespace also passes. Existing documented Python 3.14/PyYAML interpreter reused with fresh scratch HOME/core/config/native/bin/bytecode and Git global/system configuration disabled; no dependency installed. Driver/environment/results and logs 0–8 retain exact commands and zero exits. **5/5 actual Python 3.9 legacy/missing-parser checks** passed independently (old-python.py/results).
+
+Two additional bounded actual-CLI scenarios pass beyond the committed matrix: a provenance-backed prior native role file mode 0640 and an actual prior native-role symlink to a mode-0600 file both produce automatic project-sync conflict with complete tree equality; subsequent explicit project removal restores the exact prior file/link descriptor. `extra.py` and `extra-results.json` retain those cases. These validate both conservative reconciliation and the preserved explicit restoration boundary without synthetic prior-state changes.
+
+Task6 native evidence/claim assessment from attempt 1 remains valid under the recorded root adjudication: explicit role-context worker/reviewer and operator handoffs are proven; native custom-file application/precedence remain unverified, effective identity absent, App/interception/automatic Git creation and blanket shipping unclaimed. This source-only correction changes none of those bindings or observations; no paid/native/Claude call was repeated. Accepted Task5 scope is unchanged. This approval does not promote those unverified sub-capabilities or authorize live activation.
+
+Only this review artifact was written; no source/live settings/configuration, commit or PRD completion marking was performed. Existing orchestration prompt/sanity and Task7/8 changes were preserved.
+
+**Model:** Explicitly configured gpt-6.1-sol per reviewer dispatch; independent runtime identity telemetry unavailable.
+
+**Signals:** REUSE; BLOCKER_RESOLVED; OTHER (native capability scopes retained).

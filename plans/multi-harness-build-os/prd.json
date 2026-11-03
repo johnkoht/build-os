@@ -204,7 +204,12 @@
       "prerequisites": [
         "Task 5 source independently approved; native verification deferred by builder authorization on 2026-11-02."
       ],
-      "commitSha": "a106693819e74d285dd26650376ec15bbc1e23a7"
+      "commitSha": "a106693819e74d285dd26650376ec15bbc1e23a7",
+      "continuationAuthorization": {
+        "date": "2026-11-03",
+        "scope": "Focused native-agent retirement fix and all-family matrix in task-6-pause.md, then independent Sol review; proceed to Task7 after acceptance.",
+        "priorAttemptsRetained": true
+      }
     },
     {
       "id": "task-7",

@@ -41,6 +41,9 @@
 
 ## Decision Ledger
 
+- [2026-11-03] Builder authorized focused Task6 native-agent retirement correction, all-family regression matrix and another independent Sol review, then continuation with Pi/integration — docs affected: task-6-pause.md, task-7-prompt.md, prd.md, prd.json, working-memory.md, build-log.md — status: folded. Preserve prior attempts and unchanged ACs; no automatic acceptance or live activation.
+
+
 - [2026-11-02] Explicit Sol applies to native Codex smoke parents too; required conflict fixtures may use supported Sol/Luna, never an inherited Astra default — docs affected: task-6-prompt.md, working-memory.md; developer informed — status: folded. Claude native test models remain separate product verification.
 
 - [2026-11-02] Continue remaining Codex/Pi/integration work while Claude native verification waits for reported 09:00 America/Chicago reset; no verification waived — docs affected: plan.md, prd.md, prd.json, build-log.md, working-memory.md — status: folded. This supersedes earlier no-Task6/pending-user-order checkpoint directions. Task6 depends on accepted Task4 + reviewed Task5 source; final Task8 depends on Task5 and Task7. Retry native readiness no earlier than 2026-11-02T15:00:00Z.
@@ -115,7 +118,7 @@ The user explicitly said to continue the rest and wait until 9am Chicago for Cla
 
 ## Task6 two-review pause
 
-Task6 remains unaccepted at2bc0cc2+a106693 after two ITERATE verdicts. Skill duplicate scan now precedes reuse, but native-agent reuse can retire an owned project file by restoring a prior same-name definition next to global output. No third correction or Task7 until root relays builder direction. Context correction: structural early-return findings require auditing all analogous shared-skill/native-agent reuse and retirement paths together. The bounded matrix is task-6-pause.md. All102 tests,92 hook assertions,two fixtures,five Python3.9 checks pass; gates do not prove this missing case. Task5 native work is separately authorized after root readiness success at2026-11-02T15:01:04Z; do not repeat readiness.
+Task6 remains unaccepted at2bc0cc2+a106693 after two ITERATE verdicts. Skill duplicate scan now precedes reuse, but native-agent reuse can retire an owned project file by restoring a prior same-name definition next to global output. Historical gate: no third correction or Task7 until builder direction; superseded by the 2026-11-03 authorization below. Context correction: structural early-return findings require auditing all analogous shared-skill/native-agent reuse and retirement paths together. The bounded matrix is task-6-pause.md. All102 tests,92 hook assertions,two fixtures,five Python3.9 checks pass; gates do not prove this missing case. Task5 native work is separately authorized after root readiness success at2026-11-02T15:01:04Z; do not repeat readiness.
 
 ## Task5 native continuation — 2026-11-02
 
@@ -127,4 +130,8 @@ Task6 remains unaccepted at2bc0cc2+a106693 after two ITERATE verdicts. Skill dup
 
 ## Task5 native independent acceptance —2026-11-02
 
-Task5 is complete for recorded Claude2.1.309 CLI print scope: sourceffe6db4 and evidence2842eab independently APPROVED. Fourteen bounded scenarios passed; reviewer re-extracted sanitized evidence and checked bytes/context/model/reviewer/workspace/capability scopes without repeating paid calls or static full suite. Earlier native429 blockage is historical and superseded. EnterPlanMode print, TUI/App, ExitWorktree/full-ship/global-discovery/inline-frontmatter behavior remain unverified. Current102/92/2/5 baseline inherited; native cost$0.12758964 excluding root readiness. Task6 two-review source pause remains active; no Task6 fix/Task7 until root relays builder direction.
+Task5 is complete for recorded Claude2.1.309 CLI print scope: sourceffe6db4 and evidence2842eab independently APPROVED. Fourteen bounded scenarios passed; reviewer re-extracted sanitized evidence and checked bytes/context/model/reviewer/workspace/capability scopes without repeating paid calls or static full suite. Earlier native429 blockage is historical and superseded. EnterPlanMode print, TUI/App, ExitWorktree/full-ship/global-discovery/inline-frontmatter behavior remain unverified. Current102/92/2/5 baseline inherited; native cost$0.12758964 excluding root readiness. Task6 was paused at this checkpoint; the 2026-11-03 builder authorization below permits the focused correction and independent re-review, then Task7 after acceptance.
+
+## Active resume — 2026-11-03
+
+User said “yes please continue” to the concrete Task6 correction/re-review/continue-Pi request. Implement the saved bounded matrix with Sol and independent Sol review; do not restart accepted Tasks1–5 or repeat paid native tests without a new relevant concern. Task5 verification is accepted. Continue Task7 then Task8 upon Task6 acceptance, retaining normal gates. All implementation remains in this isolated worktree; main dirty work and live installations remain untouched.

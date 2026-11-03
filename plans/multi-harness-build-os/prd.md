@@ -167,3 +167,7 @@ Run the existing build-config self-test and relevant committed hook suites under
 ## Builder-authorized execution order — 2026-11-02
 
 Continue Codex, Pi, and remaining integration work while Task 5 native verification remains pending. Task 5 source has independent approval; Task 6 can build on accepted Task 4 and that reviewed source. The builder reports Claude allowance resets at 09:00 America/Chicago on November 2 (15:00 UTC); attempt retained-auth native readiness once after that time at a safe sequential boundary, then run required scenarios if available. No model/provider quota workarounds, limit changes, or premature passing status. Final conformance/completion still requires Task 5 as well as Task 7; this changes order, not acceptance criteria.
+
+## Builder-authorized Task6 continuation — 2026-11-03
+
+After the two-review pause, the builder approved the concrete native-agent retirement fix and all-family matrix in task-6-pause.md, another independent Sol review, and continuation with Pi/integration after acceptance. Previous attempts remain recorded and ACs unchanged. Task5 Claude native verification is already independently accepted; no repeat is needed absent a new relevant finding.

@@ -1,6 +1,6 @@
-# Task6 pause after two post-work reviews
+# Task6 pause after two post-work reviews — continuation authorized
 
-Source remains at implementation `2bc0cc2` plus first correction `a106693`; Task6 is not accepted. The first correction fixed shared-skill validation; attempt2 found the analogous native-agent restoration path. See task-6-review.md for exact production reproduction and independent gates. No further source correction or Task7 dispatch is authorized until root relays the builder decision. Task5 native verification is separate and authorized after root readiness success; it is not a Task6 acceptance waiver.
+Source remains at implementation `2bc0cc2` plus first correction `a106693`; Task6 is not accepted. The first correction fixed shared-skill validation; attempt2 found the analogous native-agent restoration path. See task-6-review.md for exact production reproduction and independent gates. On 2026-11-03 the builder explicitly authorized the proposed focused correction, another independent review, and continuing with Pi. This supersedes the pause on further Task6 work. Execute the bounded all-family matrix below; Task7 still requires Task6 acceptance. Task5 native verification is complete and independently accepted; do not repeat it. No acceptance criterion is waived.
 
 ## Concrete bounded correction proposed
 

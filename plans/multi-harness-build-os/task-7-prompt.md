@@ -11,7 +11,7 @@ Acceptance criteria (verbatim):
 - Native extension loading/project trust and policy fixtures are exercised; no general fleet runtime, daemon, message bus or durable-agent subsystem is added.
 - Pi remains experimental until real workflow evidence exists; required unavailable credentials/runtime checks keep task verification incomplete rather than falsely green.
 
-Order: Task6 must have independent acceptance before dispatch unless root explicitly records a new prerequisite ruling. User approved continuing rest while Task5 Claude native waits for reset; this does not waive Pi native evidence or final Task8 requirement for Task5. Orchestrator owns scheduling any post-15:00UTC Claude readiness at safe sequential boundary. Do not retry Claude or switch providers/models to bypass quota.
+Order: Task6 must have independent acceptance before dispatch. Builder authorized its focused correction/re-review and continuation with Pi on 2026-11-03. Task5 Claude native verification is already independently accepted; do not repeat readiness or paid scenarios absent a new relevant concern. Pi native evidence and final integration remain required. Do not switch providers/models to bypass quota.
 
 Read first, exact relative paths in the worktree:
 1. AGENTS.md, build/AGENTS.md, build/standards/build-standards.md, build/agents/developer.md, memory/MEMORY.md, /Users/johnkoht/.claude/build/memory/collaboration.md. Layers1–3, explicit current Sol instruction supersedes older aliases. Check .build/expertise silently; none existed. Include any matching Layer4 profiles if present now.

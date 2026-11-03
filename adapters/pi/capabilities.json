@@ -7,28 +7,28 @@
     "interactive": {
       "capabilities": {
         "discovery": {
-          "state": "experimental",
-          "evidence": "Official skills/templates documented; Pi absent on PATH."
+          "state": "verified",
+          "evidence": "Pi1.5.0 actual regular TUI explicitly loaded extension and displayed exact-plan confirmation; automatic TUI skill loading not claimed."
         },
         "independent_review": {
           "state": "experimental",
-          "evidence": "No built-in subagents; minimal separate-session bridge not implemented."
+          "evidence": "Thin sequential native CLI role subprocess bridge implemented; host crash/cancel/report checks and actual unauthenticated child INCOMPLETE exercised. Mandatory authenticated distinct worker/reviewer blocked by owning Anthropic invalid_grant. No inline self-review qualifies."
         },
         "model_overrides": {
           "state": "experimental",
-          "evidence": "Native provider/model selection documented; runtime absent."
+          "evidence": "Actual no-inference native selection observed exact parent --models scope despite conflicting scratch profile default; configured role --model covered through production bridge fixture. Inference identity/override still unverified."
         },
         "workspace": {
-          "state": "experimental",
-          "evidence": "Subprocess cwd binding not implemented or verified."
+          "state": "procedural",
+          "evidence": "Bridge validates exact Git root/base/branch for all phases; execution/developers/code review require linked isolation, planning is read-only and supports pre-PRD/multi-plan context. Supplied execution plan artifacts validate at intended base; optional developer PRD validates task. Actual absent-auth child header matched workspace; successful tool execution remains unverified."
         },
         "user_intent": {
           "state": "experimental",
-          "evidence": "Extension interaction documented; user-origin approval binding not verified."
+          "evidence": "Actual TUI exact-plan confirmation/No/unchanged draft verified. Accepted canonical approval update unverified; --approve is resource trust only."
         },
         "tool_interception": {
           "state": "experimental",
-          "evidence": "Extension tool_call documented; native trust/event smoke absent."
+          "evidence": "Production tool_call decoder calls existing shell guards; real guard fixtures pass. Authenticated native tool event interception remains unverified; no shell-write sandbox or plan-mode interception claim."
         }
       },
       "shippingVerified": false
@@ -36,31 +36,32 @@
     "print": {
       "capabilities": {
         "discovery": {
-          "state": "experimental",
-          "evidence": "Official skills/templates documented; Pi absent on PATH."
+          "state": "verified",
+          "evidence": "Pi1.5.0 real no-inference JSON startup discovered fourteen generated neutral skill commands and explicit production extension. Project extension trust include/exclude exercised; authenticated workflow execution incomplete."
         },
         "independent_review": {
           "state": "experimental",
-          "evidence": "No built-in subagents; minimal separate-session bridge not implemented."
+          "evidence": "Thin sequential native CLI role subprocess bridge implemented; host crash/cancel/report checks and actual unauthenticated child INCOMPLETE exercised. Mandatory authenticated distinct worker/reviewer blocked by owning Anthropic invalid_grant. No inline self-review qualifies."
         },
         "model_overrides": {
           "state": "experimental",
-          "evidence": "Native provider/model selection documented; runtime absent."
+          "evidence": "Actual no-inference native selection observed exact parent --models scope despite conflicting scratch profile default; configured role --model covered through production bridge fixture. Inference identity/override still unverified."
         },
         "workspace": {
-          "state": "experimental",
-          "evidence": "Subprocess cwd binding not implemented or verified."
+          "state": "procedural",
+          "evidence": "Bridge validates exact Git root/base/branch for all phases; execution/developers/code review require linked isolation, planning is read-only and supports pre-PRD/multi-plan context. Supplied execution plan artifacts validate at intended base; optional developer PRD validates task. Actual absent-auth child header matched workspace; successful tool execution remains unverified."
         },
         "user_intent": {
           "state": "experimental",
-          "evidence": "Extension interaction documented; user-origin approval binding not verified."
+          "evidence": "Print/JSON cannot use TUI-only approval command; explicit interactive user handoff required. Native resource trust never approves Build OS plans."
         },
         "tool_interception": {
           "state": "experimental",
-          "evidence": "Extension tool_call documented; native trust/event smoke absent."
+          "evidence": "Production tool_call decoder calls existing shell guards; real guard fixtures pass. Authenticated native tool event interception remains unverified; no shell-write sandbox or plan-mode interception claim."
         }
       },
       "shippingVerified": false
     }
-  }
+  },
+  "testedVersion": "1.5.0"
 }

@@ -1,0 +1,22 @@
+# Pi adapter learnings
+
+## Pi1.5 resource exclusion is not settings/auth isolation
+
+**What**: Even `pi --help` initializes resources, and DefaultResourceLoader.reload resolves configured packages before applying noExtensions filtering.
+**Why this matters**: Running a scratch binary with the owning HOME can provision configured packages into the real agent directory. Merely adding --no-extensions does not prove an isolated native test.
+**Details**: Every native CLI test needs scratch HOME, PI_CODING_AGENT_DIR, cache and project before module startup. Retaining owning auth safely required a separately adjudicated private evidence probe using public ModelRuntime.create(authPath only, modelsPath:null, refreshOnCreate:false), in-memory settings/model store/session and explicit isolated resource loader. That private API probe is not production CLI/TUI/role evidence. Never copy/read credentials or manufacture a cleanup baseline after a mistake. The Task7 first help invocation violated the intended boundary; full prior mutation/settings state remains unknown and is explicitly recorded.
+**Source**: Task7 installed1.5.0 source/types and native incident, 2026-11-03.
+
+## Subprocess inheritance needs explicit parent session scope
+
+**What**: Omitting --model in a new native process alone selects the child profile default, not necessarily the parent's selection.
+**Why this matters**: Inherit must not silently choose an unrelated or more expensive default.
+**Details**: The extension supplies its native ctx.model identity separately from role configuration. Inherit omits --model and literal inherit, using one exact --models parent scope; configured roles use their validated exact --model. Installed main.js chooses a fresh-session scoped model over an out-of-scope saved default. Native no-inference initialization confirmed Haiku5.5 against an Opus4.6 scratch default. Missing parent identity blocks before spawn; differing reported identity blocks dependent work. This is selected-context evidence, not hosted inference identity.
+**Source**: Task7 native scope probe and bridge tests, 2026-11-03.
+
+## Role bridge validates transport, not a second workflow engine
+
+**What**: All five shared roles use explicit planning/execution phase, opaque task identity and the caller's exact read list.
+**Why this matters**: A blanket linked-worktree/committed-PRD gate would break pre-PRD review, projects verifiers and lighter hotfix review.
+**Details**: Planning nondevelopers get read-only native tools at the verified Git root/base/branch; drafts need not be committed and PRD need not exist. Developers/execution/code review require linked isolation. Supplied execution plan artifacts are checked at the intended base; developer PRD membership is checked when a PRD is supplied. Canonical callers still own their actual workflow prerequisites. Only an execution orchestrator exposes sequential developer/reviewer delegation; no coordinator fanout. User intent stays with the interactive parent.
+**Source**: Task7 canonical caller audit (plan/review/pre-mortem/plan-to-prd/projects/hotfix/build/ship), 2026-11-03.

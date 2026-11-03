@@ -4,6 +4,8 @@ Project-local memory for the build-os meta-system. Cross-project preferences liv
 
 ## Entries
 
+- [2026-11-03] [pi-adapter-source](entries/2026-11-03_pi-adapter-source.md) — thin Pi source checkpoint; authenticated verification pending and startup boundary incident recorded
+
 - [2026-11-02] [claude-native-smoke](entries/2026-11-02_claude-native-smoke.md) — fourteen bounded print scenarios independently accepted for Task5; TUI/full shipping remain unverified
 
 - [2026-11-01] [multi-harness-build-os](entries/2026-11-01_multi-harness-build-os-learnings.md) — 5/8 accepted; Claude native print verified; Codex paused after two reviews

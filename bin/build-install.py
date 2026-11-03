@@ -392,6 +392,8 @@ def projection(api, targets, scope, global_path=None, files=None, owned=None):
                     root = Path.cwd() if scope == "project" else Path.home()
                     path = root / ".agents/skills" / f"build-os-{name}" / "SKILL.md"
                     fm = {"name": f"build-os-{name}", "description": str(meta["fm"].get("description", name))}
+                    if name == "approve":
+                        fm["disable-model-invocation"] = True  # Portable explicit-only discovery; adapter still confirms user intent.
                     content = api["serialize"](fm, "\nSelect the harness and surface explicitly before proceeding; load `$BUILD_OS_HOME/build/runtime.md` and that adapter. Preserve the original invocation arguments. Native execution remains unverified; stop if required capabilities are unavailable.\n\n" + meta["body"])
                 value = encoded(content.encode())
                 if harness != "claude":
@@ -414,6 +416,8 @@ def projection(api, targets, scope, global_path=None, files=None, owned=None):
                     directories += [Path.home() / ".agents/skills"]
                     if codex:
                         directories += [Path.cwd() / ".codex/skills", api["codex_home"]() / "skills"]
+                    if "pi" in targets:
+                        directories += [Path.cwd() / ".pi/skills", api["resolved_path"]("PI_CODING_AGENT_DIR", Path.home() / ".pi/agent") / "skills"]
                     for directory in dict.fromkeys(directories):
                         other = directory / f"build-os-{name}" / "SKILL.md"
                         selected = ((other == global_skill and reuse_global)

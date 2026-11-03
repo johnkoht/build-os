@@ -309,12 +309,42 @@ def input_text(files, relative):
     return base64.b64decode(files[relative]["data"]).decode("utf-8")
 
 
-def require_owned_global(api, path, expected):
+def require_owned_global(api, path, expected, origin):
     record = load(api["config_home"]() / "installation.json", {"schemaVersion": 1, "owned": {}})
     validate_record(record)
     owned = record["owned"].get(str(path))
-    if not owned or owned["generated"] != expected or read(path) != expected:
+    if not owned or owned.get("origin") != origin or owned["generated"] != expected or read(path) != expected:
         raise ValueError(f"global discovery conflict: {path}; only unchanged recorded shared output can replace project discovery; reconcile explicitly")
+
+
+def can_retire(path, owned, origin):
+    """Automatic discovery reconciliation may only remove unchanged own output.
+
+    A previous file/link is ambiguous even when its name differs. Explicit
+    remove/rollback and Claude command retirement keep their restoration rules.
+    """
+    record = (owned or {}).get(str(path))
+    return bool(record and record.get("origin") == origin
+                and record["previous"]["kind"] == "absent"
+                and read(path) == record["generated"])
+
+
+def require_retirement(path, owned, origin):
+    if str(path) not in (owned or {}) and read(path)["kind"] == "absent":
+        return  # No local output or recorded retirement to reconcile.
+    if not can_retire(path, owned, origin):
+        raise ValueError(f"unsafe automatic retirement conflict: {path}; original retained; reconcile ownership/origin/current/previous state explicitly")
+
+
+def retirement_origin(path, shared_root, native_root):
+    """Expected canonical origin comes from the artifact, never its old label."""
+    if path.name == "SKILL.md" and path.parent.parent == shared_root and path.parent.name.startswith("build-os-"):
+        return f"commands/{path.parent.name.removeprefix('build-os-')}.md"
+    if path == shared_root / "build-os-approve/agents/openai.yaml":
+        return "adapters/codex/entrypoints.json"
+    if path.parent == native_root and path.suffix == ".toml":
+        return "adapters/codex/role-instructions.md"
+    raise ValueError(f"unexpected automatic retirement conflict: {path}; original retained; reconcile artifact origin explicitly")
 
 
 def projection(api, targets, scope, global_path=None, files=None, owned=None):
@@ -369,18 +399,15 @@ def projection(api, targets, scope, global_path=None, files=None, owned=None):
                     global_skill = Path.home() / ".agents/skills" / f"build-os-{name}" / "SKILL.md"
                     reuse_global = scope == "project" and global_skill.exists()
                     if reuse_global:
-                        require_owned_global(api, global_skill, value)
+                        require_owned_global(api, global_skill, value, f"commands/{name}.md")
                         if codex:
                             policy = codex[0]["skills"].get(name)
                             if policy:
-                                require_owned_global(api, global_skill.parent / "agents/openai.yaml", encoded(api["yaml"].dump(policy, **api["YAML_DUMP_KWARGS"]).encode()))
+                                require_owned_global(api, global_skill.parent / "agents/openai.yaml", encoded(api["yaml"].dump(policy, **api["YAML_DUMP_KWARGS"]).encode()), "adapters/codex/entrypoints.json")
+                                require_retirement(path.parent / "agents/openai.yaml", owned, "adapters/codex/entrypoints.json")
                     # A recorded project skill can disappear in this transaction,
                     # but restoring a previous file would leave a duplicate.
-                    record = (owned or {}).get(str(path))
-                    retiring = (reuse_global and record
-                                and record["origin"] == f"commands/{name}.md"
-                                and record["previous"]["kind"] == "absent"
-                                and read(path) == record["generated"])
+                    retiring = reuse_global and can_retire(path, owned, f"commands/{name}.md")
                     # Legacy/native paths or ancestor skills must not create a
                     # second discoverable name alongside this shared output.
                     directories = [d / ".agents/skills" for d in (Path.cwd(), *Path.cwd().parents)]
@@ -415,7 +442,8 @@ def projection(api, targets, scope, global_path=None, files=None, owned=None):
                 global_agent = api["codex_home"]() / "agents" / path.name
                 duplicates = [a for a in existing if a.get("name") == binding["name"] and Path(a["path"]) != path]
                 if scope == "project" and global_agent.exists() and len(duplicates) == 1 and Path(duplicates[0]["path"]) == global_agent:
-                    require_owned_global(api, global_agent, value)
+                    require_owned_global(api, global_agent, value, "adapters/codex/role-instructions.md")
+                    require_retirement(path, owned, "adapters/codex/role-instructions.md")
                     continue
                 if duplicates:
                     raise ValueError(f"duplicate native agent name conflict: {duplicates[0]['path']}; preserve and reconcile explicitly")
@@ -533,12 +561,18 @@ def execute(api, args, install=False):
     for path, (content, origin) in outputs.items():
         tx.manage(path, content, origin)
     # Retire only previously owned projection paths in the selected scope.
+    global_scope = install or args.scope == "global"
+    shared_root = (Path.home() if global_scope else Path.cwd()) / ".agents/skills"
+    native_root = (api["codex_home"]() if global_scope else Path.cwd() / ".codex") / "agents"
     for key, record in list(tx.old["owned"].items()):
         path = Path(key)
         selected = (("claude" in targets and path.parent == command_root)
                     or (any(t in targets for t in ("codex", "pi")) and ".agents/skills" in key and record["origin"].startswith("commands/"))
                     or ("codex" in targets and record["origin"] in {"adapters/codex/entrypoints.json", "adapters/codex/role-instructions.md"}))
         if selected and path not in outputs:
+            if not ("claude" in targets and path.parent == command_root):
+                origin = retirement_origin(path, shared_root, native_root)
+                require_retirement(path, tx.old["owned"], origin)
             tx.remove([key])
     if install:
         claude = api["claude_home"]()

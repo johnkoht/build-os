@@ -1,7 +1,7 @@
 ---
 title: Multi-Harness Build OS
 slug: multi-harness-build-os
-status: in-progress
+status: shipped
 created: 2026-11-01
 has_pre_mortem: true
 has_review: true

@@ -2,7 +2,7 @@
 
 ## Current checkpoint — 2026-11-04
 
-All8 tasks independently accepted; current source/native evidence and140/92/2/5/strictTS gates pass. Plan remains in-progress for root Phase4.2/wrap/finalize/fresh merge consent. No native/auth prerequisite remains for the required bounded verification; no further native calls. Activation-only PII-hook HOLD and original Pi incident unknown-state qualification remain. Earlier dated pending/paused notes below are historical, superseded within accepted scopes.
+All8 tasks independently accepted; current source/native evidence and140/92/2/5/strictTS gates pass. Independent ship Phase4.2 is READY and /wrap passed. The feature branch is finalized (plan status shipped), awaiting saved-boundary capture and gitboss/fresh current-diff merge consent; this is not mainline inclusion. No native/auth prerequisite remains for the required bounded verification; no further native calls. Activation-only PII-hook HOLD and original Pi incident unknown-state qualification remain. Earlier dated pending/paused notes below are historical, superseded within accepted scopes.
 
 ## Discovered Patterns
 

@@ -19,12 +19,21 @@ export default function buildOS(pi: ExtensionAPI): void {
         return;
       }
       const path = join(ctx.cwd, "plans", args.trim(), "plan.md");
-      let plan: string;
-      try { plan = readFileSync(path, "utf8"); } catch { ctx.ui.notify(`INCOMPLETE: missing plan ${path}`, "error"); return; }
-      if (!await ctx.ui.confirm("Approve Build OS plan?", `${path}\n\n${plan}`)) return;
+      let planBytes: Buffer;
+      try { planBytes = readFileSync(path); } catch { ctx.ui.notify(`INCOMPLETE: missing plan ${path}`, "error"); return; }
+      const plan = planBytes.toString("utf8");
+      const confirmed = await ctx.ui.confirm("Approve Build OS plan?", `${path}\n\n${plan}`);
+      if (confirmed !== true) return;
+      try {
+        if (!readFileSync(path).equals(planBytes)) throw new Error("plan changed");
+      } catch {
+        ctx.ui.notify(`INCOMPLETE: plan changed or became unavailable during confirmation: ${path}; obtain fresh confirmation.`, "warning");
+        return;
+      }
+      const confirmation = { mode: ctx.mode, hasUI: ctx.hasUI, confirmed, command: `/build-os-approve ${args.trim()}`, planPath: path };
       // Send exact approved content so a subsequent edit cannot silently change
       // the decision target. Canonical approve still validates lifecycle/status.
-      pi.sendUserMessage(`Select pi interactive. The user confirmed approval of this exact plan through the Build OS TUI command. Re-read ${path} and stop if it differs from the following approved bytes. Load ${join(core, "commands/approve.md")} and apply status/menu only, then stop.\n${plan}`);
+      pi.sendUserMessage(`Select pi interactive. Native adapter-observed confirmation context: ${JSON.stringify(confirmation)}. This command handler already obtained the user's Yes through native ctx.ui.confirm after checking the TUI context. This is the selected adapter's Confirm intent outcome for this exact plan; it is not model-authored approval or native process --approve resource trust. A shell tool's tty describes only that subprocess, not the native session UI or this completed confirmation; do not use shell tty checks to replace the observed native context. Re-read ${path} and stop if it differs from the following approved bytes. Load ${join(core, "commands/approve.md")} and apply status/menu only, then stop.\n${plan}`);
     },
   });
   if (!process.env.BUILD_OS_PI_ROLE_CHILD || process.env.BUILD_OS_PI_ROLE_CHILD === "orchestrator") pi.registerTool({

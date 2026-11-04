@@ -12,23 +12,23 @@
         },
         "independent_review": {
           "state": "experimental",
-          "evidence": "Thin sequential native CLI role subprocess bridge implemented; host crash/cancel/report checks and actual unauthenticated child INCOMPLETE exercised. Mandatory authenticated distinct worker/reviewer blocked by owning Anthropic invalid_grant. No inline self-review qualifies."
+          "evidence": "Authenticated evidence is print CLI scope only; no general TUI parity claimed. See print capability and task-7-native-results.json."
         },
         "model_overrides": {
           "state": "experimental",
-          "evidence": "Actual no-inference native selection observed exact parent --models scope despite conflicting scratch profile default; configured role --model covered through production bridge fixture. Inference identity/override still unverified."
+          "evidence": "Authenticated evidence is print CLI scope only; no general TUI parity claimed. See print capability and task-7-native-results.json."
         },
         "workspace": {
-          "state": "procedural",
-          "evidence": "Bridge validates exact Git root/base/branch for all phases; execution/developers/code review require linked isolation, planning is read-only and supports pre-PRD/multi-plan context. Supplied execution plan artifacts validate at intended base; optional developer PRD validates task. Actual absent-auth child header matched workspace; successful tool execution remains unverified."
+          "state": "experimental",
+          "evidence": "Authenticated evidence is print CLI scope only; no general TUI parity claimed. See print capability and task-7-native-results.json."
         },
         "user_intent": {
-          "state": "experimental",
-          "evidence": "Actual TUI exact-plan confirmation/No/unchanged draft verified. Accepted canonical approval update unverified; --approve is resource trust only."
+          "state": "verified",
+          "evidence": "Actual regular TUI exact-plan Yes, adapter-observed mode/hasUI/confirmed context and canonical draft-to-approved status-only/menu transition passed after bounded fix; No/noUI/stale-byte regressions retained. --approve is resource trust only."
         },
         "tool_interception": {
           "state": "experimental",
-          "evidence": "Production tool_call decoder calls existing shell guards; real guard fixtures pass. Authenticated native tool event interception remains unverified; no shell-write sandbox or plan-mode interception claim."
+          "evidence": "Authenticated evidence is print CLI scope only; no general TUI parity claimed. See print capability and task-7-native-results.json."
         }
       },
       "shippingVerified": false
@@ -37,27 +37,27 @@
       "capabilities": {
         "discovery": {
           "state": "verified",
-          "evidence": "Pi1.5.0 real no-inference JSON startup discovered fourteen generated neutral skill commands and explicit production extension. Project extension trust include/exclude exercised; authenticated workflow execution incomplete."
+          "evidence": "Actual Pi1.5.0 print generated neutral projects skill and explicit production extension executed useful canonical read-only portfolio; explicit snapshot loading only."
         },
         "independent_review": {
-          "state": "experimental",
-          "evidence": "Thin sequential native CLI role subprocess bridge implemented; host crash/cancel/report checks and actual unauthenticated child INCOMPLETE exercised. Mandatory authenticated distinct worker/reviewer blocked by owning Anthropic invalid_grant. No inline self-review qualifies."
+          "state": "verified",
+          "evidence": "Actual authenticated production CLI bridge developer and fresh separate reviewer completed exact task/base/diff/check in genuine linked workspace; native session identities distinct. No inline self-review qualifies."
         },
         "model_overrides": {
-          "state": "experimental",
-          "evidence": "Actual no-inference native selection observed exact parent --models scope despite conflicting scratch profile default; configured role --model covered through production bridge fixture. Inference identity/override still unverified."
+          "state": "verified",
+          "evidence": "Actual native developer configured exact Haiku5.5 and reviewer inherit parent exact scope both observed Haiku5.5 inference; prior conflicting-profile header scope test retained."
         },
         "workspace": {
-          "state": "procedural",
-          "evidence": "Bridge validates exact Git root/base/branch for all phases; execution/developers/code review require linked isolation, planning is read-only and supports pre-PRD/multi-plan context. Supplied execution plan artifacts validate at intended base; optional developer PRD validates task. Actual absent-auth child header matched workspace; successful tool execution remains unverified."
+          "state": "verified",
+          "evidence": "Actual native developer and independent reviewer verified intended committed base/branch/task/context in genuine linked workspace; main source unchanged."
         },
         "user_intent": {
           "state": "experimental",
           "evidence": "Print/JSON cannot use TUI-only approval command; explicit interactive user handoff required. Native resource trust never approves Build OS plans."
         },
         "tool_interception": {
-          "state": "experimental",
-          "evidence": "Production tool_call decoder calls existing shell guards; real guard fixtures pass. Authenticated native tool event interception remains unverified; no shell-write sandbox or plan-mode interception claim."
+          "state": "verified",
+          "evidence": "Actual authenticated print native edit source denied, metadata write allowed, git switch denied by production extension/shared guards. Not a general shell-write sandbox."
         }
       },
       "shippingVerified": false

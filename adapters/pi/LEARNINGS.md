@@ -34,3 +34,10 @@
 **Why this matters**: A suggestive directory name cannot authorize source execution in a main checkout.
 **Details**: Execution now canonicalizes the actual Git-dir and Git common-dir and requires them to differ. Real linked worktrees pass; ordinary repositories (including names containing worktrees) reject before spawn. Planning remains read-only and may use the main Git root.
 **Source**: Task7 root audit R2 and actual-Git production regression, 2026-11-03.
+
+## Native TUI confirmation is not shell stdin
+
+**What**: A real positive approval dialog received Yes, but the model ran tty inside its shell tool and treated that piped subprocess as evidence the native session lacked a UI.
+**Why this matters**: A generic confirmation sentence left the adapter's actual Confirm intent outcome ambiguous and blocked the canonical status transition.
+**Details**: Forward the handler-observed ctx.mode/hasUI/confirmed-Yes and exact target only after the TUI/user-only checks, native dialog and byte-for-byte post-dialog revalidation. Explain that shell tty does not attest native session mode/origin. The canonical workflow still re-reads exact approved bytes and validates lifecycle before status/menu only. Arbitrary model text, process --approve resource trust and tool consent never create this confirmation. Host handler regressions exercise the real factory with controlled native API fixtures; only an actual pinned TUI test proves the positive transition.
+**Source**: Task7 authenticated native approval /hotfix, 2026-11-03.

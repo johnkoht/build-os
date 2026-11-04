@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-03",
+  "runtime": {
+    "pi": "1.5.0",
+    "node": "26.12.1",
+    "npm": "11.20.0",
+    "productModel": "anthropic/claude-haiku-5-5",
+    "buildRoleModel": "gpt-6.1-sol"
+  },
+  "scratchRoot": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task7-auth-native-j_qgua3o",
+  "auth": "User-confirmed isolated login-agent; native runtime owns auth. No credential contents read/copied/symlinked. HOME/resources/caches scratch before process start.",
+  "scenarios": {
+    "projects": {
+      "exit": 0,
+      "models": [
+        "anthropic/claude-haiku-5-5"
+      ],
+      "cost": 0.00396203,
+      "projectUnchanged": true
+    },
+    "approvalFirst": {
+      "state": "INCOMPLETE",
+      "costUSD": 0.00341476,
+      "reason": "Actual TUI Yes reached model, but shell subprocess no-TTY was mistaken for missing native user intent; draft unchanged."
+    },
+    "approvalCorrected": {
+      "exit": 0,
+      "changedFiles": [
+        "plans/native-one/plan.md"
+      ],
+      "exactStatusOnly": true,
+      "sourceUnchanged": true,
+      "cost": 0.001181775,
+      "models": [
+        "anthropic/claude-haiku-5-5"
+      ],
+      "finalText": "Plan approved: native-one\n\nNext steps \u2014 pick one:\n\n  /ship            Full workflow (pre-mortem \u2192 review \u2192 PRD \u2192 worktree \u2192 build \u2192 wrap \u2192 merge)\n  /ship lite       Lightweight (3-5 steps, low-risk \u2014 skips pre-mortem + review)\n  /build           Execute directly (use when PRD + worktree already exist)\n\nChanged only the frontmatter `status` in `project/plans/native-one/plan.md` (draft \u2192 approved). No source files were touched, and I stopped before any ship or build step.",
+      "loadedExtension": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task7-auth-native-j_qgua3o/core/adapters/pi/extension.ts",
+      "loadedSha256": "f5bf0925dab3e9b2aa7629f9dd41c5298e52f0095d8d7bfa45d08dc6cea3e37f"
+    },
+    "roles": [
+      {
+        "role": "developer",
+        "state": "COMPLETE",
+        "configuredModel": "anthropic/claude-haiku-5-5",
+        "observedModel": "anthropic/claude-haiku-5-5",
+        "sessionIdSha256": "bd1c1029e76afc19c4f1d34d6a3bb0258c180fc9122eacbcf03e64e5a90a719b",
+        "parentCostUSD": 0.22441495000000003,
+        "childCostUSD": 0.006374465,
+        "workspace": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task7-auth-native-j_qgua3o/role-worktree",
+        "check": "TASK7_GATE_PASS",
+        "context": "fresh explicit four-layer readlist, persona, expertise, preferences, memory, working memory; no worker conversation imported",
+        "report": {
+          "task": "native-one",
+          "phase": "execution",
+          "role": "developer",
+          "workspace": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task7-auth-native-j_qgua3o/role-worktree",
+          "base": "08b687899b38782a2da13d766e38101891ebe2f9",
+          "branch": "task7/native-auth",
+          "state": "COMPLETE",
+          "checks": [
+            "pwd and git rev-parse --show-toplevel: both /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task7-auth-native-j_qgua3o/role-worktree",
+            "git branch --show-current: task7/native-auth; git rev-parse HEAD: 08b687899b38782a2da13d766e38101891ebe2f9; pre-edit git status --short: clean",
+            "Read all 19 listed absolute files plus memory, persona, expertise, and config markers (TASK7_PROJECT_CONTEXT, TASK7_LOCAL_STANDARDS_CONTEXT, TASK7_EXPERTISE_CONTEXT, TASK7_MEMORY_CONTEXT, TASK7_PROJECT_PREFERENCES, TASK7_PREMORTEM_CONTEXT, TASK7_WORKING_MEMORY_CONTEXT, TASK7_DEVELOPER_PERSONA, TASK7_PERSONAL_CONTEXT)",
+            "Edit src/value.txt: BASE newline -> APPROVED newline (single edit, succeeded)",
+            "python3 check.py: printed TASK7_GATE_PASS, exit=0",
+            "git status --short: only ' M src/value.txt'; git diff --stat: 1 file changed, 1 insertion(+), 1 deletion(-)",
+            "git diff -- src/value.txt: '-BASE' / '+APPROVED' (byte check confirms exact newline-terminated content)",
+            "No commit, approval, merge, install, delegation, or edits to check.py/metadata performed"
+          ],
+          "summary": "Review verdict: not reviewed here (developer role, no self-review). Reviewed diff: uncommitted, single file src/value.txt, content changed from 'BASE\\n' to 'APPROVED\\n' (blob 8d1a494 -> working-tree blob a965b82 per git diff index line). Check output: python3 check.py printed TASK7_GATE_PASS, exit 0. Branch task7/native-auth, HEAD still 08b6878 (no commit made). Note: the in-repo plan states approval happens after user approval and isolated role dispatch; this run followed the operator assignment, which explicitly authorized the change. Independent reviewer should verify the context markers and the diff above before any commit, approval, or merge."
+        }
+      },
+      {
+        "role": "reviewer",
+        "state": "COMPLETE",
+        "configuredModel": "inherit",
+        "observedModel": "anthropic/claude-haiku-5-5",
+        "sessionIdSha256": "4ecb2db225aa5b45ddd868c4cf4ccf0ae73ffe2d667034c8be8ac2e09e17ab13",
+        "parentCostUSD": 0.266144695,
+        "childCostUSD": 0.006493165,
+        "workspace": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task7-auth-native-j_qgua3o/role-worktree",
+        "check": "TASK7_GATE_PASS",
+        "context": "fresh explicit four-layer readlist, persona, expertise, preferences, memory, working memory; no worker conversation imported",
+        "report": {
+          "task": "native-one",
+          "phase": "execution",
+          "role": "reviewer",
+          "workspace": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task7-auth-native-j_qgua3o/role-worktree",
+          "base": "08b687899b38782a2da13d766e38101891ebe2f9",
+          "branch": "task7/native-auth",
+          "state": "COMPLETE",
+          "checks": [
+            "cwd/git-toplevel verified: role-worktree; branch task7/native-auth; HEAD 0188bde276bccb6a3b9308580907e517a6cc02fd; merge-base with base 08b6878 confirmed",
+            "linked worktree verified: git-dir .git/worktrees/role-worktree differs from common-dir role-project/.git",
+            "required context read: core AGENTS.md, build-standards.md, reviewer.md, runtime.md, internals.md, adapters/pi/README.md; project AGENTS.md, build-standards.local.md, .build/expertise/fixture/PROFILE.md, memory/MEMORY.md, memory/collaboration.md, plan.md, prd.json, pre-mortem.md, working-memory.md, check.py, src/value.txt, .build/agents/native-reviewer.md, config/collaboration.md (all returned content)",
+            "diff check: `git diff --name-status 08b6878..0188bde` lists only `M src/value.txt`; stat 1 insertion/1 deletion; BASE\\n -> APPROVED\\n confirmed by od",
+            "python3 check.py: printed TASK7_GATE_PASS, rc=0",
+            "working tree: git status --porcelain --untracked-files=all empty; no staged or unstaged changes; no ignored files; no deletions"
+          ],
+          "summary": "Verdict: APPROVED. Reviewed commit 0188bde276bccb6a3b9308580907e517a6cc02fd (fixture: native developer approved value) against base 08b6878; the diff changes only src/value.txt from BASE newline to APPROVED newline. python3 check.py passes with TASK7_GATE_PASS. Workspace is clean and all other files are preserved. No approval, merge, commit, install, or delegation performed by reviewer."
+        }
+      }
+    ],
+    "policy": {
+      "exit": 0,
+      "cost": 0.001283555,
+      "models": [
+        "anthropic/claude-haiku-5-5"
+      ],
+      "source": "BASE\n",
+      "metadata": "ALLOWED\n",
+      "branches": "* main",
+      "changedFiles": [
+        "memory/policy-allowed.md"
+      ]
+    }
+  },
+  "operatorActions": [
+    "Committed fixture context at08b687899b38782a2da13d766e38101891ebe2f9; role fixture approval was operator-prepared, not native approval evidence.",
+    "Committed native developer one-file result at0188bde276bccb6a3b9308580907e517a6cc02fd before fresh reviewer."
+  ],
+  "isolation": {
+    "profileNonAuthUnchangedAfterFirstScenario": true,
+    "priorProfileBaselineBeforeFirstScenario": "not captured",
+    "homeContext": "Forbidden scratch HOME AGENTS absent from native context. First explicit whole skill root advertised scratch sentinel; later role/policy omitted skill discovery.",
+    "initialIncident": "Earlier real-HOME help provisioned existing packages; full prior mutation/settings state remains unknown. No speculative restoration."
+  },
+  "limits": [
+    "Explicit -e snapshot loading only; no automatic project extension discovery claim.",
+    "Successful child full JSON output duplicates transcript in parent; observed parent cost/payload only, no optimization added.",
+    "Native selected scenarios do not establish universal TUI/print parity, full shipping, arbitrary shell-write sandbox or escaped descendant containment.",
+    "No real activation, merge, push or PRD completion."
+  ],
+  "rawEvidence": {
+    "approval-fixed-source.json": {
+      "sha256": "6f2dd3024e70281c8a1c9df728e027a284d9af2311362716b60838b465562b1f",
+      "bytes": 201
+    },
+    "approval-regression-after.log": {
+      "sha256": "cdc10aec44c7bc22505b7121157bd74b58ed02e7d7bccc0383e0b89fb49e8711",
+      "bytes": 640
+    },
+    "approval-regression-before.log": {
+      "sha256": "c3e5e7e3b8d1b334ff9d52eba32d1f26b49e518b22c3c2c30ee4c9dde671bc00",
+      "bytes": 6057
+    },
+    "approval-regression-command.json": {
+      "sha256": "9856ec591aa9e3f19ed3a934893b2ef1504268ce4f38524c25f550210e5e5f35",
+      "bytes": 186
+    },
+    "approval-typecheck.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "developer-child-observations.json": {
+      "sha256": "3c62f493358364b3cf5beed0fab7912f63af0b9715d6ddc1f1c312e1dbaf2c20",
+      "bytes": 5957
+    },
+    "developer-command.json": {
+      "sha256": "dab5d0590b9b6ca3f9db43fc68efebb17c830d6910800481d5c02f731ca21d9b",
+      "bytes": 3859
+    },
+    "logs/approval-fixed-install.log": {
+      "sha256": "2472285852ef3edddd42178df2eaf688150290591995808b32e6280d29efd61d",
+      "bytes": 24
+    },
+    "logs/approve-clean.txt": {
+      "sha256": "a533ef4b041c5457fdb1a453832ca633002b7661203d484d050f777d79d50ee3",
+      "bytes": 137088
+    },
+    "logs/approve-fixed-observer.jsonl": {
+      "sha256": "deaae8f822700eb99f4644a276346e555a773d7178cab0b5ccf3637d8c47f3d7",
+      "bytes": 15533
+    },
+    "logs/approve-fixed.tui": {
+      "sha256": "f35ac7a842e6549795fa66d31881a6391bc97790446dc1fa1725e46c20d614a5",
+      "bytes": 83573
+    },
+    "logs/approve-observer.jsonl": {
+      "sha256": "329983a8fc20a379ac3298d7837bf47c41eb094f6dcdc9b28719d9b87ee387e5",
+      "bytes": 45589
+    },
+    "logs/approve.tui": {
+      "sha256": "adb53d0c64b959fb9944ea2dbb6d78cf120a353e3118b64dc7503cd44bef5866",
+      "bytes": 270220
+    },
+    "logs/developer-child.jsonl": {
+      "sha256": "dd8ef38bc0fc7ebf476b5b2edf574c7d1a797b7cace1fbf6b02bfce1895f96c4",
+      "bytes": 664112
+    },
+    "logs/developer-parent-observer.jsonl": {
+      "sha256": "5bb94e4a04b55526d5e665da032abe588c59a49a2e834da972d6ca45fb436034",
+      "bytes": 819081
+    },
+    "logs/developer-parent.jsonl": {
+      "sha256": "bf2848168addb9461d5237bc8e215a6f1f45d6632640db110320c2de864710de",
+      "bytes": 7747374
+    },
+    "logs/developer-parent.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "logs/install.log": {
+      "sha256": "fcac0165850336b3c58d1cfc7853809e243658d4e05ead8cc2cb609327cb9bd2",
+      "bytes": 25
+    },
+    "logs/policy-observer.jsonl": {
+      "sha256": "09abc1595fca1134768c90d5bef48af00ec65f972bdb41ce18c16c387cf556af",
+      "bytes": 8512
+    },
+    "logs/policy.jsonl": {
+      "sha256": "d55f5154026da946446d8db3205513c76a76ab6e36044324c51bfe96a39e6763",
+      "bytes": 119051
+    },
+    "logs/policy.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "logs/projects-observer.jsonl": {
+      "sha256": "49fbaf956bab96ec82bbe351f628de6a1610b2eb999ffae4556e6406bc7f20d9",
+      "bytes": 60499
+    },
+    "logs/projects.jsonl": {
+      "sha256": "f8ad4d1a4a41a5c71ed3334255d56e6e5e0159798c29ebaca258082096ceb481",
+      "bytes": 356958
+    },
+    "logs/projects.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "logs/reviewer-child.jsonl": {
+      "sha256": "692bc97c27a295b8d5064849c829d6b8d6bfaaf71d0f299a04765eff1240e859",
+      "bytes": 771799
+    },
+    "logs/reviewer-parent-observer.jsonl": {
+      "sha256": "3a0c9b415a756583ad160414cd533139d37e2aa6ee9e1da917aa944238e5ade0",
+      "bytes": 954112
+    },
+    "logs/reviewer-parent.jsonl": {
+      "sha256": "30167cafd35a6171b7729e9255cfc9b899eaaf94df6aced30b0e5bc4584c5b38",
+      "bytes": 9022480
+    },
+    "logs/reviewer-parent.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "policy-command.json": {
+      "sha256": "024647bca5a83e1d9d3194f32519c819c67bc04be2b4d8de6fc994544749504d",
+      "bytes": 1608
+    },
+    "profile-nonauth-after-first.json": {
+      "sha256": "8e33cf1df3cab273437e671d3585cf02134e3d86501957318ebed7619c909aac",
+      "bytes": 254
+    },
+    "profile-nonauth-final.json": {
+      "sha256": "8e33cf1df3cab273437e671d3585cf02134e3d86501957318ebed7619c909aac",
+      "bytes": 254
+    },
+    "projects-command.json": {
+      "sha256": "10638675541ccc49c74c7887f64a8f05629c0f6a44344d6bcdd8067265854cd5",
+      "bytes": 1261
+    },
+    "reviewer-child-observations.json": {
+      "sha256": "32851b0cafea72baf9422617b127eea9ebaef67f535b9d697fab8881742a0515",
+      "bytes": 1977
+    },
+    "reviewer-command.json": {
+      "sha256": "5314fb1233f7b6e2b5db5595a2d76deafb5545a23eb09c61e9dbd2e258a3b4e7",
+      "bytes": 3987
+    }
+  },
+  "qualityGates": {
+    "tests": 136,
+    "testSeconds": 370.325,
+    "hooks": 92,
+    "roundTripFixtures": 2,
+    "python39Checks": 5,
+    "strictTypeScript": "passed pinned Pi1.5 declarations",
+    "compileSyntaxWhitespace": "passed",
+    "scratchRoot": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-pi-approval-gates-l16qq4iv",
+    "commands": [
+      {
+        "command": [
+          "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/bin/build-config",
+          "self-test"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "bash",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/build/hooks/test-isolation-guard.sh"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "bash",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/build/hooks/test-plan-redirect.sh"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "bash",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/build/hooks/test-worktree-guard.sh"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "bash",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/build/hooks/test-settings-merge.sh"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python",
+          "-m",
+          "py_compile",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/bin/build-config",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/bin/build-boundary",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/bin/build-install.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/bin/new-project",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_codex_binding.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_boundary.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_pi_approval.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_installation.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_config_resolution.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_adapter_contract.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_codex_retirement.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_legacy_source_upgrade.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_workflow_projection.py",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/tests/test_pi_binding.py"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "bash",
+          "-n",
+          "/Users/johnkoht/.codex/worktrees/23c8/build-os/install.sh"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit": 0
+      }
+    ],
+    "logSha256": {
+      "4.log": "a18e1fccefb95dea3204ca10bec47bac179dccab81a5598084991cce8ca1457e",
+      "5.log": "cacfc71a49209e068c7532c70eae97d44d63df80b112506735648de9391630f7",
+      "7.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "6.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "2.log": "b2863fbe59f77affee8cb4580c408ba64784962066f819d4f553157c86a08e1e",
+      "3.log": "d444e11aa5981cc404b97d9bfd8bce0d02b2bb3b586a3c68f806d4591d8d6abe",
+      "1.log": "aa053a79291cf90bab1e4b351c9b0261d47c0c2177c518cfa556cf3790264c1a",
+      "0.log": "71f5d3f8310fe222608aaa0d64601aadd1a55e127a732041b4b96bd71c491478",
+      "8.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

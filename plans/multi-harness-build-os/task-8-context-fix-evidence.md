@@ -1,6 +1,6 @@
 # Task8 bounded Pi evolving-context correction
 
-**Status (November4): source gates and targeted production native recheck passed; independent /hotfix and Task8 native review required.** Root explicitly authorized this one bounded correction after the continuous native handoff passed. Task8 remains incomplete; no PRD completion/finalization/merge/activation claim. The existing continuous native evidence is preserved and is not replayed.
+**Status (November4): independently APPROVED source/native correction at3966d7e5.** Independent140/92/2/5/strictTS and raw evidence checks passed; see task-8-native-review.md. Task8 ACs pass within recorded scopes. The first supplemental INCOMPLETE report is preserved; no parser/source relaxation or further retry. Root final /ship/wrap/finalize/merge gates and activation-only PII hold remain.
 
 ## Diagnosis and producer/consumer audit
 

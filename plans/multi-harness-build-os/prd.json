@@ -242,7 +242,7 @@
       "passes": true,
       "attemptCount": 2,
       "commitSha": "bfcf5a7576bf555594a4dd29b4e3b1d11839eeae",
-      "sourceReview": "APPROVED; authenticated native evidence remains incomplete",
+      "sourceReview": "APPROVED; source74c019f, native/approval hotfixbfcf5a7; evolving-context refinement accepted with Task8",
       "verificationPrerequisite": "Fulfilled by user-confirmed isolated native-owned login profile; no credential copying",
       "nativeReview": "APPROVED; pinned Pi1.5 selected CLI/TUI scenarios in task-7-native-review.md",
       "nativeConformanceCorrection": {
@@ -289,18 +289,25 @@
         "task-5",
         "task-7"
       ],
-      "status": "in-progress",
-      "passes": false,
+      "status": "complete",
+      "passes": true,
       "attemptCount": 1,
-      "commitSha": "3d023f78047c6295ffc839ae5bc1410d11a3ce02",
-      "sourceReview": "APPROVED; final Task7 and native cross-harness evidence remain incomplete",
-      "verificationPrerequisite": "Native saved-boundary Claude→Codex→Pi handoff and independent acceptance; Task7 native evidence is accepted"
+      "commitSha": "3966d7e58610d440e82aa5a10229b4c9e50a7e1f",
+      "sourceReview": "APPROVED; source conformance and bounded evolving-context hotfix accepted at3966d7e5",
+      "verificationPrerequisite": "Fulfilled; required bounded native evidence independently accepted, with explicit telemetry/surface limits",
+      "nativeReview": "APPROVED; continuous native handoff and strict later-context role evidence in task-8-native-review.md",
+      "nativeConformanceCorrection": {
+        "attemptCount": 1,
+        "status": "complete",
+        "commitSha": "3966d7e58610d440e82aa5a10229b4c9e50a7e1f",
+        "scope": "Immutable planning anchors versus later committed context; current memory/log updates preserved"
+      }
     }
   ],
   "metadata": {
     "createdAt": "2026-11-02T03:14:23Z",
     "totalTasks": 8,
-    "completedTasks": 7,
+    "completedTasks": 8,
     "failedTasks": 0
   }
 }

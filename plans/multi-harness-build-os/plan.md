@@ -12,6 +12,10 @@ has_prd: true
 
 > Revised after the GPT-6.1 Sol review: incorporated merge-boundary handling, conservative legacy ownership, failed-activation verification, and native model-precedence checks. The full `/ship` pre-mortem and subsequent independent plan-plus-pre-mortem review passed; PRD artifacts are prepared for isolated execution.
 
+## Build verification checkpoint — 2026-11-04
+
+All eight PRD tasks are independently accepted within the recorded runtime/surface limits. The plan remains `in-progress`: root Phase4.2, wrap, finalization and explicit merge consent are still required. No live activation is authorized; the personal PII-hook alias cutover remains on HOLD. Historical execution-order/prerequisite notes below retain their dates.
+
 ## Problem
 
 Build OS contains a useful development process, but its installation and execution contracts assume Claude Code. Commands reference `~/.claude/build`, dispatch through Claude's Agent tool, select Claude model aliases, enter native Claude worktrees, and depend on Claude hook payloads. Project setup primarily writes `CLAUDE.md`. Loading Codex or Pi into a project therefore does not reliably activate the same process, context, or safeguards.

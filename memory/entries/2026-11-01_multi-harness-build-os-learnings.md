@@ -1,6 +1,10 @@
-# Multi-harness Build OS — execution in progress
+# Multi-harness Build OS — build verification accepted
 
-## Latest continuation — November4 (independent review pending)
+## Current checkpoint — November4
+
+All8 tasks independently accepted at3966d7e5; latest independent140/92/2/5/strictTS checks and92 raw hashes pass. Root final /ship review/wrap/finalize/fresh merge consent remain, with plan in-progress and no activation. [Final build verification](2026-11-04_multi-harness-build-verification.md) records exact scope, telemetry/incident limits and the PII alias-cutover HOLD.
+
+## Historical November4 pre-acceptance continuation
 
 Continuous native handoff and the bounded evolving-context correction now have exact native/tool/preservation evidence. Current source gates pass140 tests/92 hooks/two fixtures/five actual Python3.9 checks/strictTS plus compile/syntax/whitespace; original seven dirty-main hashes match. The first supplemental native role is retained INCOMPLETE for fenced JSON and its own no-checkout fixture limitation. The exactly root-authorized same-source/model recheck, after only own main-checkout materialization and raw-JSON-contract reiteration, is actual production COMPLETE with original base/readFiles unchanged and later committed context read. No parser relaxation or further retry. Known new Claude/Pi costs$0.032826415; Codex USD unexposed. Task8 remains pending independent acceptance, with7/8 still accepted; no real complete/finalize/merge/activation stamp. Original incident unknown state and PII activation HOLD remain. Details: task-8-handoff-results.json and task-8-context-fix-results.json/evidence.
 

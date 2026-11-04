@@ -13,7 +13,7 @@ Non-trivial work follows `/plan` → user `/approve` → `/ship`, `/ship lite`, 
 | Codex App | No distinct smoke | Unsupported |
 | Pi 1.5.0, Node >=22.19 | Isolated authenticated print developer/fresh reviewer, task/workspace/context/models and policy events; corrected regular-TUI exact-plan approval; bounded saved-boundary ship resume | Broad TUI/print parity and full shipping unverified; explicit extension loading, documented guard/cancellation limits remain |
 
-All `shippingVerified` flags remain false. Static tests, configuration, initialization and native inference are separate evidence scopes. See [capability contract](adapters/README.md), each [Claude](adapters/claude/README.md), [Codex](adapters/codex/README.md), [Pi](adapters/pi/README.md) binding and [dated runtime evidence](adapters/runtime-evidence.md). One continuous native Claude draft→Codex approval/build/fresh review→Pi declined-merge resume fixture now has recorded evidence, with operator Git/PRD/finalization actions labeled explicitly; independent Task8 acceptance is pending. This bounded slice does not establish a fully automated ship/merge cycle. See [handoff results](plans/multi-harness-build-os/task-8-handoff-results.json). No adapter promises a sandbox or arbitrary shell-write interception.
+All `shippingVerified` flags remain false. Static tests, configuration, initialization and native inference are separate evidence scopes. See [capability contract](adapters/README.md), each [Claude](adapters/claude/README.md), [Codex](adapters/codex/README.md), [Pi](adapters/pi/README.md) binding and [dated runtime evidence](adapters/runtime-evidence.md). One continuous native Claude draft→Codex approval/build/fresh review→Pi declined-merge resume fixture now has recorded evidence, with operator Git/PRD/finalization actions labeled explicitly; its source/native evidence is independently accepted. This bounded slice does not establish a fully automated ship/merge cycle. See [handoff results](plans/multi-harness-build-os/task-8-handoff-results.json). No adapter promises a sandbox or arbitrary shell-write interception.
 
 ## Install and migrate
 
@@ -36,7 +36,7 @@ Legacy source-linked support/CLI can change immediately when their checkout chan
 | --- | --- | --- | --- |
 | Any canonical NAME | `/NAME ORIGINAL ARGUMENTS` | `$build-os-NAME ORIGINAL ARGUMENTS` | `/skill:build-os-NAME ORIGINAL ARGUMENTS` |
 | Approval | Direct user `/approve` | Direct user `$build-os-approve` | Direct TUI `/build-os-approve SLUG` with exact-plan confirmation |
-| Ship example | `/ship lite SLUG` | `$build-os-ship lite SLUG` | `/skill:build-os-ship lite SLUG` (execution pending native acceptance) |
+| Ship example | `/ship lite SLUG` | `$build-os-ship lite SLUG` | `/skill:build-os-ship lite SLUG` (full ship unverified) |
 | Portfolio example | `/projects all` or `/projects cleanup` | `$build-os-projects all` or `cleanup` | `/skill:build-os-projects all` or `cleanup` |
 
 Canonical names: `plan`, `approve`, `ship`, `build`, `hotfix`, `review`, `pre-mortem`, `plan-to-prd`, `post-mortem`, `wrap`, `projects`, `new-project`, `build-os-retrofit`, `cleanup`. Native `/plan` and `/review` in other harnesses are not Build OS workflows. Preserve original arguments/quotes and explicitly select harness/surface before loading shared skills. Pi requires explicit `pi --extension /absolute/core/adapters/pi/extension.ts`; bare-Pi automatic extension activation is not claimed. Native resource trust/tool consent never approves a plan or merge.

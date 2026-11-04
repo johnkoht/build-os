@@ -1,5 +1,9 @@
 # Working Memory — multi-harness-build-os
 
+## Current checkpoint — 2026-11-04
+
+All8 tasks independently accepted; current source/native evidence and140/92/2/5/strictTS gates pass. Plan remains in-progress for root Phase4.2/wrap/finalize/fresh merge consent. No native/auth prerequisite remains for the required bounded verification; no further native calls. Activation-only PII-hook HOLD and original Pi incident unknown-state qualification remain. Earlier dated pending/paused notes below are historical, superseded within accepted scopes.
+
 ## Discovered Patterns
 
 - [Task 2 iteration] Native metadata must validate before any target mutation. Global sync prepares projections first and binds staged symlink contents before publication; project validation precedes deletion as well. Production CLI failure cases preserve original bytes/link type.
@@ -15,7 +19,7 @@
 
 ## Active Gotchas
 
-- [Task 2] Native projection is implemented, but legacy global sync still preserves installed bodies and installation still uses legacy paths until Tasks 3–4. Do not activate this intermediate checkout. Missing metadata fails generation; removing the shared approve flag without projection would weaken user-only invocation.
+- [Historical Task2; superseded by accepted Tasks3–4] Native projection was implemented, but legacy global sync still preserved installed bodies and installation still uses legacy paths until Tasks 3–4. Do not activate this intermediate checkout. Missing metadata fails generation; removing the shared approve flag without projection would weaken user-only invocation.
 - [Task 2] Expand BUILD_OS_HOME/BUILD_OS_CONFIG_HOME to absolute paths before worker read lists; defaults are defined before loading runtime.md. Future scaffold migration should rename/reuse templates/project-claude.md as shared content, not duplicate it.
 
 - [Task 1] Codex native custom-agent model can supersede spawn model; Task 6 must test actual conflict. Pi current official package namespace is @earendil-works/pi-coding-agent; verify/pin installed version in Task 7.
@@ -40,6 +44,9 @@
 - Full /ship already authorizes noncritical pre-mortem/PRD/build steps. Preserve actual critical-risk, structural-blocker, task-failure and final merge gates.
 
 ## Decision Ledger
+
+- [2026-11-03] Root adjudicated Pi execution anchors: supplied plan.md/prd.md/prd.json require original-base existence; other original-base context may evolve, newly introduced context requires committedHEAD. No request-schema extension, blanketdirtyban, changedbase or omittedreadlist — docs affected: task-8-context-fix-prompt.md, adapters/pi/{role-bridge.ts,README.md,LEARNINGS.md}, production regressions — status: folded (exact ACs attached to active bounded correction).
+- [2026-11-03] Root accepted native Codex build effects plus independently observable fresh CLI reviewer for continuity, with prior Task6 role proof; hidden nested child telemetry is unknown, not inferred from parent prose. Scratch SQLite native historical-metadata backfill is a recorded limit, no more history query and no unrelated metadata committed — docs affected: task-8-handoff-results.json, task-8-evidence.md, current memory/holistic audit — status: folded (exact evidence/docs requirements attached to active Task8).
 
 - [2026-11-03] Source upgrades affect old Claude build/CLI links before installer migration; permit only the known Claude compatibility-link fallback for an absent default neutral core, preserve explicit roots/legacy personal authority and unknown-output conflicts — docs affected: build/runtime.md, build/AGENTS.md, CLAUDE.md, templates/project-agents.md, adapters/claude/README.md, build/internals.md, build/installation.md, README.md, bin/LEARNINGS.md — status: folded. Regression uses actual9bb1d00 installation/generation then source-only upgrade; no arbitrary checkout discovery or Codex/Pi fallback.
 
@@ -208,3 +215,21 @@ Actual isolated Pi1.5 native projects, separate developer/fresh reviewer and mod
 [DONE:7] Task7 independently APPROVED at bfcf5a7576bf555594a4dd29b4e3b1d11839eeae after user-confirmed isolated login, actual native projects/arguments, separate production developer+fresh reviewer/context/workspace/model reports, model-origin policy and corrected exact-plan TUI approval. All34 raw hashes/native event evidence independently verified without inference. Bounded /hotfix first review APPROVED; profile routing local adapters/pi/LEARNINGS.md. Native mode/UI/Yes observation now forwards exact target; plan changed/removed during confirm rejects; shell tty is not native origin. Initial positive failure retained. Historical source attempt2 unchanged; new conformance correction attempt1 accepted.
 
 Independent136 tests (348.322s),92 hooks,two fixtures,five actual Python3.9 checks,strict TypeScript,compile/syntax/whitespace pass. Seven of eight tasks complete; Task8 source approved, native continuity pending. Root-authorized next scope is one small native Claude draft→explicit Sol Codex approval/build/fresh review→Pi saved-boundary resume after declined fixture merge, with exact operator Git/finalization labels. No recursive fullship, no extra native failed-merge if existing automated evidence suffices, no real merge/activation. Exact prompt task-8-native-prompt.md; proceed sequentially without new permission.
+
+## Task8 final-acceptance hold — evolving Pi context
+
+Continuous native Claude draft→explicit Sol Codex approve/build/freshreview→Pi declined-merge resume passed with actual shared-artifact/tool/preservation evidence; hidden nested Codex child telemetry remains unavailable and excluded per root adjudication. Runtime scratch SQLite auto-backfilled unrelated historical thread metadata; own derived broad metadata output deleted, native DB untouched, no further history queries, no unrelated metadata committed. This does not establish empty native history.
+
+Root producer/consumer audit then reproduced original-base-only plans/* validation rejecting valid later committed taskreview/boundary context. Final Task8 acceptance is held for bounded structured correction in task-8-context-fix-prompt.md plus actual production before/after regressions, one targeted native later-context dispatch and independent review. Preserve existing valid evolving workingmemory/buildlog updates; no blanketdirtyban or base=HEAD/readlist omission workaround. Root exactanchor adjudication is pending; source edit waits for that policy, independent before-regression preparation continues. No complete/finalize/merge claim.
+
+Root adjudication folded: initial supplied execution anchors are exactly plan.md/prd.md/prd.json at originalbase. Other original-base context permits current updates; new context needs committedHEAD. Standalonebuild laterpremortem valid. No new requestfield/workflowengine/blanketdirtyban. Exact rule and all canonical sibling cases assigned as correction ACs in task-8-context-fix-prompt.md; source correction now authorized.
+
+## Supplemental native report-contract recheck —2026-11-04
+
+First targeted native gitboss actually dispatched with same originalbase/later committedcontext and read the required evidence, but returned fencedJSON so production collector correctly remained INCOMPLETE. Own supplemental --no-checkout clone main/index was unmaterialized, observed as pre-existing deletions; original continuity fixture remains intact. Root authorized EXACTLY ONE corrected supplemental check, same model/source: materialize only own scratch main/index from knownHEAD, retain originalworktreebase/readFiles, reiterate existing rawJSONONLY report contract and read-only/noapprove/nomerge scope. No parser/source change or failed-output reinterpretation. Preserve first output/cost/limitation. If second report fails, stop exactresult/scope, no speculative retry. Historical November3 dates stay; ongoing run/checkpoint uses actual November4 timestamps.
+
+[DONE:8] November4 — Task8 independently APPROVED at3966d7e58610d440e82aa5a10229b4c9e50a7e1f. All eight tasks now complete/passestrue; failedTasks remains0 and historical attempts are preserved. Continuous native Claude draft→explicit Sol Codex approval/build/fresh review→Pi declined-merge resume retained one plan/PRD/memory and merge-pending/no-rebuild/no-consent. The bounded Pi evolving-context correction retains original planning anchors/base while allowing valid later committed reports/boundaries and existing mutable memory/log context; no schema or blanket dirty ban.
+
+Independent140 tests (385.511s),92 hook assertions,two fixtures,five actual Python3.9 checks,strict pinned TypeScript,compile/syntax/whitespace and seven original main hashes pass. All92 native evidence hashes independently verified without inference/auth/history query. Strict first supplemental fenced report remains INCOMPLETE; the exactly authorized same-source/parser/model recheck is production COMPLETE. Hidden Codex nested-child/effective-model telemetry is not invented, native SQLite metadata backfill stays qualified, operator actions and known costs are explicit. Profile routing is local adapters/pi/LEARNINGS.md.
+
+Current PRD/sourceReview/nativeReview, README/runtime checkpoint, memory/index and holistic audit now reflect8/8. Historical failures/prerequisites remain dated. Plan remains in-progress; no final /ship review, wrap, finalization, push/merge or activation performed here. STOP for root Phase4.2 independent Sol review and subsequent gates. Actual installation guide retains the confirmed personal PII-hook/legacy-alias activation HOLD; unrelated user files remain outside this feature.

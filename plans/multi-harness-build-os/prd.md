@@ -135,7 +135,7 @@ Provide Pi workflow skills/templates and only the minimal extension or subproces
 
 **Dependencies:** task-6. **Pre-mortem risks:** 4, 5, 7, 8.
 
-**Current status (November3):** COMPLETE after independent native/hotfix acceptance at `bfcf5a7`; prior source acceptance74c019f retained. Pinned Pi1.5 selected native CLI roles/policy and TUI canonical approval are verified within recorded scopes. Task8 native saved-boundary handoff remains; no full-shipping or broad surface claim.
+**Current status (November3):** COMPLETE after independent native/hotfix acceptance at `bfcf5a7`; prior source acceptance74c019f retained. Pinned Pi1.5 selected native CLI roles/policy and TUI canonical approval are verified within recorded scopes. Task8 native handoff and evolving-context refinement are now independently accepted; no full-shipping or broad surface claim.
 
 **Acceptance criteria:**
 
@@ -151,9 +151,9 @@ Provide Pi workflow skills/templates and only the minimal extension or subproces
 
 Run combined conformance, audit production callers and final docs, record accurate support evidence, prepare rollback/post-merge activation instructions, and complete Build OS memory and holistic review.
 
-**Dependencies:** task-5, task-7. Task5 is independently complete; final completion still requires accepted Pi evidence and combined conformance. **Pre-mortem risks:** 1, 2, 3, 4, 5, 6, 7, 8.
+**Dependencies:** task-5, task-7. Task5 and Task7 are independently complete; combined source/native conformance is independently accepted within recorded scopes. **Pre-mortem risks:** 1, 2, 3, 4, 5, 6, 7, 8.
 
-**Current status (November3):** SOURCE independently APPROVED at `3d023f7` on first review; overall in-progress/passes false. Task7 native evidence is independently accepted; native cross-harness evidence remains mandatory. Seven of eight tasks are complete; no finalize, wrap-ready or merge claim.
+**Current status (November4):** COMPLETE after independent source/native acceptance at `3966d7e5`, including the bounded evolving-context hotfix. All eight tasks pass. The plan remains in-progress for root Phase4.2, wrap, finalization and fresh merge consent; no live activation or merge is claimed.
 
 **Acceptance criteria:**
 

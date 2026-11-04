@@ -4,13 +4,15 @@ Project-local memory for the build-os meta-system. Cross-project preferences liv
 
 ## Entries
 
+- [2026-11-04] [multi-harness-build-verification](entries/2026-11-04_multi-harness-build-verification.md) — 8/8 independently accepted; root ship/wrap/merge gates and PII activation hold remain
+
 - [2026-11-03] [pi-native-acceptance](entries/2026-11-03_pi-native-acceptance.md) — isolated production roles/policy and corrected TUI approval independently accepted; native handoff remains
 
 - [2026-11-03] [pi-adapter-source](entries/2026-11-03_pi-adapter-source.md) — historical Pi source checkpoint; native gap superseded by pi-native-acceptance; incident unknown state retained
 
 - [2026-11-02] [claude-native-smoke](entries/2026-11-02_claude-native-smoke.md) — fourteen bounded print scenarios independently accepted for Task5; TUI/full shipping remain unverified
 
-- [2026-11-01] [multi-harness-build-os](entries/2026-11-01_multi-harness-build-os-learnings.md) — 7/8 accepted; native continuity supplied; evolving-context correction/native review pending
+- [2026-11-01] [multi-harness-build-os](entries/2026-11-01_multi-harness-build-os-learnings.md) — 8/8 accepted; native continuity/context correction verified; root final ship gates pending
 
 - [2026-11-01] [claude-binding-partial](entries/2026-11-01_claude-binding-partial.md) — historical hook correction/usage-limit checkpoint; superseded by November2 native print acceptance
 

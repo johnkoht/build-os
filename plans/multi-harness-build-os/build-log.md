@@ -183,3 +183,7 @@ Canonical /wrap passed at clean c390fe5:8/8 accepted, plan correctly in-progress
 ## Ship Phase 5.5 — branch finalization (2026-11-04)
 
 After independent final review READY and clean /wrap, stamped plan status shipped on the feature branch. PRD reconciliation verified all8 statuses complete/passes true and completedTasks8 (already correct; no unnecessary rewrite). Current memory/working-memory/audit point to final review and wrap and distinguish branch finalization from mainline inclusion. Next capture original-base98d4622275cbb30b299a74824fd993885c94844d, mainline refs/heads/main, harness codex into merge-boundary.json only on helper success, then commit evidence. Gitboss/current user consent remain required; no merge/push/activation.
+
+## Saved merge boundary — 2026-11-04
+
+Successful production capture emitted the committed merge-boundary.json. Workspace /Users/johnkoht/.codex/worktrees/23c8/build-os; branch feature/multi-harness-build-os; original base98d4622275cbb30b299a74824fd993885c94844d; mainline refs/heads/main; originating harness codex. Finalized commit b6eafc18e0b2c9e915aaec6e2c00a940b459e6d7. This record grants no consent. Resume only wrap/gitboss/current merge decision, never rebuild or reset completed tasks. Main/unrelated user work and separately held activation remain unchanged.

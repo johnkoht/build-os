@@ -1,4 +1,18 @@
-# Build holistic source audit — native verification pending
+# Build holistic audit — Task8 correction/native review pending
+
+**Current November4 outcome:** Tasks1–7 are independently accepted (7/8), Task8 source3d023f7 is approved, and the continuous native handoff evidence is supplied. Task8 final acceptance is held for independent review of its explicitly authorized Pi evolving-context /hotfix and native evidence; source gates and the bounded production COMPLETE native recheck are supplied. No all-complete, final /ship review, /wrap, finalization or merge readiness is asserted by this audit.
+
+The actual continuous fixture preserves one native-Claude draft/native-Codex-approved plan and project memory through native Build effects, independently observable fresh Codex review and normal Pi declined-merge resume. Original planning base/committed diff/gate/state and native/operator action boundaries are recorded in task-8-handoff-results.json. Hidden nested-worker details are unavailable and not inferred; existing accepted Task6 separate-role proof remains separate. The scoped scratch Codex SQLite metadata-backfill observation is disclosed, with no further history/credential query or native DB alteration. The source architecture/caller audit below remains valid; no controller/SDK/platform was added.
+
+Root's additional actual producer/consumer audit found that Pi demanded all execution plans/* files at original base, incorrectly rejecting later committed review/correction/boundary context. The exact approved correction retains supplied plan.md/prd.md/prd.json at original base, allows current updates to original-base context and later committed-HEAD ancillary context, preserves original request/report base and all identity/isolation checks, and rejects new untracked context actionably. Four actual-production methods/75 rows cover all five execution roles plus existing mutable memory/log behavior and initial-anchor preservation. Post-source140/92/2/5/strictTS gates and direct production-bridge native later-context gitboss evidence are recorded in task-8-context-fix-evidence.md. First strict report rejection remains INCOMPLETE; the exactly root-authorized clean-fixture/raw-JSON recheck is production COMPLETE without parser/source change. No broad paid replay. Independent review remains required.
+
+Current memory/index and root-owned tracking retain7/8 accepted. Original unrelated main work is preserved; seven initial hashes match after native continuity. Activation remains on HOLD until the personal untracked PII hook/legacy-alias transport is separately preserved/reconciled. Earlier Pi real-HOME package provisioning retains its unknown complete prior settings/mutation state. No real global install/settings/source change, merge/push/activation or credential copy is part of this work. shippingVerified flags remain false, and App/full-shipping/native custom-file precedence/general mode and shell-sandbox limits remain explicit.
+
+The dated source-audit checkpoint below is historical and superseded by this current status. Its old login checklist is not a current request to reauthenticate or replay accepted native scenarios.
+
+## Historical source-audit checkpoint — before Task7 native acceptance
+
+### Historical audit title: Build holistic source audit — native verification pending
 
 **Outcome: shared source and independent implementation review are complete; the full objective remains INCOMPLETE.** Tasks1–6 are accepted. Task7 source74c019f and Task8 source3d023f7 are independently approved, while their mandatory native ACs remain open. Plan status stays in-progress and completedTasks stays6/8. This is not /wrap, final /ship review, finalization or merge authorization.
 

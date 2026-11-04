@@ -56,12 +56,21 @@ export function validateRequest(value: unknown, currentWorkspace: string): RoleR
   git(result.workspace, "merge-base", "--is-ancestor", result.base, "HEAD");
   if (git(result.workspace, "branch", "--show-current") !== result.branch) throw new Error("Assigned branch does not match workspace");
   if (result.phase === "execution") {
-    // Planned builds supply committed planning context. Hotfix/review may have
-    // no PRD; projects/planning may span multiple plans. The bridge does not
-    // reimplement workflow lifecycle rules from canonical commands.
+    // The original workspace base anchors governing plan/PRD existence, not
+    // every future review, correction or boundary. Existing context may evolve;
+    // newly introduced ancillary context needs a committed HEAD presence proof.
+    // Hotfix/review may have no PRD. Canonical callers own workflow lifecycle.
     for (const path of result.readFiles) {
       const local = relative(result.workspace, path);
-      if (local.startsWith("plans/")) git(result.workspace, "cat-file", "-e", `${result.base}:${local}`);
+      if (!local.startsWith("plans/")) continue;
+      const recordedAt = (commit: string) => spawnSync("git", ["-C", result.workspace, "cat-file", "-e", `${commit}:${local}`], { stdio: "ignore" }).status === 0;
+      if (recordedAt(result.base)) continue;
+      if (["plan.md", "prd.md", "prd.json"].includes(local.split("/").at(-1) ?? "")) {
+        throw new Error(`Initial governing planning context missing at original base: ${path}; restore the required planning evidence without changing the recorded base`);
+      }
+      if (!recordedAt("HEAD")) {
+        throw new Error(`Commit required execution context before dispatch: ${path}; it is absent from original base and current HEAD. Keep the original base unchanged`);
+      }
     }
     const prdPath = result.readFiles.find(p => p.endsWith("/prd.json"));
     if (result.role === "developer" && prdPath) {

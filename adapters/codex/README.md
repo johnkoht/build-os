@@ -52,3 +52,9 @@ No Build OS Codex hook transport is implemented or verified. Current docs expose
 ## Official interfaces checked 2026-11-02
 
 [Skills and invocation policy](https://learn.chatgpt.com/docs/build-skills), [standalone custom agents and model precedence](https://learn.chatgpt.com/docs/agent-configuration/subagents), [AGENTS overrides](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference). Installed CLI help/version and actual scenario results belong in Task6 evidence; these references alone establish no passing native scenario.
+
+## Saved-boundary continuity evidence
+
+Task8 records one native Claude-draft→Codex explicit approval/Build→fresh Codex CLI reviewer→Pi declined-merge resume fixture. The fresh reviewer actually verifies the same linked workspace/base/committed source diff/check/context and original memory without mutation. Operator Git/PRD/finalization handoffs remain explicit. Detailed nested-worker events are absent from this CLI JSON route; parent prose does not establish hidden worker identity/model/context/report. Exact configured Sol and separately unavailable effective-model telemetry are retained. The accepted Task6 separate-role proof is not replayed or broadened. See Task8 handoff results and runtime-evidence.md for this bounded continuity slice; no fully automatic ship/merge claim.
+
+A scratch sqlite_home can receive historical thread-metadata backfill from the retained owning profile. It is not proof of an empty-history runtime. Do not query broad history for telemetry or infer model identity from unrelated rows; keep evidence scoped to actual own-run outputs. Task8's read-only scratch query encountered such metadata, opened no external transcript/credentials, removed only its own derived broad output and left native databases untouched. Settings/guidance/resource isolation and native-owned bookkeeping are separate claims.

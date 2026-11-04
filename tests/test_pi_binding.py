@@ -18,7 +18,7 @@ class PiBindingTests(unittest.TestCase):
     call = installation.InstallationTests.call
     write = installation.InstallationTests.write
 
-    def fixture(self):
+    def fixture(self, planning_names=('plan.md', 'prd.json', 'pre-mortem.md', 'working-memory.md')):
         self.env['BUILD_OS_HOME'] = str(self.source)
         self.env['BUILD_OS_PYTHON'] = sys.executable
         self.env['BUILD_OS_PI_EXECUTABLE'] = str(self.base / 'pi')
@@ -46,7 +46,7 @@ print(json.dumps({'type':'message_end','message':{'role':'assistant','provider':
 print(json.dumps({'type':'agent_settled','aborted':False}))
 ''')
         (self.base / 'pi').chmod(0o755)
-        for name in ('plan.md', 'prd.json', 'pre-mortem.md', 'working-memory.md'):
+        for name in planning_names:
             self.write(self.project / 'plans/example' / name,
                        json.dumps({'userStories': [{'id': 'one'}]}) if name == 'prd.json' else 'Committed planning context\n')
         self.write(self.project / 'src/value.txt', 'BASE\n')
@@ -411,3 +411,109 @@ console.log(JSON.stringify(result));
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PiEvolvingContextTests(unittest.TestCase):
+    """Original planning base stays fixed while real committed context evolves."""
+    setUp = installation.InstallationTests.setUp
+    write = installation.InstallationTests.write
+    fixture = PiBindingTests.fixture
+    bridge = PiBindingTests.bridge
+    roles = ('developer', 'reviewer', 'orchestrator', 'gitboss', 'product-manager')
+
+    def git(self, *args):
+        result = subprocess.run(['git', '-C', str(self.workspace), *args], env=self.env,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip()
+
+    def request_for(self, role, paths, task='one'):
+        request = {**self.request, 'role': role, 'task': task, 'readFiles': [str(p) for p in paths]}
+        report = {key: request[key] for key in ('task', 'phase', 'role', 'workspace', 'base', 'branch')}
+        report.update(state='COMPLETE', checks=['real production bridge fixture'], summary='Independent fixture report')
+        self.env['PI_REPORT'] = json.dumps(report)
+        return request
+
+    def test_later_committed_context_for_all_roles_keeps_original_base(self):
+        # Standalone build may produce pre-mortem/review after workspace entry.
+        self.fixture(('plan.md', 'prd.md', 'prd.json', 'working-memory.md', 'build-log.md'))
+        original = self.request['base']
+        plan = self.workspace / 'plans/example'
+        later = ('task-1-review.md', 'task-2-sanity.md', 'task-2-prompt.md',
+                 'task-1-correction.md', 'task-1-evidence.md', 'merge-boundary.json',
+                 'post-mortem.md', 'pre-mortem.md', 'review.md')
+        for name in later:
+            self.write(plan / name, 'Later committed context: ' + name + '\n')
+        self.write(plan / 'prd.json', json.dumps({'userStories': [{'id': 'one'}, {'id': 'two'}]}))
+        self.write(plan / 'working-memory.md', 'Committed current task2 working memory\n')
+        self.git('add', 'plans')
+        self.git('commit', '-m', 'later task review, correction, boundary and current PRD')
+        self.assertNotEqual(self.git('rev-parse', 'HEAD'), original)
+        before = installation.tree(self.workspace)
+        for role in self.roles:
+            for name in later:
+                with self.subTest(role=role, context=name):
+                    paths = [plan / name, plan / 'plan.md', plan / 'prd.md',
+                             plan / 'prd.json', plan / 'working-memory.md']
+                    result = self.bridge(self.request_for(role, paths, task='two'))
+                    self.assertEqual(result['state'], 'COMPLETE', result)
+                    self.assertEqual(result['report']['base'], original)
+                    self.assertEqual(self.request['base'], original)
+                    prompt = json.loads((self.base / 'args.json').read_text())[-1]
+                    self.assertIn('intended base ' + original, prompt)
+                    self.assertIn(str(plan / name), prompt)
+        self.assertEqual(installation.tree(self.workspace), before)
+
+    def test_original_context_keeps_current_uncommitted_memory_and_log_updates(self):
+        self.fixture(('plan.md', 'prd.md', 'prd.json', 'working-memory.md', 'build-log.md'))
+        original = self.request['base']
+        plan = self.workspace / 'plans/example'
+        self.write(plan / 'working-memory.md', 'Current uncommitted cross-task learning\n')
+        self.write(plan / 'build-log.md', 'Current uncommitted task progress\n')
+        before = installation.tree(self.workspace)
+        for role in self.roles:
+            with self.subTest(role=role):
+                result = self.bridge(self.request_for(role, [plan / name for name in
+                    ('plan.md', 'prd.md', 'prd.json', 'working-memory.md', 'build-log.md')]))
+                self.assertEqual(result['state'], 'COMPLETE', result)
+                self.assertEqual(result['report']['base'], original)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), original)
+        self.assertEqual(installation.tree(self.workspace), before)
+
+    def test_new_untracked_context_requires_commit_before_any_spawn(self):
+        self.fixture()
+        plan = self.workspace / 'plans/example'
+        for name in ('task-1-review.md', 'merge-boundary.json'):
+            self.write(plan / name, 'Required new untracked context\n')
+        before = installation.tree(self.workspace)
+        for role in self.roles:
+            for name in ('task-1-review.md', 'merge-boundary.json'):
+                with self.subTest(role=role, context=name):
+                    result = self.bridge(self.request_for(role, [plan / name]))
+                    self.assertEqual(result['state'], 'INCOMPLETE', result)
+                    self.assertIn('Commit required execution context', result['error'])
+                    self.assertIn(str(plan / name), result['error'])
+                    self.assertIn('original base', result['error'])
+                    self.assertFalse((self.base / 'args.json').exists())
+        self.assertEqual(installation.tree(self.workspace), before)
+
+    def test_supplied_initial_governing_anchors_still_require_original_base(self):
+        self.fixture(())
+        original = self.request['base']
+        plan = self.workspace / 'plans/example'
+        for name in ('plan.md', 'prd.md', 'prd.json'):
+            self.write(plan / name, json.dumps({'userStories': [{'id': 'one'}]})
+                       if name == 'prd.json' else 'Later file cannot replace initial planning proof\n')
+        self.git('add', 'plans')
+        self.git('commit', '-m', 'governing context introduced only after original base')
+        before = installation.tree(self.workspace)
+        for role in self.roles:
+            for name in ('plan.md', 'prd.md', 'prd.json'):
+                with self.subTest(role=role, context=name):
+                    result = self.bridge(self.request_for(role, [plan / name]))
+                    self.assertEqual(result['state'], 'INCOMPLETE', result)
+                    self.assertIn('Initial governing planning context', result['error'])
+                    self.assertIn('original base', result['error'])
+                    self.assertFalse((self.base / 'args.json').exists())
+        self.assertEqual(self.request['base'], original)
+        self.assertEqual(installation.tree(self.workspace), before)

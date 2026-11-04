@@ -238,12 +238,19 @@
       "dependsOn": [
         "task-6"
       ],
-      "status": "in-progress",
-      "passes": false,
+      "status": "complete",
+      "passes": true,
       "attemptCount": 2,
-      "commitSha": "74c019f1efcd8e587a61b47dce96af75565c4487",
+      "commitSha": "bfcf5a7576bf555594a4dd29b4e3b1d11839eeae",
       "sourceReview": "APPROVED; authenticated native evidence remains incomplete",
-      "verificationPrerequisite": "User-confirmed native login in the isolated scratch Pi profile; no retry until confirmation. A refreshed ordinary profile alone is not isolated production CLI proof."
+      "verificationPrerequisite": "Fulfilled by user-confirmed isolated native-owned login profile; no credential copying",
+      "nativeReview": "APPROVED; pinned Pi1.5 selected CLI/TUI scenarios in task-7-native-review.md",
+      "nativeConformanceCorrection": {
+        "attemptCount": 1,
+        "status": "complete",
+        "commitSha": "bfcf5a7576bf555594a4dd29b4e3b1d11839eeae",
+        "scope": "Native TUI confirmation versus shell tty; exact-byte post-confirm check"
+      }
     },
     {
       "id": "task-8",
@@ -287,13 +294,13 @@
       "attemptCount": 1,
       "commitSha": "3d023f78047c6295ffc839ae5bc1410d11a3ce02",
       "sourceReview": "APPROVED; final Task7 and native cross-harness evidence remain incomplete",
-      "verificationPrerequisite": "Authenticated isolated Pi production CLI/bridge evidence and native saved-boundary Claude→Codex→Pi handoff"
+      "verificationPrerequisite": "Native saved-boundary Claude→Codex→Pi handoff and independent acceptance; Task7 native evidence is accepted"
     }
   ],
   "metadata": {
     "createdAt": "2026-11-02T03:14:23Z",
     "totalTasks": 8,
-    "completedTasks": 6,
+    "completedTasks": 7,
     "failedTasks": 0
   }
 }

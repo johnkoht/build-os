@@ -1,4 +1,6 @@
-# Task7 — Pi adapter evidence (verification INCOMPLETE)
+> Current November3 acceptance: Task7 native evidence and bounded approval hotfix independently APPROVED at bfcf5a7; see task-7-native-review.md/task-7-native-results.json. Earlier incomplete checkpoints below are historical and superseded within the tested scopes. Task8 native handoff remains pending; no full-shipping/global-discovery claim.
+
+# Task7 — Pi adapter evidence (independently accepted native scope)
 
 Pi remains experimental and shippingVerified is false. Source implementation and unauthenticated native checks do not satisfy the mandatory real authenticated independent worker/reviewer workflow. Independent source review and native acceptance remain separate; no PRD completion stamp or Task8 execution is claimed here.
 

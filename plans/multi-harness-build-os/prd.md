@@ -135,7 +135,7 @@ Provide Pi workflow skills/templates and only the minimal extension or subproces
 
 **Dependencies:** task-6. **Pre-mortem risks:** 4, 5, 7, 8.
 
-**Current status (November3):** SOURCE independently APPROVED at `74c019f` after one correction; overall in-progress/passes false pending authenticated Pi evidence. No auth retry until builder confirms refresh. Root authorized independently useful Task8 implementation after this source review; final dependencies and ACs remain unchanged.
+**Current status (November3):** COMPLETE after independent native/hotfix acceptance at `bfcf5a7`; prior source acceptance74c019f retained. Pinned Pi1.5 selected native CLI roles/policy and TUI canonical approval are verified within recorded scopes. Task8 native saved-boundary handoff remains; no full-shipping or broad surface claim.
 
 **Acceptance criteria:**
 
@@ -153,7 +153,7 @@ Run combined conformance, audit production callers and final docs, record accura
 
 **Dependencies:** task-5, task-7. Task5 is independently complete; final completion still requires accepted Pi evidence and combined conformance. **Pre-mortem risks:** 1, 2, 3, 4, 5, 6, 7, 8.
 
-**Current status (November3):** SOURCE independently APPROVED at `3d023f7` on first review; overall in-progress/passes false. Final authenticated Pi and native cross-harness evidence remain mandatory. Six of eight tasks are complete; no finalize, wrap-ready or merge claim.
+**Current status (November3):** SOURCE independently APPROVED at `3d023f7` on first review; overall in-progress/passes false. Task7 native evidence is independently accepted; native cross-harness evidence remains mandatory. Seven of eight tasks are complete; no finalize, wrap-ready or merge claim.
 
 **Acceptance criteria:**
 

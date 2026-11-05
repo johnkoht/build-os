@@ -1,7 +1,6 @@
 ---
 name: gitboss
 description: Git gatekeeper for post-build review, merge, and versioning decisions
-tools: read,bash
 ---
 
 # Gitboss — Git Gatekeeper
@@ -59,7 +58,7 @@ git pull origin main
 git merge --no-ff feature/{slug} -m "feat: {slug}
 
 Merged via gitboss.
-PRD: dev/work/plans/{slug}/prd.md"
+PRD: plans/{slug}/prd.md"
 git push origin main
 ```
 
@@ -111,7 +110,7 @@ Merge complete. Ready to release?
 
 **Branch**: feature/{slug} → main
 **Commit**: {sha}
-**Model:** [the model you are running on, per your system prompt — e.g. sonnet]
+**Model:** [the model you are running on, as reported by the runtime; distinguish configured from observed identity]
 
 **Next**: Ready to release? (P/M/S)
 ```

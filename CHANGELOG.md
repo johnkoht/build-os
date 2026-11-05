@@ -2,6 +2,12 @@
 
 Notable changes to build-os. Newest first.
 
+## 2026-11-03 — multi-harness source checkpoint (not activated)
+
+One canonical workflow/context source now feeds selected Claude/Codex and experimental Pi bindings. Added neutral scoped configuration, staged tracked snapshots, exact ownership/recovery/rollback, missing-only AGENTS scaffold and merge-pending saved boundaries. Legacy source-linked Claude bootstrap remains usable before migration; unknown output still requires genuine prior provenance. See [installation/migration](build/installation.md) and the [runtime support matrix](README.md#runtime-evidence-and-limits).
+
+Claude 2.1.309 print and Codex CLI 0.166.0 have bounded native evidence. Pi 1.5.0 source is independently approved but authenticated acceptance and native cross-harness handoff remain INCOMPLETE. No full-shipping, Codex App, live activation or mainline completion claim. Earlier entries below describe their dated release behavior, superseded by current instructions where linked.
+
 ## 2026-08-10 — decision-ledger
 
 Rulings that supersede documented rules (PROFILE/LEARNINGS) now get captured, drained back into the docs, and gated — closing the stale-by-supersession gap where agents quote partially-outdated docs as ground truth (motivated by a kohbo-dashboard incident: three wrong ACs written from a 679-line PROFILE that a ruling had updated in one section but not another).
@@ -17,6 +23,8 @@ Rulings that supersede documented rules (PROFILE/LEARNINGS) now get captured, dr
 - `/plan-to-prd` AC quality check: documented rules cited in ACs are claims — verify against shipped code before quoting.
 
 ## 2026-08-09 — model-config-extension
+
+> 2026-11-01: The inline-frontmatter claim in this historical entry is superseded; see [current documented behavior and unverified runtime limit](commands/LEARNINGS.md#inline-model-behavior-is-versioned-explicit-projects-workers-stay-mechanical). Historical release outcomes remain unchanged.
 
 Dispatch-time model config for role subagents — closes the gap left by `model:` frontmatter, which Claude Code ignores for inline skill execution.
 

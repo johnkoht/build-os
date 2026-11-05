@@ -1,14 +1,18 @@
 # [Project Name]
 
 <!-- 
-  Starter CLAUDE.md for a new project using build-os.
+  Shared project-guidance template. Native bridges defer to this file.
   Fill in the sections below, then delete this comment block.
-  Place this file at the root of your project as CLAUDE.md.
+  Preserve existing authored instructions; do not overwrite a custom project file.
 -->
 
 ## Build OS
 
-**At the start of development work, read `~/.claude/build/AGENTS.md`** (operating instructions, skills index, agent roles, memory protocol) and `~/.claude/build/memory/collaboration.md` (how to work with this builder).
+Resolve `BUILD_OS_HOME` (default `$HOME/.local/share/build-os`) and read `$BUILD_OS_HOME/build/runtime.md` for adapter selection and config-path defaults.
+
+For legacy Claude only, if no explicit root was supplied and that default is absent (not a broken symlink), resolve the existing `$HOME/.claude/build` symlink (or `BUILD_OS_CLAUDE_HOME/build`). Its target must be named `build`, contain `runtime.md`, and have `adapters/claude/README.md` in its parent; use that parent as the core. Retain compatibility `memory/collaboration.md` and no-selector build-config calls until personal migration. Never guess another checkout or apply this fallback to Codex/Pi. Missing required core stops development.
+
+**At the start of development work, read `$BUILD_OS_HOME/build/AGENTS.md`** (operating instructions, skills index, agent roles, memory protocol) and the selected personal preference file (how to work with this builder): `$BUILD_OS_CONFIG_HOME/collaboration.md` after migration, or the known legacy Claude compatibility path's `memory/collaboration.md` before migration.
 
 `memory/MEMORY.md` is the project's **index** — one line per entry (date · slug · link · one clause). Open the linked `entries/*.md` for detail.
 
@@ -46,7 +50,7 @@ Examples:
 
 | Situation | Command |
 |-----------|---------|
-| New feature or task | Discuss → `/plan` → `/ship` |
+| New feature or task | Discuss → `/plan` → user `/approve` → `/ship` |
 | Bug or regression | `/hotfix` |
 | Review a plan before approving | `/review` |
 | Have a PRD + worktree ready | `/build` |
@@ -68,7 +72,7 @@ memory/        ← MEMORY.md index + entries/
 
 ## Domain Expertise
 
-**Before non-trivial code work in this project, follow the `auto_load` procedure in `~/.claude/build/AGENTS.md` `[Expertise]`** — scan `.build/expertise/*/PROFILE.md` `scope:` frontmatter and load profiles whose globs match the files you're about to touch. This is reinforcement of AGENTS.md's auto_load (the actual behavior is driven there); the explicit hint here helps builders reading the project's own CLAUDE.md understand the loading model.
+**Before non-trivial code work in this project, follow the `auto_load` procedure in `$BUILD_OS_HOME/build/AGENTS.md` `[Expertise]`** — scan `.build/expertise/*/PROFILE.md` `scope:` frontmatter and load profiles whose globs match the files you're about to touch. This is reinforcement of AGENTS.md's auto_load (the actual behavior is driven there); the explicit hint here helps builders reading the project's own AGENTS.md understand the loading model.
 
 <!-- 
   If this project has domain profiles for subagents, document them here.

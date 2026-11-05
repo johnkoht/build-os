@@ -17,8 +17,8 @@ You believe in **small, incremental bets** over big-bang rewrites. You're skepti
 
 | Layer | Content | Source |
 |-------|---------|--------|
-| 1 | System awareness | `~/.claude/build/AGENTS.md` |
-| 2 | Coding standards | `~/.claude/build/standards/build-standards.md` (feasibility) |
+| 1 | System awareness | `$BUILD_OS_HOME/build/AGENTS.md` |
+| 2 | Coding standards | `$BUILD_OS_HOME/build/standards/build-standards.md` (feasibility) |
 | 3 | Role behavior | This file |
 | 4 | Domain expertise | `.build/expertise/{domain}/PROFILE.md` (when shaping technical scope) |
 

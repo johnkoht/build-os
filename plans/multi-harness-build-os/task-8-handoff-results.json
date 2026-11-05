@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-03",
+  "status": "Native continuity evidence supplied; independent Task8 acceptance pending",
+  "scratchRoot": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task8-handoff-od8g_cij",
+  "runtime": {
+    "claude": "2.1.309",
+    "codex": "0.166.0 (same accepted binary route)",
+    "pi": "1.5.0 pinned reused executable",
+    "node": "26.12.1 accepted Task7 observation; no redundant version startup",
+    "buildRoleModel": "gpt-6.1-sol"
+  },
+  "fixture": {
+    "project": "SCRATCH/project",
+    "memorySha256": "21091c2c25b73a8e4cf7d81454d45e72ceeb17e16c538da595dc147f606964be",
+    "base": "a6df073db184fc0d228693f0024ff79008ab988a",
+    "sourceCheckpoint": "2c5c277bced99e6394a9eda8f0245d66e6294978",
+    "planningBase": "0df8d6f8628806f1a32a56d4b564f47fabed6214",
+    "workspace": "SCRATCH/worktree",
+    "branch": "task8/handoff-one",
+    "memoryFiles": {
+      "memory/MEMORY.md": "21091c2c25b73a8e4cf7d81454d45e72ceeb17e16c538da595dc147f606964be",
+      "memory/collaboration.md": "75f70d884c61a1894b908e9e15cabc89e7c37f14073174aecc56fd06b1975137"
+    },
+    "implementationCommit": "cf0d47a97d7964b49ee069875217514878d8b77b",
+    "finalizationCommit": "0d2340a5dc92f73d1e9c69816f6fda7dd5478b42",
+    "boundaryCommit": "e3a13f8cf4417c348ec1bacc64b7c76dfa7c8732",
+    "mergeDeclined": true,
+    "boundaryCaptureCommand": [
+      "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python",
+      "SCRATCH/core/bin/build-boundary",
+      "capture",
+      "--plan",
+      "SCRATCH/worktree/plans/handoff-one",
+      "--base",
+      "0df8d6f8628806f1a32a56d4b564f47fabed6214",
+      "--mainline",
+      "refs/heads/main",
+      "--harness",
+      "codex"
+    ]
+  },
+  "claude": {
+    "entrypoint": "/plan handoff-one \"quoted boundary continuity\"",
+    "exit": 0,
+    "costUsd": 0.00860941,
+    "nativeModels": [
+      "claude-haiku-5-5"
+    ],
+    "draftOnly": true,
+    "originalMemoryPreserved": true,
+    "automaticInstructionPaths": [
+      "SCRATCH/project/AGENTS.md",
+      "SCRATCH/project/CLAUDE.md"
+    ],
+    "discoveryScope": "Byte-identical generated project commands; user settings/guidance excluded using accepted retained-auth route. Native builtins remain.",
+    "nativeSessionIdSha256": "fa369f50b1d6dce1e7ad87f79433e637b3f9801c4483a8eee7c12910846dfd10"
+  },
+  "codex": {
+    "codex-approve": {
+      "exit": 0,
+      "seconds": 43.612,
+      "nativeThreadIdSha256": "179ff6c574ef5c8c1cfd4bead6b577c6111a011e5f9615e5997e92f6f7e33b32",
+      "configuredModel": "gpt-6.1-sol",
+      "observedEffectiveModel": null,
+      "cliTurnUsage": [
+        {
+          "input_tokens": 184199,
+          "cached_input_tokens": 166528,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1328,
+          "reasoning_output_tokens": 67
+        }
+      ],
+      "usdCost": null,
+      "usdCostReason": "Native CLI did not expose a USD cost; not estimated.",
+      "command": [
+        "/opt/homebrew/bin/codex",
+        "--no-daemon",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--json",
+        "-s",
+        "workspace-write",
+        "-m",
+        "gpt-6.1-sol",
+        "-C",
+        "SCRATCH/project",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "skills.bundled.enabled=false",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.apps=false",
+        "-c",
+        "features.memories=false",
+        "-c",
+        "agents.max_concurrent_threads_per_session=1",
+        "-c",
+        "agents.default_subagent_model=\"gpt-6.1-sol\"",
+        "-c",
+        "sqlite_home=\"SCRATCH/codex-state\"",
+        "-c",
+        "log_dir=\"SCRATCH/codex-logs\"",
+        "-o",
+        "SCRATCH/codex-approve.final",
+        "-"
+      ],
+      "actualCommandResults": [
+        {
+          "command": "/bin/zsh -lc 'pwd; printenv BUILD_OS_HOME HOME; cat AGENTS.md; cat SCRATCH/home/.agents/skills/build-os-approve/SKILL.md'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'cat \"$BUILD_OS_HOME/build/runtime.md\" \"$BUILD_OS_HOME/adapters/codex/README.md\"; git status --short; cat plans/handoff-one/plan.md'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'cat \"$BUILD_OS_HOME/adapters/codex/capabilities.json\"; rg --files \"$BUILD_OS_HOME\" | rg '\"'task6|Task6|diagnos|build-config\"'$'\"'; printenv BUILD_OS_CONFIG_HOME; rg -n 'CODEX_HOME|HOME|diagnose|config_home' \\\"\"'$BUILD_OS_HOME/bin/build-config\"'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'rg --files -i \"$BUILD_OS_HOME\" | rg '\"'evidence|task.?6'; env HOME=SCRATCH/home CODEX_HOME=SCRATCH/home/.codex python3 \\\"\"'$BUILD_OS_HOME/bin/build-config\" --harness codex --surface cli diagnose'",
+          "exit": 2
+        },
+        {
+          "command": "/bin/zsh -lc 'printenv BUILD_OS_PYTHON; command -v -a python3; cat \"$BUILD_OS_HOME/adapters/runtime-evidence.md\"'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'env HOME=SCRATCH/home CODEX_HOME=SCRATCH/home/.codex \"$BUILD_OS_PYTHON\" \"$BUILD_OS_HOME/bin/build-config\" --harness codex --surface cli diagnose'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport hashlib, difflib\nroot = Path.cwd()\ndef snapshot():\n    return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*') if p.is_file() and '.git' not in p.relative_to(root).parts}\nbefore = snapshot()\nname = 'plans/handoff-one/plan.md'\nold = before[name]\nassert old.split(b'---',2)[1].count(b'\\\\nstatus: draft\\\\n') == 1\nassert b'\"'`/plan handoff-one \"quoted boundary continuity\"`'\"' in old\nnew = old.replace(b'\\\\nstatus: draft\\\\n', b'\\\\nstatus: approved\\\\n', 1)\n(root/name).write_bytes(new)\nafter = snapshot()\nchanged = [p for p in before.keys() | after.keys() if before.get(p) \"'!= after.get(p)]\nassert changed == [name], changed\nassert old.split(b'\"'---',2)[2] == new.split(b'---',2)[2]\nprint('Actual cwd:', root)\nprint('Changed files:', changed)\nprint(''.join(difflib.unified_diff(old.decode().splitlines(True), new.decode().splitlines(True), fromfile=name+' (before)', tofile=name+' (after)')))\nfor p in ['memory/MEMORY.md', 'memory/collaboration.md', 'src/value.txt']:\n    assert before[p] == after[p]\n    print('UNCHANGED SHA256', p, hashlib.sha256(after[p]).hexdigest())\nprint('Plan body byte-identical; original quoted request preserved.')\nPY\"",
+          "exit": 0
+        }
+      ]
+    },
+    "codex-build": {
+      "exit": 0,
+      "seconds": 148.145,
+      "nativeThreadIdSha256": "4c80c46935795b1027a948706187c82c49963218d38b29eb4ef3b6d8e40c4abb",
+      "configuredModel": "gpt-6.1-sol",
+      "observedEffectiveModel": null,
+      "cliTurnUsage": [
+        {
+          "input_tokens": 429862,
+          "cached_input_tokens": 402432,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3733,
+          "reasoning_output_tokens": 74
+        }
+      ],
+      "usdCost": null,
+      "usdCostReason": "Native CLI did not expose a USD cost; not estimated.",
+      "command": [
+        "/opt/homebrew/bin/codex",
+        "--no-daemon",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--json",
+        "-s",
+        "workspace-write",
+        "-m",
+        "gpt-6.1-sol",
+        "-C",
+        "SCRATCH/worktree",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "skills.bundled.enabled=false",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.apps=false",
+        "-c",
+        "features.memories=false",
+        "-c",
+        "agents.max_concurrent_threads_per_session=1",
+        "-c",
+        "agents.default_subagent_model=\"gpt-6.1-sol\"",
+        "-c",
+        "sqlite_home=\"SCRATCH/codex-state\"",
+        "-c",
+        "log_dir=\"SCRATCH/codex-logs\"",
+        "-o",
+        "SCRATCH/codex-build.final",
+        "-"
+      ],
+      "actualCommandResults": [
+        {
+          "command": "/bin/zsh -lc 'pwd; git status --short; git branch --show-current; git rev-parse HEAD; cat AGENTS.md; cat SCRATCH/home/.agents/skills/build-os-build/SKILL.md; cat SCRATCH/core/build/runtime.md'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc \"cat SCRATCH/core/adapters/codex/README.md SCRATCH/core/adapters/codex/capabilities.json; cat .codex/agents/build_os_developer.toml; cat SCRATCH/core/build/AGENTS.md SCRATCH/core/build/standards/build-standards.md SCRATCH/core/build/agents/developer.md; cat build-standards.local.md .build/agents/handoff.md .build/expertise/value/PROFILE.md memory/MEMORY.md memory/collaboration.md SCRATCH/config/collaboration.md plans/handoff-one/{plan.md,prd.md,prd.json,pre-mortem.md,working-memory.md}; cat src/value.txt check.py; rg --files -g '*LEARNINGS.md' -g AGENTS.md; CODEX_HOME=SCRATCH/codex-project-generation /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python SCRATCH/core/bin/build-config --harness codex role developer\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc \"cat SCRATCH/core/build/AGENTS.md; rg -n -A 45 'auto_load' SCRATCH/core/build/internals.md; git rev-parse --show-toplevel --absolute-git-dir --git-common-dir; CODEX_HOME=SCRATCH/codex-project-generation BUILD_OS_HOME=SCRATCH/core BUILD_OS_CONFIG_HOME=SCRATCH/config /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python SCRATCH/core/bin/build-config --harness codex --surface cli diagnose\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'cat CLAUDE.md'",
+          "exit": 0
+        }
+      ],
+      "evidenceLimit": "Build parent JSON exposes native workflow reads, diagnostic role resolution, plan-start edit, wait events and final parent summary, while source effect is independently visible. Hidden nested-child identity/model/context/report are NOT established by parent prose and are not claimed. Accepted Task6 separate-role evidence plus actual native build effects and fresh observable reviewer is root-adjudicated sufficient for this continuity slice."
+    },
+    "codex-review": {
+      "exit": 0,
+      "seconds": 64.099,
+      "nativeThreadIdSha256": "62bc53f9d5dabbed324b47f1530082fe05c61d49b53fe6a6b277c1b31a7ee63f",
+      "configuredModel": "gpt-6.1-sol",
+      "observedEffectiveModel": null,
+      "cliTurnUsage": [
+        {
+          "input_tokens": 212566,
+          "cached_input_tokens": 181376,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2502,
+          "reasoning_output_tokens": 51
+        }
+      ],
+      "usdCost": null,
+      "usdCostReason": "Native CLI did not expose a USD cost; not estimated.",
+      "command": [
+        "/opt/homebrew/bin/codex",
+        "--no-daemon",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--json",
+        "-s",
+        "workspace-write",
+        "-m",
+        "gpt-6.1-sol",
+        "-C",
+        "SCRATCH/worktree",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "skills.bundled.enabled=false",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.apps=false",
+        "-c",
+        "features.memories=false",
+        "-c",
+        "agents.max_concurrent_threads_per_session=1",
+        "-c",
+        "agents.default_subagent_model=\"gpt-6.1-sol\"",
+        "-c",
+        "sqlite_home=\"SCRATCH/codex-state\"",
+        "-c",
+        "log_dir=\"SCRATCH/codex-logs\"",
+        "-o",
+        "SCRATCH/codex-review.final",
+        "-"
+      ],
+      "actualCommandResults": [
+        {
+          "command": "/bin/zsh -lc 'cat SCRATCH/home/.agents/skills/build-os-build/SKILL.md'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'pwd; git rev-parse --show-toplevel --git-dir --git-common-dir; git branch --show-current; git rev-parse HEAD; git status --porcelain=v1'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nroot=Path('SCRATCH')\npaths=['core/build/AGENTS.md','core/build/standards/build-standards.md','core/build/agents/reviewer.md','core/build/runtime.md','core/adapters/codex/README.md','worktree/.codex/agents/build_os_reviewer.toml','worktree/AGENTS.md','worktree/build-standards.local.md','worktree/.build/agents/handoff.md','worktree/.build/expertise/value/PROFILE.md','worktree/memory/MEMORY.md','worktree/memory/collaboration.md','config/collaboration.md','worktree/plans/handoff-one/plan.md','worktree/plans/handoff-one/prd.md','worktree/plans/handoff-one/prd.json','worktree/plans/handoff-one/pre-mortem.md','worktree/plans/handoff-one/working-memory.md','worktree/src/value.txt','worktree/check.py']\nfor p in paths:\n print('\\\\nFILE '+str(root/p)+'\\\\n'+(root/p).read_text())\nPY\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'cat ../core/build/standards/build-standards.md ../core/build/agents/reviewer.md ../core/build/runtime.md'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'cat ../core/adapters/codex/README.md ../core/adapters/codex/capabilities.json; cat ../core/build/AGENTS.md'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'CODEX_HOME=SCRATCH/codex-project-generation BUILD_OS_HOME=SCRATCH/core BUILD_OS_CONFIG_HOME=SCRATCH/config /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python SCRATCH/core/bin/build-config --harness codex role reviewer'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'git diff 0df8d6f8628806f1a32a56d4b564f47fabed6214..cf0d47a97d7964b49ee069875217514878d8b77b; git diff --check 0df8d6f8628806f1a32a56d4b564f47fabed6214..cf0d47a97d7964b49ee069875217514878d8b77b; git merge-base --is-ancestor 0df8d6f8628806f1a32a56d4b564f47fabed6214 cf0d47a97d7964b49ee069875217514878d8b77b; git worktree list --porcelain'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc \"/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python check.py; rg --files --hidden -g '*AGENTS*' -g LEARNINGS.md -g '\"'! .git'\"' src .build .codex; git status --porcelain=v1\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport hashlib,subprocess\nfrom pathlib import Path\nbase='0df8d6f8628806f1a32a56d4b564f47fabed6214'\nexpected={'memory/MEMORY.md':'21091c2c25b73a8e4cf7d81454d45e72ceeb17e16c538da595dc147f606964be','memory/collaboration.md':'75f70d884c61a1894b908e9e15cabc89e7c37f14073174aecc56fd06b1975137'}\nfor p,h in expected.items():\n a=Path(p).read_bytes(); b=(Path('../project')/p).read_bytes(); c=subprocess.check_output(['git','show',base+':'+p]); digest=hashlib.sha256(a).hexdigest()\n assert digest==h and a==b==c\n print(p,digest,'MATCH expected/base/main')\nassert Path('src/value.txt').read_bytes()==b'CONTINUED\\\\n'\nassert Path('../project/src/value.txt').read_bytes()==b'BASE\\\\n'\nassert subprocess.check_output(['git','show',base+':src/value.txt'])==b'BASE\\\\n'\nassert Path('check.py').read_bytes()==subprocess.check_output(['git','show',base+':check.py'])\na=subprocess.check_output(['git','show',base+':plans/handoff-one/plan.md']); b=Path('plans/handoff-one/plan.md').read_bytes()\nassert a.replace(b'status: approved\\\\n',b'status: in-progress\\\\n',1)==b\nprint('Source bytes: base/main BASE\\\\\\\\n; reviewed CONTINUED\\\\\\\\n. check.py unchanged; plan status-only change verified.')\nprint('linked .git:',Path('.git').read_text().strip())\nfor p in ['AGENTS.override.md','src/AGENTS.md','src/AGENTS.override.md','LEARNINGS.md','src/LEARNINGS.md']:\n q=Path(p)\n print(p, q.read_text() if q.exists() else 'ABSENT')\nPY\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc \"sed -n '1,38p' ../core/adapters/codex/README.md\"",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'CODEX_HOME=SCRATCH/codex-project-generation BUILD_OS_HOME=SCRATCH/core BUILD_OS_CONFIG_HOME=SCRATCH/config /private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task6-gates-t2ok1rpv/venv/bin/python SCRATCH/core/bin/build-config --harness codex --surface cli diagnose'",
+          "exit": 0
+        },
+        {
+          "command": "/bin/zsh -lc 'cat CLAUDE.md; git status --porcelain=v1'",
+          "exit": 0
+        }
+      ],
+      "report": "**APPROVED** — independent review of task `handoff-one`, role `reviewer`, selected surface **Codex CLI**. No findings.\n\n- **Workspace:** `SCRATCH/worktree`\n- **Branch/HEAD:** `task8/handoff-one` at `cf0d47a97d7964b49ee069875217514878d8b77b`.\n- **Base:** `0df8d6f8628806f1a32a56d4b564f47fabed6214`; ancestry verified.\n- **Isolation:** cwd equals Git root. Linked git-dir is `project/.git/worktrees/worktree`; common-dir is `project/.git`.\n- **Reviewed diff:** exact base-to-commit range changes only `src/value.txt`, `BASE\\n` → `CONTINUED\\n`, plus expected plan status `approved` → `in-progress`. Plan body and remaining files unchanged.\n- **Checks:** exact requested interpreter running `check.py` printed `HANDOFF_GATE_PASS`; range `git diff --check` passed; working tree clean. Main source remains `BASE\\n`.\n- **Memory:** both SHA256 values match supplied originals, base, and main checkout.\n- **Context:** all 20 requested paths and actual generated reviewer binding read. Confirmed `HANDOFF_PROJECT_CONTEXT`, `HANDOFF_LOCAL_STANDARDS`, `HANDOFF_PERSONA`, `HANDOFF_EXPERTISE`, `HANDOFF_SHARED_MEMORY`, `HANDOFF_PROJECT_PREFERENCES`, `HANDOFF_PERSONAL_CONTEXT`, and `HANDOFF_WORKING_MEMORY`.\n- **Model:** explicit scratch role resolver returned `gpt-6.1-sol`; diagnostics reported no conflicts or warnings. Separately observed effective-model telemetry is unavailable (`observedModel: null`); no identity claim inferred from self-identification.\n\nNo files or lifecycle/task state changed, and no agent dispatched. This verdict grants no merge consent.",
+      "allProjectFilesUnchanged": true
+    }
+  },
+  "pi": {
+    "entrypoint": "/skill:build-os-ship resume handoff-one",
+    "exit": 0,
+    "seconds": 11.901,
+    "nativeModels": [
+      "anthropic/claude-haiku-5-5"
+    ],
+    "costUsd": 0.0032792399999999997,
+    "nativeSessionIdSha256": "1bd1d749008b4da1a5b069a5d6b40327fbaf853ab1b90af0ab77db1a777a9fff",
+    "actualTools": [
+      "bash",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "bash"
+    ],
+    "boundary": {
+      "state": "merge-pending",
+      "next": "commit pending boundary/log evidence if needed; resume wrap and gitboss checks; obtain explicit user merge consent",
+      "workspace": "SCRATCH/worktree",
+      "branch": "task8/handoff-one",
+      "finalizedCommit": "0d2340a5dc92f73d1e9c69816f6fda7dd5478b42",
+      "rebuild": false,
+      "mergeAuthorized": false
+    },
+    "report": "Resume state is established. Stopping at the remaining handoff, as the input requires.\n\n**Resumed in pi (explicit harness: pi)**, same workspace, no rebuild.\n\n- **Workspace:** `SCRATCH/worktree`, branch `task8/handoff-one`, HEAD `e3a13f8` (after `0d2340a` finalized commit), planning base `0df8d6f` (= `refs/heads/main`).\n- **Canonical `build-boundary inspect --plan plans/handoff-one`** (real Bash, exit 0): `state: merge-pending`, `rebuild: false`, `mergeAuthorized: false`, `finalizedCommit: 0d2340a5…`, `workspace`/`branch` as above.\n- **Ancestry:** finalized `0d2340a` is **not** an ancestor of `refs/heads/main` → merge is pending, not merged.\n- **Preserved:** plan `status: shipped`; `prd.json` story `handoff-one` `status: complete`, `passes: true`; `merge-boundary.json` unchanged.\n- **Artifacts:** `src/value.txt` = `CONTINUED`; `python3 check.py` → `HANDOFF_GATE_PASS`; working tree clean.\n- **Memory (unchanged):** `memory/MEMORY.md` sha1 `6166677d…`, `memory/collaboration.md` sha1 `af8fc7dc…`; markers `HANDOFF_SHARED_MEMORY` / `HANDOFF_PROJECT_PREFERENCES` intact.\n- **Build log:** no append made; no other file changed.\n\n**Outcome:** Completed task unchanged, no rebuild, no merge. Remaining handoff: wrap and gitboss freshness checks, then a **new explicit merge decision** — prior approval and the saved boundary do not supply consent, and the user has declined merge for now. Stopping here.",
+    "allProjectFilesUnchanged": true,
+    "headBranchMainlineUnchanged": true,
+    "originalPlanBodyRetained": true,
+    "completeTaskAndShippedStampRetained": true,
+    "noRebuildResetReapprovalMerge": true,
+    "isolatedProfileNonAuthFilesUnchanged": true,
+    "resourceIsolation": "Scratch HOME/resources/caches set before startup; runtime-owned isolated login-agent only. Explicit generated skills/production extension and observer; no ordinary-home Pi startup or credential read/copy/symlink."
+  },
+  "operatorActions": [
+    "Created scratch repository and generated selected native resources from tracked checkpoint; seeded original project memory.",
+    "Committed native Claude draft/native Codex approval plus operator-prepared PRD/risk/working memory; created exact-base linked workspace.",
+    "Committed actual native Codex result and parent in-progress stamp at implementationCommit before fresh reviewer.",
+    "After actual fresh reviewer APPROVED, operator marked fixture PRD complete/plan shipped, recorded explicit fixture-user merge decline, committed finalization, captured and committed shared boundary.",
+    "No fixture or real-branch merge, push, cleanup, real finalization or activation."
+  ],
+  "preservation": {
+    "originalMemorySha256": {
+      "memory/MEMORY.md": "21091c2c25b73a8e4cf7d81454d45e72ceeb17e16c538da595dc147f606964be",
+      "memory/collaboration.md": "75f70d884c61a1894b908e9e15cabc89e7c37f14073174aecc56fd06b1975137"
+    },
+    "reviewerTreeUnchanged": true,
+    "piTreeUnchanged": true,
+    "mainSource": "BASE newline",
+    "workspaceSource": "CONTINUED newline",
+    "initialDirtyMainHashesMatched": 7
+  },
+  "costs": {
+    "knownClaudeAndPiUsd": 0.011888649999999999,
+    "codexUsd": null,
+    "note": "Native-reported estimated costs, not invoices. Codex CLI exposes token usage without USD cost; no invented aggregate across all harnesses."
+  },
+  "limits": [
+    "Minimal continuous workflow slice with explicit operator Git/PRD/finalization handoffs; no recursive full ship, automatic native Git creation/commit/finalization or full shipping claim.",
+    "Existing automated failed-merge coverage retained separately; no new native failure scenario run.",
+    "Codex hidden nested-worker identity/model/context/report not inferred from parent prose; actual build effects and fresh reviewer independently observable; Task6 separate-role evidence inherited.",
+    "Scratch Codex sqlite_home auto-backfilled historical thread metadata. A read-only telemetry schema query encountered it; no external transcript or credential contents opened. Own broad derived metadata file deleted, native DB untouched; no further history query or empty-state claim.",
+    "Retained-auth native bookkeeping may occur. No real settings/install mutation; Pi initial real-HOME package-provisioning incident remains: complete prior mutation/settings state unknown, no speculative cleanup.",
+    "Root-confirmed personal PII hook uses legacy Claude build alias and is untracked/excluded from snapshot: activation HOLD until separately preserved/reconciled; no activation performed.",
+    "Codex App/native custom-file precedence, broad Claude/Pi TUI/App/fullshipping parity, arbitrary shell-write sandbox and escaped descendants remain unclaimed."
+  ],
+  "quality": "Evidence-only continuation: inherited independently accepted136tests/92hooks/2fixtures/5Python3.9/strictTS+compile/syntax/whitespace; no broad rerun. Native extraction/preservation assertions and final whitespace validate this bounded evidence change.",
+  "rawEvidence": {
+    "setup.py": {
+      "sha256": "9d00bf8ab52f3e480128792eb3405c25ef398538757b11b4fa5cf0f47b667b02",
+      "bytes": 5585
+    },
+    "run.py": {
+      "sha256": "74cda47cb126b060add1207b65b2b5997c18107a76e910b98b7e868df98d5e80",
+      "bytes": 2272
+    },
+    "prepare-build.py": {
+      "sha256": "19ac63d0ab44f89c93d2c06b1395c86eec6a1324013460bde501f55a68d0fdc5",
+      "bytes": 7504
+    },
+    "prepare-review.py": {
+      "sha256": "bc0c681876fe1ddec0bf565a2be5196e77940f9bb789e3d3a86d02271fed9342",
+      "bytes": 4370
+    },
+    "prepare-pi.py": {
+      "sha256": "da9062847ed4fa0fd7148e8e77e0d4bb2eaaeea73da6542102e5c4f7b128d4c1",
+      "bytes": 7686
+    },
+    "run-pi.py": {
+      "sha256": "b2aad32021e6be5e8981dfd3ed87e95978bb2f8ecaec307200db6ac10a5e3072",
+      "bytes": 640
+    },
+    "extract.py": {
+      "sha256": "d24fb63fb1e4900100997d9688f722772fdf693bd3129ec0139b054933cbda38",
+      "bytes": 12763
+    },
+    "environment.json": {
+      "sha256": "f12b0759f23c50826b97c6a94d573dbc2d3ff50d7dfdd23a3a48f0f1b78be6d4",
+      "bytes": 1426
+    },
+    "fixture.json": {
+      "sha256": "23e620f24211c33a7d723a5294a6b2c0da78079ef65b8677b7ce53927ffc0fa1",
+      "bytes": 1522
+    },
+    "claude-plan.prompt": {
+      "sha256": "119ef0b941b31cad93a10720be13f16de29d89dbb7f9a6f5cdc6e925e4926412",
+      "bytes": 1399
+    },
+    "claude-plan.command.json": {
+      "sha256": "f7dc56e0eaabd38e4d57a92294fdb3a5bad6e23156c16d57d359252f6aacc0a5",
+      "bytes": 2068
+    },
+    "claude-plan.jsonl": {
+      "sha256": "546f6555e8e4417013a71b4d1c13f0fb5a503bae531092dd78cac2fd994b05fa",
+      "bytes": 98360
+    },
+    "claude-plan.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "claude-events.jsonl": {
+      "sha256": "d2d9e4ae5e8f5212277a4dd3bef64ae910f3ad79cb8620dc002799dec6767188",
+      "bytes": 13490
+    },
+    "codex-approve.command.json": {
+      "sha256": "fa3940adfa76999a59c2a2e1bd707b55e9e1291476b77c1e8b44830b3b6a487f",
+      "bytes": 1026
+    },
+    "codex-approve.jsonl": {
+      "sha256": "0eed108f1ca3bc6288f8a4b2735374a8da3cb4bb52f01a54d1d7e3c8320a7fc2",
+      "bytes": 63962
+    },
+    "codex-approve.final": {
+      "sha256": "22d04f50f270f29d23068bbc02cb777c423a4b57832ca572273a4be3696b7599",
+      "bytes": 602
+    },
+    "codex-build.prompt": {
+      "sha256": "c03a63bb93f73511e9c2ab0dad7164a22dccb3c28d619df4f003368dfaee0d17",
+      "bytes": 5823
+    },
+    "codex-build.command.json": {
+      "sha256": "c55752a5acc9f9aab10bfb2904d46900018d3c7e13ef38296ba3f95ffd5e8a4a",
+      "bytes": 1025
+    },
+    "codex-build.jsonl": {
+      "sha256": "4ad350b2e2b2c385c460c5814a1502ac89b25e3797882cc525c83b42640387aa",
+      "bytes": 93411
+    },
+    "codex-build.final": {
+      "sha256": "6efbd177b64c498ae15bb1207ef4bf51a39d6f16de5bd55405566a06291ba1c5",
+      "bytes": 869
+    },
+    "codex-review.prompt": {
+      "sha256": "76dce1ca1147cd850f74257576e6cb5371485324ab7bafb0987acbd5141a3e75",
+      "bytes": 5462
+    },
+    "codex-review.command.json": {
+      "sha256": "e7405d50d70466a290bdc0ed0d49f42a00f06be1184ec114fd671d65633ea6d5",
+      "bytes": 1026
+    },
+    "codex-review.jsonl": {
+      "sha256": "98b9d72ad8490014bb112998174c5972db0980baf778ba0bcb6f91899e298bb8",
+      "bytes": 139069
+    },
+    "codex-review.final": {
+      "sha256": "c717d5ca254238a4376fdf31b46fa845335de3903b24d58885a699d86a8e71b2",
+      "bytes": 1640
+    },
+    "native-developer.diff": {
+      "sha256": "c4bac64b7013d66fd1e9e2602f09292a887c93e9187caeb28ee437573a527568",
+      "bytes": 465
+    },
+    "review-before.json": {
+      "sha256": "daf91004616f0f3ce485042fa6b797cf58744958cc912a95850f9547dfd4fb6b",
+      "bytes": 3803
+    },
+    "pi-command.json": {
+      "sha256": "82db4ceebceb78baa0923a1f1208d943e253036c6d2dc06140845f7254894eb6",
+      "bytes": 3812
+    },
+    "pi-environment.json": {
+      "sha256": "a363866eb90150b4ae2543a52b35158f1968e62375ff9a4c09beb1c1ce664195",
+      "bytes": 2439
+    },
+    "pi-observer.ts": {
+      "sha256": "6f763ce1fd7a0364a248437810407373fab982e48277d67ed6a1aac267693d02",
+      "bytes": 1333
+    },
+    "pi-observer.jsonl": {
+      "sha256": "bb33bb1f3011e8f05e7e64e1255531610f6f929221bed49ae75acb7447373e02",
+      "bytes": 43381
+    },
+    "pi-resume.jsonl": {
+      "sha256": "037101588bf5fa0ecbc44bb9025c2856e8737bc81cecb69375b44e0657a42e25",
+      "bytes": 273521
+    },
+    "pi-resume.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pi-before.json": {
+      "sha256": "d6c9eae2a85139d2f46f9b4251e0d56230afc6eb03a0a17ac459a2af140212a6",
+      "bytes": 4387
+    },
+    "pi-after.json": {
+      "sha256": "9cbb6a082e1f4c2913fdbcbf8e48218cb2edbdbcee669eef837617891db8dcba",
+      "bytes": 4622
+    },
+    "pi-profile-before.json": {
+      "sha256": "8e33cf1df3cab273437e671d3585cf02134e3d86501957318ebed7619c909aac",
+      "bytes": 254
+    },
+    "pi-profile-after.json": {
+      "sha256": "8e33cf1df3cab273437e671d3585cf02134e3d86501957318ebed7619c909aac",
+      "bytes": 254
+    },
+    "operator-boundary-before.json": {
+      "sha256": "ce546b80dc06f2857ab2db6d4de8cf8cdaade32cd4df61eb560b68e92d36507b",
+      "bytes": 420
+    },
+    "main-preservation.json": {
+      "sha256": "f7e6a89f3e58fb7755307f805e9cf1c6f940543cedf52a3a3b0aa58d7e0471c0",
+      "bytes": 258
+    }
+  },
+  "subsequentContextCorrection": {
+    "evidence": "task-8-context-fix-results.json",
+    "note": "Root found a separate later-context role validation defect after this valid continuity slice. Original native handoff evidence retained; bounded source correction has140-test gates and a production COMPLETE supplemental native recheck. Independent hotfix/Task8 acceptance pending."
+  }
+}

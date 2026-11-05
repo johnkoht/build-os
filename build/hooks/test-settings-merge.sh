@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-settings-merge.sh — Test the install.sh settings.json merge logic
+# test-settings-merge.sh — Historical settings-merge regression fixtures
 #
 # Tests the merge_guardrail_hooks() function against COPIES of settings.json.
 # NEVER touches ~/.claude/settings.json.
@@ -29,7 +29,7 @@ pass() { PASS=$((PASS + 1)); echo "  PASS: $1"; }
 fail() { FAIL=$((FAIL + 1)); echo "  FAIL: $1"; echo "        $2"; }
 
 # ---------------------------------------------------------------------------
-# Core merge function (mirrors install.sh logic exactly)
+# Historical merge fixture (production transactional installer is tested in tests/test_installation.py)
 # ---------------------------------------------------------------------------
 
 merge_guardrail_hooks() {

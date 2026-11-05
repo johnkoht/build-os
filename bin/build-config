@@ -1,29 +1,30 @@
 #!/usr/bin/env python3
 """bin/build-config — per-skill model configuration for build-os.
 
-Config → skill frontmatter bridge. Reads:
-  ~/.claude/build/config.yaml         (global)
-  <cwd>/.build/config.yaml            (project)
-
-Writes:
-  ~/.claude/commands/*.md             (global sync)
-  <cwd>/.claude/commands/*.md         (project sync — materializes only overrides)
+Extends the legacy Claude config/frontmatter bridge with explicit harness
+selection, neutral roots, native model validation and read-only diagnostics.
+No-selector callers retain legacy Claude paths. Selected callers use
+$BUILD_OS_CONFIG_HOME/config.yaml and <cwd>/.build/config.yaml. Native
+Codex/Pi generation produces neutral shared skill foundations; native runtime execution remains unverified.
 
 See build/AGENTS.md [Config] for the full precedence chain.
 """
 
 import argparse
-import difflib
+import json
 import os
 import shutil
-import subprocess
 import sys
+try:
+    import tomllib
+except ImportError:  # Claude/Pi compatibility on older Python; never guess TOML.
+    tomllib = None
 from pathlib import Path
 
 PYYAML_MISSING_MSG = """\
 bin/build-config needs pyyaml. Pick one:
   pipx install pyyaml
-  python3 -m venv ~/.claude/build/.venv && ~/.claude/build/.venv/bin/pip install pyyaml
+  python3 -m venv ~/.config/build-os/.venv && ~/.config/build-os/.venv/bin/pip install pyyaml
   brew install libyaml && python3 -m pip install --user --break-system-packages pyyaml
 Then re-run.
 """
@@ -31,7 +32,7 @@ Then re-run.
 try:
     import yaml
 except ImportError:
-    if len(sys.argv) > 1 and sys.argv[1] == "role":
+    if "role" in sys.argv[1:]:
         # `role` backs a dispatch-time never-blocks contract (see plan.md Pinned
         # semantics) — missing pyyaml must not hard-fail dispatch. Same install
         # hint as every other command, but stdout/exit stay in the "inherit"
@@ -41,6 +42,12 @@ except ImportError:
         sys.exit(0)
     print(PYYAML_MISSING_MSG, file=sys.stderr)
     sys.exit(2)
+
+
+HARNESS = "claude"
+LEGACY = True
+SURFACE = "cli"
+ROLES = {"developer", "reviewer", "orchestrator", "gitboss", "product-manager"}
 
 
 KNOWN_MODELS = {"opus", "sonnet", "haiku", "fable", "inherit"}
@@ -84,19 +91,67 @@ YAML_DUMP_KWARGS = {
 def repo_root() -> Path:
     env = os.environ.get("BUILD_OS_REPO")
     if env:
-        return Path(env).resolve()
+        return Path(env).expanduser().resolve()
+    if not LEGACY or os.environ.get("BUILD_OS_HOME"):
+        return core_home()
     return Path(__file__).resolve().parent.parent
 
 
 def claude_home() -> Path:
     env = os.environ.get("BUILD_OS_CLAUDE_HOME")
     if env:
-        return Path(env).resolve()
+        return Path(env).expanduser().resolve()
     return Path.home() / ".claude"
 
 
+def resolved_path(variable, default):
+    return Path(os.environ.get(variable, str(default))).expanduser().resolve()
+
+
+def core_home() -> Path:
+    default = Path.home() / ".local/share/build-os"
+    core = resolved_path("BUILD_OS_HOME", default)
+    # A legacy install links build/ and this CLI to source. A source upgrade
+    # precedes installer migration, so only Claude may use that known link.
+    # Explicit roots (including broken ones) and existing neutral roots win.
+    if HARNESS == "claude" and "BUILD_OS_HOME" not in os.environ and not default.exists() and not default.is_symlink():
+        legacy = claude_home() / "build"
+        if legacy.is_symlink():
+            support = legacy.resolve()
+            source = support.parent
+            if support.name == "build" and (support / "runtime.md").is_file() and (source / "adapters/claude/README.md").is_file():
+                return source
+    return core
+
+
+def config_home() -> Path:
+    return resolved_path("BUILD_OS_CONFIG_HOME", Path.home() / ".config/build-os")
+
+
 def global_config_path() -> Path:
-    return claude_home() / "build" / "config.yaml"
+    if LEGACY:
+        return claude_home() / "build" / "config.yaml"
+    return config_home() / "config.yaml"
+
+
+def preferences_path() -> Path:
+    if LEGACY:
+        return claude_home() / "build/memory/collaboration.md"
+    return config_home() / "collaboration.md"
+
+
+def personal_conflicts():
+    pairs = [(config_home() / "config.yaml", claude_home() / "build/config.yaml"),
+             (config_home() / "collaboration.md", claude_home() / "build/memory/collaboration.md")]
+    return [f"conflicting personal files: {neutral} and {legacy}; reconcile explicitly before migration"
+            for neutral, legacy in pairs
+            if neutral.exists() and legacy.exists() and neutral.read_bytes() != legacy.read_bytes()]
+
+
+def check_personal_conflicts():
+    conflicts = personal_conflicts()
+    if conflicts:
+        raise ValueError("; ".join(conflicts))
 
 
 def project_config_path() -> Path:
@@ -179,7 +234,11 @@ def load_yaml_file(path: Path) -> dict:
         return {}
     with open(path) as f:
         data = yaml.safe_load(f)
-    return data or {}
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: config must be a mapping")
+    return data
 
 
 # ---------------------------------------------------------------------------
@@ -187,15 +246,15 @@ def load_yaml_file(path: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def read_skills(source_dir: Path) -> dict:
+def read_skills(source_dir: Path, contents=None) -> dict:
     """Return {skill_name: {"path": Path, "bucket": str|None, "fm": dict, "body": str}}."""
     result = {}
     if not source_dir.exists():
         return result
-    for path in sorted(source_dir.glob("*.md")):
+    paths = sorted(contents) if contents is not None else sorted(source_dir.glob("*.md"))
+    for path in paths:
         try:
-            with open(path) as f:
-                fm, body = parse_frontmatter(f.read())
+            fm, body = parse_frontmatter(contents[path] if contents is not None else path.read_text())
         except ValueError:
             continue  # no frontmatter → not a skill
         result[path.stem] = {
@@ -207,133 +266,232 @@ def read_skills(source_dir: Path) -> dict:
     return result
 
 
+def load_claude_entrypoint_metadata(text=None):
+    """Validate the whole native metadata set before any generation writes."""
+    manifest = repo_root() / "adapters" / "claude" / "entrypoints.json"
+    data = json.loads(manifest.read_text() if text is None else text)
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1:
+        raise ValueError(f"invalid Claude entrypoint metadata: {manifest}")
+    commands = data.get("commands")
+    if not isinstance(commands, dict) or commands.get("approve") != {"disable-model-invocation": True}:
+        raise ValueError("Claude entrypoint metadata must preserve user-only approve")
+    for name, metadata in commands.items():
+        if not isinstance(metadata, dict) or any(k != "disable-model-invocation" or not isinstance(v, bool) for k, v in metadata.items()):
+            raise ValueError(f"invalid Claude metadata for {name}")
+    return commands
+
+
+def project_claude_entrypoint(name: str, fm: dict, body: str, metadata=None):
+    """Bind native metadata without cloning the canonical workflow body.
+
+    Legacy callers are Claude-only; never infer a harness from model values.
+    Sync callers pass one validated snapshot before touching native targets.
+    """
+    if metadata is None:
+        metadata = load_claude_entrypoint_metadata()
+    prefix = "**Adapter selection:** claude; load `$BUILD_OS_HOME/adapters/claude/README.md`. Preserve the original invocation arguments.\n\n"
+    if not body.startswith(prefix):
+        body = prefix + body
+    return {**fm, **metadata.get(name, {})}, body
+
+
+def codex_home():
+    return resolved_path("CODEX_HOME", Path.home() / ".codex")
+
+
+def load_codex_bindings(text=None, instructions=None):
+    """Validate adapter-owned native inputs before transactional publication."""
+    if tomllib is None:
+        raise ValueError("Codex native agent bindings require Python 3.11+ (stdlib tomllib); select BUILD_OS_PYTHON accordingly")
+    root = repo_root() / "adapters/codex"
+    data = json.loads((root / "entrypoints.json").read_text() if text is None else text)
+    expected_policy = {"approve": {"policy": {"allow_implicit_invocation": False}}}
+    if (not isinstance(data, dict) or set(data) != {"schemaVersion", "skills", "roles"}
+            or type(data.get("schemaVersion")) is not int or data["schemaVersion"] != 1
+            or data.get("skills") != expected_policy
+            or type(data["skills"]["approve"]["policy"]["allow_implicit_invocation"]) is not bool):
+        raise ValueError("invalid Codex bindings: explicit-only approve policy is required")
+    roles = data.get("roles")
+    if not isinstance(roles, dict) or set(roles) != ROLES:
+        raise ValueError("invalid Codex bindings: all five shared roles are required")
+    for role, binding in roles.items():
+        if not isinstance(binding, dict) or set(binding) != {"name", "description"} or binding["name"] != "build_os_" + role.replace("-", "_") or not isinstance(binding["description"], str) or not binding["description"].strip():
+            raise ValueError(f"invalid Codex role binding: {role}")
+    instructions = (root / "role-instructions.md").read_text() if instructions is None else instructions
+    if "{role}" not in instructions or "build/runtime.md" not in instructions:
+        raise ValueError("invalid Codex role instructions: dynamic role/context binding required")
+    return data, instructions
+
+
+def codex_agents_report():
+    """Inspect only native agent definitions, never user config or auth files."""
+    records = []
+    for directory in dict.fromkeys([codex_home() / "agents", Path.cwd() / ".codex/agents"]):
+        for path in sorted(directory.glob("*.toml")):
+            record = {"path": str(path)}
+            try:
+                if tomllib is None:
+                    raise ValueError("TOML parser unavailable; Python 3.11+ required")
+                data = tomllib.loads(path.read_text())
+                if any(not isinstance(data.get(k), str) or not data[k].strip() for k in ("name", "description", "developer_instructions")):
+                    raise ValueError("name, description and developer_instructions must be nonempty strings")
+                if any(k in data and (not isinstance(data[k], str) or not data[k].strip()) for k in ("model", "model_reasoning_effort")):
+                    raise ValueError("native model settings must be nonempty strings")
+                record.update(name=data["name"], configuredModel=data.get("model"), configuredEffort=data.get("model_reasoning_effort"))
+            except (OSError, ValueError) as exc:
+                record["error"] = f"invalid native agent definition ({type(exc).__name__})"
+            records.append(record)
+    return records
+
+
 # ---------------------------------------------------------------------------
 # Resolution
 # ---------------------------------------------------------------------------
 
 
-def resolve_model(name, bucket, global_cfg, project_cfg, scope):
-    """Walk the precedence chain, return (model|None, source_layer)."""
-    global_skills = global_cfg.get("skills") or {}
-    global_task = global_cfg.get("task_models") or {}
-    project_skills = project_cfg.get("skills") or {}
-    project_task = project_cfg.get("task_models") or {}
+def config_layer(cfg, label):
+    """Select one harness scope; unscoped fields belong only to Claude."""
+    if not isinstance(cfg, dict):
+        raise ValueError(f"{label}: config must be a mapping")
+    if "harnesses" in cfg:
+        harnesses = cfg["harnesses"]
+        if not isinstance(harnesses, dict):
+            raise ValueError(f"{label}.harnesses must be a mapping")
+        if any(key not in {"claude", "codex", "pi"} for key in harnesses):
+            raise ValueError(f"{label}.harnesses contains an unknown harness")
+        if HARNESS in harnesses:
+            cfg = harnesses[HARNESS]
+            label += f".harnesses.{HARNESS}"
+            if not isinstance(cfg, dict):
+                raise ValueError(f"{label} must be a mapping")
+        elif HARNESS != "claude":
+            cfg = {}
+    elif HARNESS != "claude":
+        cfg = {}
+    for key in ("skills", "task_models", "roles"):
+        if key in cfg and not isinstance(cfg[key], dict):
+            raise ValueError(f"{label}.{key} must be a mapping")
+    return cfg, label
 
-    chain = []
-    if scope == "project":
-        chain.extend(
-            [
-                (project_skills.get(name), f"project.skills.{name}"),
-                (
-                    project_task.get(bucket) if bucket else None,
-                    f"project.task_models.{bucket}" if bucket else None,
-                ),
-                (project_cfg.get("default_model"), "project.default_model"),
-            ]
-        )
-    chain.extend(
-        [
-            (global_skills.get(name), f"global.skills.{name}"),
-            (
-                global_task.get(bucket) if bucket else None,
-                f"global.task_models.{bucket}" if bucket else None,
-            ),
-            (global_cfg.get("default_model"), "global.default_model"),
-        ]
-    )
-    for value, source in chain:
-        if value is not None:
-            return value, source
-    return None, "(session model)"
+
+class ConfigResolutionError(ValueError):
+    """Invalid scope blocks dispatch while retaining diagnostic candidate data."""
+
+    def __init__(self, errors, value, source):
+        super().__init__("; ".join(errors))
+        self.value = value
+        self.source = source
+
+
+def selected_layers(global_cfg, project_cfg, scope="project"):
+    """Validate every selected mapping before walking either precedence chain."""
+    configs = [(project_cfg, "project"), (global_cfg, "global")] if scope == "project" else [(global_cfg, "global")]
+    layers, errors = [], []
+    for cfg, label in configs:
+        try:
+            layers.append(config_layer(cfg, label))
+        except ValueError as exc:
+            errors.append(str(exc))
+    return layers, errors
+
+
+def resolved_selection(value, source, errors):
+    if errors:
+        raise ConfigResolutionError(errors, value, source)
+    return value, source
+
+
+def resolve_model(name, bucket, global_cfg, project_cfg, scope):
+    """Skill chain; key presence (including null/inherit) stops fallback."""
+    layers, errors = selected_layers(global_cfg, project_cfg, scope)
+    for cfg, label in layers:
+        for section, key in (("skills", name), ("task_models", bucket), (None, "default_model")):
+            mapping = cfg.get(section, {}) if section else cfg
+            if key is not None and key in mapping:
+                return resolved_selection(mapping[key], f"{label}.{section + '.' if section else ''}{key}", errors)
+    return resolved_selection(None, "(session model)", errors)
 
 
 def resolve_role(name, global_cfg, project_cfg):
-    """Resolve a `roles.<name>` value: project > global > unset.
+    """Roles never use skill defaults; explicit values stop fallback."""
+    layers, errors = selected_layers(global_cfg, project_cfg)
+    for cfg, label in layers:
+        roles = cfg.get("roles", {})
+        if name in roles:
+            return resolved_selection(roles[name], f"{label}.roles.{name}", errors)
+    return resolved_selection(None, None, errors)
 
-    Deliberately separate from resolve_model(): roles are a distinct
-    vocabulary (dispatch-time subagent models) and do NOT fall back to
-    default_model/task_models — that chain is skill vocabulary only.
-    Returns (value|None, source_str|None).
+
+def native_models():
+    """Read an explicitly selected nonsecret catalog; never read credentials.
+
+    No subprocess executes models or configuration. A catalog proves only that
+    an identifier is listed, not authentication, dispatch or runtime identity.
     """
-    project_roles = project_cfg.get("roles") or {}
-    if not isinstance(project_roles, dict):
-        project_roles = {}
-    if name in project_roles:
-        return project_roles[name], f"project.roles.{name}"
-    global_roles = global_cfg.get("roles") or {}
-    if not isinstance(global_roles, dict):
-        global_roles = {}
-    if name in global_roles:
-        return global_roles[name], f"global.roles.{name}"
-    return None, None
+    variable = f"BUILD_OS_{HARNESS.upper()}_MODEL_CATALOG"
+    path = os.environ.get(variable)
+    if not path:
+        raise ValueError(f"native catalog unavailable; set {variable} to a nonsecret native catalog")
+    data = json.loads(Path(path).expanduser().resolve().read_text())
+    models = set()
+    if HARNESS == "codex":
+        entries = data.get("models") if isinstance(data, dict) else None
+        if not isinstance(entries, list):
+            raise ValueError("Codex catalog requires a models array")
+        for entry in entries:
+            slug = entry.get("slug") if isinstance(entry, dict) else None
+            if not isinstance(slug, str) or not slug.strip():
+                raise ValueError("Codex catalog model requires a nonempty slug")
+            models.add(slug)
+    else:
+        providers = data.get("providers") if isinstance(data, dict) else None
+        if not isinstance(providers, dict):
+            raise ValueError("Pi catalog requires a providers mapping")
+        for provider, metadata in providers.items():
+            entries = metadata.get("models") if isinstance(metadata, dict) else None
+            if not isinstance(provider, str) or not provider or not isinstance(entries, list):
+                raise ValueError("Pi catalog provider requires a models array")
+            for entry in entries:
+                model_id = entry.get("id") if isinstance(entry, dict) else None
+                if not isinstance(model_id, str) or not model_id.strip():
+                    raise ValueError("Pi catalog model requires a nonempty id")
+                models.add(f"{provider}/{model_id}")
+    return models
+
+
+def model_error(value):
+    if value == "inherit":
+        return None
+    if not isinstance(value, str) or not value.strip():
+        return "model must be a nonempty string or inherit"
+    if HARNESS == "claude":
+        if value not in DISPATCHABLE_MODELS:
+            return "unknown Claude model"
+        if not LEGACY and not shutil.which("claude"):
+            return "selected Claude CLI is unavailable"
+        return None
+    if value in DISPATCHABLE_MODELS:
+        return "Claude aliases cannot be used as Codex/Pi model identifiers"
+    if not shutil.which(HARNESS):
+        return f"selected {HARNESS} CLI is unavailable"
+    try:
+        if value not in native_models():
+            return f"unknown {HARNESS} model in selected native catalog"
+    except (OSError, ValueError) as exc:
+        return str(exc).splitlines()[0]
+    return None
 
 
 def validate_model(value, source, force=False):
-    """Emit warning for unknown values. Return True if a blocking warning fired."""
-    if value in KNOWN_MODELS:
-        return False
-    matches = difflib.get_close_matches(value, sorted(KNOWN_MODELS), n=1, cutoff=0.5)
-    hint = f' — did you mean "{matches[0]}"?' if matches else ""
-    print(f'warning: unknown model "{value}" at {source}{hint}', file=sys.stderr)
-    return not force
+    """Invalid identifiers never reach generated runtime overrides."""
+    error = model_error(value)
+    if error:
+        print(f"warning: {error} at {source} — falling back to inherit", file=sys.stderr)
+    return bool(error)
 
 
-# ---------------------------------------------------------------------------
-# Symlink break-out
-# ---------------------------------------------------------------------------
-
-
-def maybe_materialize_global_commands():
-    """If ~/.claude/commands is a symlink to $REPO/commands, replace with a real dir.
-
-    Returns True if we materialized in this call.
-    """
-    target = global_commands_dir()
-    expected_link = (repo_root() / "commands").resolve()
-
-    if target.is_symlink():
-        link_target = target.resolve()
-        if link_target != expected_link:
-            print(
-                f"error: {target} is a symlink to unexpected target: {link_target} "
-                f"(expected {expected_link})",
-                file=sys.stderr,
-            )
-            sys.exit(3)
-        tmp = target.parent / (target.name + ".new")
-        if tmp.exists():
-            shutil.rmtree(tmp)
-        # follow the symlink to copy contents, not the link itself
-        shutil.copytree(link_target, tmp)
-        target.unlink()
-        tmp.rename(target)
-        print(
-            f"→ materialized {target} (was symlink to {link_target}). "
-            f"Re-run this after git-pulling build-os."
-        )
-        return True
-    if not target.exists():
-        print(
-            f"error: {target} not found — run install.sh first",
-            file=sys.stderr,
-        )
-        sys.exit(4)
-    return False
-
-
-# ---------------------------------------------------------------------------
-# Write helpers
-# ---------------------------------------------------------------------------
-
-
-def write_if_changed(path: Path, content: str) -> bool:
-    """Write only when bytes differ. Return True if we wrote."""
-    encoded = content.encode("utf-8")
-    if path.exists() and path.read_bytes() == encoded:
-        return False
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(encoded)
-    return True
+def effective_model(value, source):
+    return "inherit" if validate_model(value, source) else value
 
 
 def apply_model_to_frontmatter(fm: dict, model):
@@ -350,138 +508,40 @@ def apply_model_to_frontmatter(fm: dict, model):
 # ---------------------------------------------------------------------------
 
 
-def cmd_sync_global(force=False) -> int:
-    if not global_config_path().exists():
-        print(
-            "no global config found — run bin/build-config init --global to create one"
-        )
-        return 0
-
-    global_cfg = load_yaml_file(global_config_path())
-    project_cfg = {}
-
-    warning_blocked = False
-    maybe_materialize_global_commands()
-
-    source_skills = read_skills(repo_root() / "commands")
-    if not source_skills:
-        print(
-            f"error: no skills found at {repo_root() / 'commands'}",
-            file=sys.stderr,
-        )
-        return 6
-
-    writes = 0
-    target_dir = global_commands_dir()
-    for name, meta in source_skills.items():
-        model, source = resolve_model(
-            name, meta["bucket"], global_cfg, project_cfg, "global"
-        )
-        if model is not None and model != "inherit":
-            if validate_model(model, source, force=force):
-                warning_blocked = True
-
-        target_file = target_dir / f"{name}.md"
-        if not target_file.exists():
-            # rare — materialize copied everything already, but be defensive
-            shutil.copy2(meta["path"], target_file)
-
-        with open(target_file) as f:
-            fm, body = parse_frontmatter(f.read())
-        fm = apply_model_to_frontmatter(fm, model)
-        new_text = serialize(fm, body)
-        if write_if_changed(target_file, new_text):
-            writes += 1
-
-    print(f"sync --global: {writes} file(s) written")
-    return 5 if warning_blocked else 0
+def cmd_sync_global(force=False, **options) -> int:
+    return staged_sync("global", **options)
 
 
-# ---------------------------------------------------------------------------
-# Sync — project
-# ---------------------------------------------------------------------------
+def cmd_sync_project(force=False, **options) -> int:
+    return staged_sync("project", **options)
 
 
-def cmd_sync_project(force=False) -> int:
-    if not project_config_path().exists():
-        print(
-            "no project config found — run bin/build-config init --project to create one"
-        )
-        return 0
-
-    global_cfg = load_yaml_file(global_config_path())
-    project_cfg = load_yaml_file(project_config_path())
-
-    warning_blocked = False
-    source_skills = read_skills(repo_root() / "commands")
-    if not source_skills:
-        print(
-            f"error: no skills found at {repo_root() / 'commands'}",
-            file=sys.stderr,
-        )
-        return 6
-
-    target_dir = project_commands_dir()
-    target_dir.mkdir(parents=True, exist_ok=True)
-
-    writes = 0
-    deletes = 0
-    for name, meta in source_skills.items():
-        project_model, project_source = resolve_model(
-            name, meta["bucket"], global_cfg, project_cfg, "project"
-        )
-        global_model, _ = resolve_model(
-            name, meta["bucket"], global_cfg, {}, "global"
-        )
-        target_file = target_dir / f"{name}.md"
-
-        if project_model == global_model:
-            # no divergence — remove any previously-materialized file.
-            # Files carrying the managed: marker are ours to delete; hand-written
-            # files (no marker) are left alone regardless.
-            if target_file.exists() and _is_managed(target_file):
-                target_file.unlink()
-                deletes += 1
-            continue
-
-        # divergence: materialize
-        if project_model is not None and project_model != "inherit":
-            if validate_model(project_model, project_source, force=force):
-                warning_blocked = True
-
-        # regenerate expected content
-        expected_text = _build_managed_content(meta, project_model)
-
-        if target_file.exists() and _is_managed(target_file):
-            if _managed_file_hand_edited(target_file, meta, project_model, force):
-                warning_blocked = True
-                continue
-        elif target_file.exists() and not _is_managed(target_file):
-            print(
-                f"warning: {target_file} exists without managed: build-os marker — "
-                f"skipping (would clobber a hand-written command). Delete it first if you want it managed.",
-                file=sys.stderr,
-            )
-            warning_blocked = True
-            continue
-
-        if write_if_changed(target_file, expected_text):
-            writes += 1
-
-    print(f"sync --project: {writes} written, {deletes} removed")
-    return 5 if warning_blocked else 0
+def staged_sync(scope, **options):
+    import runpy
+    from types import SimpleNamespace
+    installer = runpy.run_path(str(Path(__file__).resolve().parent / "build-install.py"))
+    args = SimpleNamespace(action="sync", scope=scope, dry_run=False,
+                           source_root=None, targets=None, legacy_manifest=None)
+    for key, value in options.items():
+        setattr(args, key, value)
+    record = config_home() / "installation.json"
+    installed = False
+    if scope == "global" and record.exists():
+        state = installer["load"](record, None)
+        installer["validate_record"](state)
+        installed = any(value.get("origin") == "core snapshot" for value in state["owned"].values())
+    return installer["execute"](globals(), args, install=installed)
 
 
-def _build_managed_content(meta: dict, model) -> str:
+def _build_managed_content(meta: dict, model, native_metadata=None) -> str:
     """Build the canonical managed-file content for a project override."""
-    fm = dict(meta["fm"])
+    fm, body = project_claude_entrypoint(meta["path"].stem, dict(meta["fm"]), meta["body"], native_metadata)
     # add managed marker after name (or at start if no name)
     if "name" in fm:
         fm = insert_after(fm, "name", "managed", "build-os")
     else:
         fm = {"managed": "build-os", **fm}
     fm = apply_model_to_frontmatter(fm, model)
-    body = meta["body"]
     # prepend the generated-notice comment to the body if not present
     notice = (
         "<!-- Generated by bin/build-config. Do not edit — "
@@ -490,32 +550,6 @@ def _build_managed_content(meta: dict, model) -> str:
     if not body.startswith("<!-- Generated by bin/build-config"):
         body = notice + body
     return serialize(fm, body)
-
-
-def _is_managed(path: Path) -> bool:
-    try:
-        with open(path) as f:
-            fm, _ = parse_frontmatter(f.read())
-    except ValueError:
-        return False
-    return fm.get("managed") == "build-os"
-
-
-def _managed_file_hand_edited(path: Path, meta: dict, model, force: bool) -> bool:
-    """Return True if a blocking warning fired."""
-    expected = _build_managed_content(meta, model)
-    with open(path) as f:
-        actual = f.read()
-    if actual == expected:
-        return False
-    if force:
-        return False
-    print(
-        f"warning: {path} has been hand-edited since last sync — "
-        f"skipping. Use --force to overwrite.",
-        file=sys.stderr,
-    )
-    return True
 
 
 # ---------------------------------------------------------------------------
@@ -578,59 +612,32 @@ def _comment_all(text: str) -> str:
 
 
 def cmd_role(name) -> int:
-    """Resolve a role's configured dispatch model — never-blocks contract.
-
-    Every failure mode (unset, unknown role, resolved value not a legal
-    DISPATCHABLE_MODELS entry) prints exactly "inherit" to stdout, one
-    warning line to stderr, and exits 0 — callers (skill dispatch steps)
-    treat any non-model stdout as "omit the model param", never a hard
-    failure. Explicitly-configured "inherit" is legal config: prints
-    "inherit", exit 0, no warning.
-    """
+    """Always print exactly one identifier or inherit; failures never block."""
     try:
+        check_personal_conflicts()
+        if HARNESS == "codex":
+            if tomllib is None:
+                raise ValueError("Codex role validation requires Python 3.11+ (stdlib tomllib)")
+            agents = codex_agents_report()
+            if any(agent.get("error") for agent in agents):
+                raise ValueError("invalid native agent bindings; run diagnose and reconcile before dispatch")
+            matches = [agent for agent in agents if agent.get("name") == "build_os_" + name.replace("-", "_")]
+            if len(matches) > 1:
+                raise ValueError("duplicate native agent role; run diagnose and reconcile before dispatch")
+        if name not in ROLES:
+            raise ValueError(f"unknown role {name!r}; expected {', '.join(sorted(ROLES))}")
         global_cfg = load_yaml_file(global_config_path())
         project_cfg = load_yaml_file(project_config_path())
-    except Exception as e:
-        print("inherit")
-        brief = str(e).splitlines()[0] if str(e) else ""
-        print(
-            f"warning: could not read config ({type(e).__name__}: {brief}) — "
-            f"falling back to inherit",
-            file=sys.stderr,
-        )
-        return 0
-
-    if not isinstance(global_cfg, dict):
-        global_cfg = {}
-    if not isinstance(project_cfg, dict):
-        project_cfg = {}
-
-    value, source = resolve_role(name, global_cfg, project_cfg)
-
-    if value is None:
-        print("inherit")
-        print(
-            f'warning: role "{name}" is not configured in roles: '
-            f"(project or global) — falling back to inherit",
-            file=sys.stderr,
-        )
-        return 0
-
-    if value == "inherit":
-        print("inherit")
-        return 0
-
-    if not isinstance(value, str) or value not in DISPATCHABLE_MODELS:
-        print("inherit")
-        display_value = value if isinstance(value, str) else repr(value)
-        print(
-            f'warning: role "{name}" resolves to "{display_value}" at {source}, which is '
-            f"not a dispatchable model (legal values: "
-            f"{', '.join(sorted(DISPATCHABLE_MODELS))}) — falling back to inherit",
-            file=sys.stderr,
-        )
-        return 0
-
+        value, source = resolve_role(name, global_cfg, project_cfg)
+        if source is None:
+            raise ValueError(f"role {name!r} is not configured in roles (project or global)")
+        error = model_error(value)
+        if error:
+            raise ValueError(f"{error} at {source}")
+    except Exception as exc:
+        value = "inherit"
+        brief = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+        print(f"warning: {brief} — falling back to inherit", file=sys.stderr)
     print(value)
     return 0
 
@@ -658,14 +665,14 @@ def cmd_show(skill_name=None) -> int:
         model, source = resolve_model(name, meta["bucket"], global_cfg, project_cfg, scope)
         _print_show_line(name, meta, model, source)
 
-    global_roles = global_cfg.get("roles") or {}
+    global_roles = config_layer(global_cfg, "global")[0].get("roles", {})
     if not isinstance(global_roles, dict):
         global_roles = {}
-    project_roles = project_cfg.get("roles") or {}
+    project_roles = config_layer(project_cfg, "project")[0].get("roles", {})
     if not isinstance(project_roles, dict):
         project_roles = {}
     if global_roles or project_roles:
-        for name in sorted(set(global_roles) | set(project_roles)):
+        for name in sorted(ROLES & (set(global_roles) | set(project_roles))):
             value, source = resolve_role(name, global_cfg, project_cfg)
             _print_role_show_line(name, value, source)
     return 0
@@ -673,19 +680,179 @@ def cmd_show(skill_name=None) -> int:
 
 def _print_show_line(name, meta, model, source):
     bucket = meta["bucket"] or "-"
-    display_model = model if model is not None else "(session model)"
+    display_model = effective_model(model, source) if source != "(session model)" else "inherit"
     print(f"{name} [{bucket}] → {display_model} (source: {source})")
 
 
 def _print_role_show_line(name, value, source):
-    display_model = value if value is not None else "(session model)"
-    invalid = (
-        value is not None
-        and value != "inherit"
-        and (not isinstance(value, str) or value not in DISPATCHABLE_MODELS)
-    )
-    suffix = " — invalid, falls back to inherit" if invalid else ""
+    error = model_error(value) if source else "not configured"
+    display_model = "inherit" if error else value
+    suffix = f" — {error}" if error else ""
     print(f"{name} [role] → {display_model} (source: {source}){suffix}")
+
+
+# ---------------------------------------------------------------------------
+# Read-only diagnostics
+# ---------------------------------------------------------------------------
+
+
+def guidance_report():
+    project = Path.cwd().resolve()
+    guidance = []
+    # Ancestors matter to native instruction discovery; inspect names only.
+    for directory in reversed((project, *project.parents)):
+        override = directory / "AGENTS.override.md"
+        agents = directory / "AGENTS.md"
+        for path in (agents, override, directory / "CLAUDE.md"):
+            if path.exists():
+                guidance.append({"path": str(path), "state": "shadowed" if HARNESS == "codex" and path == agents and override.exists() else "present"})
+    if not (project / "AGENTS.md").exists():
+        guidance.append({"path": str(project / "AGENTS.md"), "state": "missing project bootstrap"})
+    native_home = (claude_home() if HARNESS == "claude" else
+                   resolved_path("CODEX_HOME", Path.home() / ".codex") if HARNESS == "codex" else
+                   resolved_path("PI_CODING_AGENT_DIR", Path.home() / ".pi/agent"))
+    native_guidance = ("CLAUDE.md",) if HARNESS == "claude" else ("AGENTS.md", "AGENTS.override.md")
+    for name in native_guidance:
+        path = native_home / name
+        if path.exists():
+            shadowed = HARNESS == "codex" and name == "AGENTS.md" and (native_home / "AGENTS.override.md").exists()
+            guidance.append({"path": str(path), "state": "shadowed" if shadowed else "present"})
+    directories = [directory / ".agents/skills" for directory in (project, *project.parents)]
+    directories.append(Path.home() / ".agents/skills")
+    if HARNESS == "claude":
+        directories += [project_commands_dir(), global_commands_dir()]
+    elif HARNESS == "codex":
+        directories += [project / ".codex/skills", resolved_path("CODEX_HOME", Path.home() / ".codex") / "skills"]
+    else:
+        directories += [project / ".pi/skills", resolved_path("PI_CODING_AGENT_DIR", Path.home() / ".pi/agent") / "skills"]
+    discovered = {}
+    for directory in dict.fromkeys(directories):
+        for path in sorted(directory.glob("build-os-*/SKILL.md")):
+            discovered.setdefault(path.parent.name, []).append(str(path))
+        if HARNESS == "claude":
+            for path in sorted(directory.glob("*.md")):
+                if (repo_root() / "commands" / path.name).exists():
+                    discovered.setdefault(path.stem, []).append(str(path))
+    duplicates = {name: paths for name, paths in discovered.items() if len(paths) > 1}
+    return guidance, duplicates
+
+
+def diagnostic_selection(resolver, *args):
+    """Resolve one entry without losing other entries on malformed mappings."""
+    blocked = False
+    try:
+        value, source = resolver(*args)
+        error = model_error(value) if source and source != "(session model)" else None
+    except ConfigResolutionError as exc:
+        value, source, error = exc.value, exc.source, str(exc)
+        blocked = True
+    selection = {"configured": value, "source": source,
+                 "effective": "inherit" if error or value is None else value}
+    if error:
+        selection["error"] = error
+    return selection, blocked
+
+
+def cmd_diagnose():
+    warnings = []
+    report = {
+        "adapter": HARNESS, "surface": SURFACE,
+        "selectionOrigin": "legacy default (Claude)" if LEGACY else "explicit --harness",
+        "coreRoot": str(core_home()), "sourceRoot": str(repo_root()),
+        "configRoot": str(config_home()), "globalConfig": str(global_config_path()),
+        "projectConfig": str(project_config_path()),
+        "preferences": str(preferences_path()),
+        "cliAvailable": bool(shutil.which(HARNESS)),
+        "observedModel": None,
+        "modelEvidence": "Configured selection/catalog membership only; no model execution observed.",
+    }
+    conflicts = []
+    selection_blocked = False
+    try:
+        conflicts = personal_conflicts()
+        warnings.extend(conflicts)
+    except OSError as exc:
+        selection_blocked = True
+        warnings.append(f"could not compare personal files: {exc}")
+    for path in (core_home() / "build/runtime.md", repo_root() / "build/AGENTS.md", preferences_path()):
+        if not path.exists():
+            warnings.append(f"missing guidance: {path}")
+    configs = []
+    for path in (global_config_path(), project_config_path()):
+        try:
+            if not path.exists():
+                warnings.append(f"missing config: {path}")
+            configs.append(load_yaml_file(path))
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            configs.append({})
+            selection_blocked = True
+            warnings.append(f"invalid config: {path} ({type(exc).__name__})")
+    selections = {}
+    global_cfg, project_cfg = configs
+    try:
+        skills = read_skills(repo_root() / "commands")
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        skills = {}
+        warnings.append(f"could not read skills: {str(exc).splitlines()[0]}")
+    for name, meta in skills.items():
+        selection, blocked = diagnostic_selection(resolve_model, name, meta["bucket"], global_cfg, project_cfg, "project")
+        selections[f"skill:{name}"] = selection
+        selection_blocked |= blocked
+    for name in sorted(ROLES):
+        selection, blocked = diagnostic_selection(resolve_role, name, global_cfg, project_cfg)
+        selections[f"role:{name}"] = selection
+        selection_blocked |= blocked
+    for selection in selections.values():
+        if selection.get("error"):
+            warnings.append(selection["error"])
+    if conflicts or selection_blocked:
+        for selection in selections.values():
+            selection["effective"] = "inherit"
+            selection.setdefault("error", "invalid or conflicting personal configuration")
+        warnings.append("invalid or conflicting personal configuration blocks selection until explicitly reconciled")
+    report["selectionBlocked"] = bool(conflicts or selection_blocked)
+    report["selections"] = selections
+    report["guidance"], report["duplicateDiscovery"] = guidance_report()
+    if HARNESS == "codex":
+        report["nativeBindingAvailable"] = tomllib is not None
+        if tomllib is None:
+            warnings.append("Codex native binding validation unavailable: Python 3.11+ (stdlib tomllib) required; generation stops and role overrides inherit")
+            for key, selection in selections.items():
+                if key.startswith("role:"):
+                    selection["effective"] = "inherit"
+                    selection["error"] = "native TOML validation unavailable"
+        report["nativeAgents"] = codex_agents_report()
+        report["nativeModelPrecedence"] = "Custom-agent model/effort settings supersede spawn settings; configured values only, no dispatch observed."
+        names = [agent.get("name") for agent in report["nativeAgents"] if agent.get("name")]
+        invalid_native = any(agent.get("error") for agent in report["nativeAgents"]) or len(names) != len(set(names))
+        if invalid_native:
+            for key, selection in selections.items():
+                if key.startswith("role:"):
+                    selection["effective"] = "inherit"
+                    selection["error"] = "invalid or duplicate native agent bindings; reconcile before dispatch"
+        for agent in report["nativeAgents"]:
+            if agent.get("error"):
+                warnings.append(f"{agent['error']}: {agent['path']}; reconcile before dispatch")
+            role = str(agent.get("name", "")).removeprefix("build_os_").replace("_", "-")
+            selection = selections.get(f"role:{role}")
+            if selection and agent.get("configuredModel") and agent["configuredModel"] != selection["effective"]:
+                warnings.append(f"native agent model conflict: {agent['path']} selects {agent['configuredModel']}; Build OS role selects {selection['effective']}; native file takes precedence, observed identity unavailable")
+        for name in {a.get("name") for a in report["nativeAgents"] if a.get("name")}:
+            matches = [a["path"] for a in report["nativeAgents"] if a.get("name") == name]
+            if len(matches) > 1:
+                warnings.append(f"duplicate native agent name {name}: {', '.join(matches)}; reconcile before dispatch")
+    try:
+        manifest = json.loads((repo_root() / "adapters" / HARNESS / "capabilities.json").read_text())
+        surface = manifest["surfaces"][SURFACE]
+        report["capabilities"] = surface["capabilities"]
+        report["shippingVerified"] = surface["shippingVerified"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        report["capabilities"] = {}
+        report["shippingVerified"] = False
+        warnings.append(f"adapter/surface capability evidence unavailable ({type(exc).__name__}); dependent operations require handoff")
+    report["warnings"] = list(dict.fromkeys(warnings))
+    print(json.dumps(report, indent=2, default=str))
+    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -747,7 +914,11 @@ def build_parser():
     scope.add_argument("--project", dest="scope", action="store_const", const="project")
     scope.add_argument("--all", dest="scope", action="store_const", const="all")
     sync.set_defaults(scope="all")
-    sync.add_argument("--force", action="store_true", help="Bypass warnings and hand-edit protection.")
+    sync.add_argument("--force", action="store_true", help="Compatibility flag; ownership protection is never bypassed.")
+    sync.add_argument("--dry-run", action="store_true")
+    sync.add_argument("--source-root")
+    sync.add_argument("--targets", help="Explicit comma-separated harness targets")
+    sync.add_argument("--legacy-manifest", help="Trusted previously recorded output digests")
 
     init = sub.add_parser("init", help="Scaffold a config.yaml.")
     scope2 = init.add_mutually_exclusive_group(required=True)
@@ -764,22 +935,58 @@ def build_parser():
     )
     role.add_argument("name", help="Role name (e.g. developer, reviewer, orchestrator)")
 
+    for action in ("recover", "rollback", "remove"):
+        management = sub.add_parser(action, help="Manage the recorded installation/generation transaction")
+        management.add_argument("--project", dest="scope", action="store_const", const="project", default="global")
+        management.add_argument("--dry-run", action="store_true")
     sub.add_parser("self-test", help=argparse.SUPPRESS)
+    sub.add_parser("diagnose", help="Read-only paths, guidance, selection and capability report.")
+    p.add_argument("--harness", choices=("claude", "codex", "pi"), default=None)
+    p.add_argument("--surface", help="Native surface (defaults to cli, or interactive for Pi)")
 
     return p
 
 
 def main(argv=None):
-    args = build_parser().parse_args(argv)
-
+    global HARNESS, LEGACY, SURFACE
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Accept selectors on either side of the command, without changing legacy syntax.
+    selectors, remainder = [], []
+    index = 0
+    while index < len(argv):
+        token = argv[index]
+        if token in ("--harness", "--surface") and index + 1 < len(argv):
+            selectors.extend(argv[index:index + 2])
+            index += 2
+        elif token.startswith(("--harness=", "--surface=")):
+            selectors.append(token)
+            index += 1
+        else:
+            remainder.append(token)
+            index += 1
+    args = build_parser().parse_args(selectors + remainder)
+    LEGACY = args.harness is None
+    HARNESS = args.harness or "claude"
+    SURFACE = args.surface or ("interactive" if HARNESS == "pi" else "cli")
+    if args.cmd == "role":
+        return cmd_role(args.name)
+    if args.cmd == "diagnose":
+        return cmd_diagnose()
+    if args.cmd in {"recover", "rollback", "remove"}:
+        return staged_sync(args.scope, action=args.cmd, dry_run=args.dry_run)
+    if args.cmd != "self-test":
+        check_personal_conflicts()
     if args.cmd == "sync":
-        if args.scope == "global":
-            return cmd_sync_global(force=args.force)
-        if args.scope == "project":
-            return cmd_sync_project(force=args.force)
-        # --all
-        rc1 = cmd_sync_global(force=args.force)
-        rc2 = cmd_sync_project(force=args.force)
+        options = dict(dry_run=args.dry_run, source_root=args.source_root,
+                       targets=args.targets, legacy_manifest=args.legacy_manifest)
+        if args.scope in ("global", "project"):
+            return (cmd_sync_global if args.scope == "global" else cmd_sync_project)(**options)
+        # One selected scope per transaction; validate both before either publishes.
+        # --all preview catches config/ownership conflicts before global mutation.
+        staged_sync("global", **{**options, "dry_run": True})
+        staged_sync("project", **{**options, "dry_run": True})
+        rc1 = staged_sync("global", **options)
+        rc2 = staged_sync("project", **options)
         return rc1 or rc2
 
     if args.cmd == "init":
@@ -788,9 +995,6 @@ def main(argv=None):
     if args.cmd == "show":
         return cmd_show(args.skill)
 
-    if args.cmd == "role":
-        return cmd_role(args.name)
-
     if args.cmd == "self-test":
         return cmd_self_test()
 
@@ -798,4 +1002,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"error: {str(exc).splitlines()[0]}", file=sys.stderr)
+        sys.exit(2)

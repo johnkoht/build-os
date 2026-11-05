@@ -1,6 +1,6 @@
 # build/hooks — PreToolUse Hooks
 
-These hooks fire via the Claude Code `PreToolUse` event (wired in `~/.claude/settings.json` by `install.sh`, task-8). Both hooks are **fail-open**: any ambiguity, parse error, or missing dependency results in `exit 0` and the tool call proceeds normally.
+These hooks fire via the Claude Code `PreToolUse` event (wired in `~/.claude/settings.json` by the staged `install.sh` transaction). All three hooks are **fail-open**: any ambiguity, parse error, or missing dependency results in `exit 0` and the tool call proceeds normally.
 
 ---
 
@@ -68,7 +68,7 @@ These hooks fire via the Claude Code `PreToolUse` event (wired in `~/.claude/set
 ## plan-redirect.sh — Manual Verification Procedure
 
 
-After `install.sh` has merged the hooks into `~/.claude/settings.json` (task-8):
+After `install.sh` has merged the hooks into `~/.claude/settings.json`:
 
 1. Open a project that has a `.build/` directory at its git root.
 2. In a Claude Code session inside that project, ask the agent to do something that would trigger plan mode — for example: *"Plan how to add a new feature X"* or use the keyboard shortcut to enter plan mode.
@@ -76,3 +76,9 @@ After `install.sh` has merged the hooks into `~/.claude/settings.json` (task-8):
 4. **If NOT redirected** (agent enters native plan mode): `EnterPlanMode` is not matchable as a `PreToolUse` event in this version of Claude Code. In that case, rely on the `CLAUDE.md` `/plan` callout (task-7) as the fallback. Note the Claude Code version in the build-log.
 
 **Note on live verifiability:** Empirical verification that `EnterPlanMode` fires a `PreToolUse` hook cannot be automated from a subagent (mid-session settings edits may not reload; subagents cannot drive interactive plan mode). The hook is built **defensively** — it is harmless and fail-open if the matcher never fires, and helpful if it does. Treat live firing as unverified until the manual check above is completed.
+
+Installation now validates settings before activation and journals exact previous bytes; invalid JSON and conflicting baseRef are conflicts. The historical settings-merge shell suite remains a regression fixture; actual installer failure/interruption and preservation coverage is in tests/test_installation.py. See [installation/recovery](../installation.md).
+
+## Executed print coverage — 2026-11-02
+
+Claude Code 2.1.309 real disposable print sessions emitted actual PreToolUse events: source Edit on opted-in main produced `ask` and was denied by the tested `dontAsk` mode; direct Bash branch creation/switch produced `deny`; native Writes to plans/, memory/, .build/ and src/LEARNINGS.md passed; a native child Edit in a linked worktree and a non-Git/non-opt-in Write passed. Initial Write to an unread existing file stopped at Claude's pre-read condition before hook evaluation; the later Read-then-Edit scenario is the actual isolation evidence. EnterPlanMode was absent from the print tool pool despite being requested, so no EnterPlanMode event/interception or interactive parity is claimed. Policy scripts, fail-open ambiguity, self-gates, allowlist and shell parsing gaps are unchanged. See [Task5 evidence](../../plans/multi-harness-build-os/task-5-evidence.md) and its sanitized results. These hooks remain guardrails, not a sandbox.

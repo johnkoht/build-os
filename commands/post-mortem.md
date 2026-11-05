@@ -6,6 +6,8 @@ bucket: planning
 
 # Post-Mortem
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 Systematic reflection after completing a PRD or significant piece of work.
 
 ## When to Use

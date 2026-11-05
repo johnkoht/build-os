@@ -1,70 +1,51 @@
-# build-os per-skill model configuration
+# Build OS model configuration (all entries are opt-in).
+# Neutral global: $BUILD_OS_CONFIG_HOME/config.yaml (default $HOME/.config/build-os).
+# Project: <project>/.build/config.yaml.
+# No-selector CLI calls retain the legacy Claude global config location.
+# Differing neutral/legacy config or collaboration files require explicit reconciliation.
+# See build/internals.md#config for CLI, paths and validation details.
 #
-# Precedence (highest wins, per skill):
-#   1. project skills.<name>
-#   2. project task_models[bucket-of-skill]
-#   3. project default_model
-#   4. global skills.<name>
-#   5. global task_models[bucket-of-skill]
-#   6. global default_model
-#   7. no model: field (session model)
+# Skills: project skill > project bucket > project default > global skill >
+# global bucket > global default > inherit. Buckets: planning, execution, mechanical.
+# Roles: project role > global role > inherit; never use skill defaults.
+# Explicit inherit stops fallback; dispatch omits the native override parameter.
+# Null/invalid values stop fallback and resolve inherit with a warning.
 #
-# See ~/.claude/build/AGENTS.md [Config] for the full chain.
-# Values: opus, sonnet, haiku, or `inherit` (use session model).
-# Global: this file lives at ~/.claude/build/config.yaml (gitignored).
-# Project: this file lives at <project>/.build/config.yaml (committable).
-
-# ---------------------------------------------------------------------------
-# default_model — used when nothing more specific matches.
-# ---------------------------------------------------------------------------
+# Unscoped fields are Claude-only compatibility fields. They are ignored by Codex/Pi.
+# A harnesses.claude mapping, when present, replaces the unscoped fields in that file.
+# Claude values: opus, sonnet, haiku, fable, inherit.
 # default_model: opus
-
-# ---------------------------------------------------------------------------
-# task_models — per-bucket defaults. Each build-os skill declares its bucket
-# in its frontmatter (planning | execution | mechanical).
-#
-# planning — deep reasoning, tradeoff analysis, plan/PRD design. Opus fits.
-# execution — turn plans into code. Sonnet: same-quality output for the shape
-#             of work with better cost/latency than Opus.
-# mechanical — checklists, verification, deterministic multi-step flows. Haiku
-#              is enough and fastest.
-# ---------------------------------------------------------------------------
 # task_models:
-#   planning:   opus
-#   execution:  sonnet
+#   planning: opus
+#   execution: sonnet
 #   mechanical: haiku
-
-# ---------------------------------------------------------------------------
-# skills — per-skill overrides. Wins over task_models and default_model.
-# ---------------------------------------------------------------------------
 # skills:
-#   ship:   opus       # spans planning+execution+mechanical; force one model
-#   review: opus       # judgment-heavy even though "review" reads mechanical
-#   wrap:   inherit    # explicit: use whatever /model is set to in the session
-
-# ---------------------------------------------------------------------------
-# roles — model for subagents dispatched via the Agent tool (developer,
-# orchestrator, reviewer, gitboss, product-manager). Resolved at DISPATCH
-# TIME by `build-config role <name>` — nothing here is synced into a file,
-# unlike skills above.
-#
-# Precedence: project.roles.<name> > global.roles.<name> > unset. Roles do
-# NOT fall back to default_model/task_models — that chain is skill-only
-# vocabulary; roles have their own.
-#
-# An unset role, an unknown role name, or a configured value outside the
-# model allowlist all resolve the same way: the dispatching skill OMITS the
-# Agent tool's `model` parameter for that dispatch, so the subagent inherits
-# the session model. (The Agent tool's `model` param has a fixed enum with
-# no `inherit` value, so passing the literal string `inherit` would fail the
-# dispatch — omitting the parameter is the only way to get inherited
-# behavior.)
-#
-# Values: opus, sonnet, haiku, fable, or inherit.
-# ---------------------------------------------------------------------------
+#   ship: opus
+#   wrap: inherit
 # roles:
-#   developer:       sonnet  # implementation work — execution-bucket economics
-#   orchestrator:    sonnet  # dispatch loop bookkeeping
-#   reviewer:        sonnet  # per-task code review; bump to opus for judgment-heavy plans
-#   gitboss:         haiku   # mechanical pre-merge checks
-#   product-manager: opus    # plan/PRD shaping — currently forward-looking; /plan-to-prd runs inline today
+#   developer: sonnet
+#   orchestrator: sonnet
+#   reviewer: sonnet
+#   gitboss: haiku
+#   product-manager: opus
+#
+# Explicit native scopes (never translate Claude aliases):
+# harnesses:
+#   claude:
+#     roles:
+#       developer: sonnet
+#   codex:
+#     # Exact native catalog slug; this example is not an availability claim.
+#     default_model: inherit
+#     roles:
+#       developer: gpt-6.1-sol
+#       reviewer: inherit
+#   pi:
+#     # Exact provider/id, including any slash within the model id.
+#     default_model: inherit
+#     roles:
+#       developer: openai/gpt-6.1-sol
+#
+# Non-inherit native selections require the selected CLI on PATH and an explicit
+# nonsecret catalog: BUILD_OS_CODEX_MODEL_CATALOG or BUILD_OS_PI_MODEL_CATALOG.
+# Catalog membership is not proof of credentials, dispatch or executed model identity.

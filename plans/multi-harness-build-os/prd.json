@@ -29,9 +29,10 @@
         8
       ],
       "dependsOn": [],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 2,
+      "commitSha": "f220ac01cf107ed91b3281c16a2ed90fdc0d2f00"
     },
     {
       "id": "task-2",
@@ -64,9 +65,10 @@
       "dependsOn": [
         "task-1"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 2,
+      "commitSha": "f9992217dc3e47a1d5d84043eebabe68a726d4bc"
     },
     {
       "id": "task-3",
@@ -95,9 +97,10 @@
       "dependsOn": [
         "task-2"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 2,
+      "commitSha": "a1b2e256e75f1bf924506082e635c25755e1dd6e"
     },
     {
       "id": "task-4",
@@ -130,9 +133,10 @@
       "dependsOn": [
         "task-3"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 2,
+      "commitSha": "d7cccaed504a1985118a8c747fe944b5d14b6cc0"
     },
     {
       "id": "task-5",
@@ -163,9 +167,10 @@
       "dependsOn": [
         "task-4"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "2842eab6e92ca4b64c3dee109b9899281f62b4f7"
     },
     {
       "id": "task-6",
@@ -191,11 +196,20 @@
         8
       ],
       "dependsOn": [
-        "task-5"
+        "task-4"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 3,
+      "prerequisites": [
+        "Task 5 source independently approved; native verification deferred by builder authorization on 2026-11-02."
+      ],
+      "commitSha": "a19939831aed55c666cccce735a72f795c8279ea",
+      "continuationAuthorization": {
+        "date": "2026-11-03",
+        "scope": "Focused native-agent retirement fix and all-family matrix in task-6-pause.md, then independent Sol review; proceed to Task7 after acceptance.",
+        "priorAttemptsRetained": true
+      }
     },
     {
       "id": "task-7",
@@ -224,9 +238,19 @@
       "dependsOn": [
         "task-6"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 2,
+      "commitSha": "bfcf5a7576bf555594a4dd29b4e3b1d11839eeae",
+      "sourceReview": "APPROVED; source74c019f, native/approval hotfixbfcf5a7; evolving-context refinement accepted with Task8",
+      "verificationPrerequisite": "Fulfilled by user-confirmed isolated native-owned login profile; no credential copying",
+      "nativeReview": "APPROVED; pinned Pi1.5 selected CLI/TUI scenarios in task-7-native-review.md",
+      "nativeConformanceCorrection": {
+        "attemptCount": 1,
+        "status": "complete",
+        "commitSha": "bfcf5a7576bf555594a4dd29b4e3b1d11839eeae",
+        "scope": "Native TUI confirmation versus shell tty; exact-byte post-confirm check"
+      }
     },
     {
       "id": "task-8",
@@ -262,17 +286,28 @@
         8
       ],
       "dependsOn": [
+        "task-5",
         "task-7"
       ],
-      "status": "pending",
-      "passes": false,
-      "attemptCount": 0
+      "status": "complete",
+      "passes": true,
+      "attemptCount": 1,
+      "commitSha": "3966d7e58610d440e82aa5a10229b4c9e50a7e1f",
+      "sourceReview": "APPROVED; source conformance and bounded evolving-context hotfix accepted at3966d7e5",
+      "verificationPrerequisite": "Fulfilled; required bounded native evidence independently accepted, with explicit telemetry/surface limits",
+      "nativeReview": "APPROVED; continuous native handoff and strict later-context role evidence in task-8-native-review.md",
+      "nativeConformanceCorrection": {
+        "attemptCount": 1,
+        "status": "complete",
+        "commitSha": "3966d7e58610d440e82aa5a10229b4c9e50a7e1f",
+        "scope": "Immutable planning anchors versus later committed context; current memory/log updates preserved"
+      }
     }
   ],
   "metadata": {
     "createdAt": "2026-11-02T03:14:23Z",
     "totalTasks": 8,
-    "completedTasks": 0,
+    "completedTasks": 8,
     "failedTasks": 0
   }
 }

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "harness": "pi",
+  "observedVersion": "1.5.0",
+  "evidenceDate": "2026-11-03",
+  "surfaces": {
+    "interactive": {
+      "capabilities": {
+        "discovery": {
+          "state": "verified",
+          "evidence": "Pi1.5.0 actual regular TUI explicitly loaded extension and displayed exact-plan confirmation; automatic TUI skill loading not claimed."
+        },
+        "independent_review": {
+          "state": "experimental",
+          "evidence": "Authenticated evidence is print CLI scope only; no general TUI parity claimed. See print capability and task-7-native-results.json."
+        },
+        "model_overrides": {
+          "state": "experimental",
+          "evidence": "Authenticated evidence is print CLI scope only; no general TUI parity claimed. See print capability and task-7-native-results.json."
+        },
+        "workspace": {
+          "state": "experimental",
+          "evidence": "Authenticated evidence is print CLI scope only; no general TUI parity claimed. See print capability and task-7-native-results.json."
+        },
+        "user_intent": {
+          "state": "verified",
+          "evidence": "Actual regular TUI exact-plan Yes, adapter-observed mode/hasUI/confirmed context and canonical draft-to-approved status-only/menu transition passed after bounded fix; No/noUI/stale-byte regressions retained. --approve is resource trust only."
+        },
+        "tool_interception": {
+          "state": "experimental",
+          "evidence": "Authenticated evidence is print CLI scope only; no general TUI parity claimed. See print capability and task-7-native-results.json."
+        }
+      },
+      "shippingVerified": false
+    },
+    "print": {
+      "capabilities": {
+        "discovery": {
+          "state": "verified",
+          "evidence": "Actual Pi1.5.0 print generated neutral projects skill and explicit production extension executed useful canonical read-only portfolio; explicit snapshot loading only."
+        },
+        "independent_review": {
+          "state": "verified",
+          "evidence": "Actual authenticated production CLI bridge developer and fresh separate reviewer completed exact task/base/diff/check in genuine linked workspace; native session identities distinct. No inline self-review qualifies."
+        },
+        "model_overrides": {
+          "state": "verified",
+          "evidence": "Actual native developer configured exact Haiku5.5 and reviewer inherit parent exact scope both observed Haiku5.5 inference; prior conflicting-profile header scope test retained."
+        },
+        "workspace": {
+          "state": "verified",
+          "evidence": "Actual native developer and independent reviewer verified intended committed base/branch/task/context in genuine linked workspace; main source unchanged."
+        },
+        "user_intent": {
+          "state": "experimental",
+          "evidence": "Print/JSON cannot use TUI-only approval command; explicit interactive user handoff required. Native resource trust never approves Build OS plans."
+        },
+        "tool_interception": {
+          "state": "verified",
+          "evidence": "Actual authenticated print native edit source denied, metadata write allowed, git switch denied by production extension/shared guards. Not a general shell-write sandbox."
+        }
+      },
+      "shippingVerified": false
+    }
+  },
+  "testedVersion": "1.5.0"
+}

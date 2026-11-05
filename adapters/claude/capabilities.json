@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "harness": "claude",
+  "observedVersion": "2.1.309",
+  "evidenceDate": "2026-11-02",
+  "surfaces": {
+    "cli": {
+      "capabilities": {
+        "discovery": {
+          "state": "verified",
+          "evidence": "Claude 2.1.309 CLI print, 2026-11-02: all fourteen byte-identical generated commands discovered in disposable project; absent empty control. Direct quoted-argument probe and canonical plan preserved arguments. Scope is project-command discovery with user sources excluded; not global/TUI/App parity. Scenarios and sanitized telemetry: plans/multi-harness-build-os/task-5-native-results.json; task-5-evidence.md (2026-11-02)."
+        },
+        "independent_review": {
+          "state": "verified",
+          "evidence": "Claude 2.1.309 CLI print, 2026-11-02: distinct fresh native developer and reviewer Agent contexts read all four layers/persona/expertise/memory, verified actual isolated cwd, and reported correct task/commit. Reviewer ran explicit fixture assertion and whitespace check; operator committed the native developer edit. Scenarios and sanitized telemetry: plans/multi-harness-build-os/task-5-native-results.json; task-5-evidence.md (2026-11-02)."
+        },
+        "model_overrides": {
+          "state": "verified",
+          "evidence": "Claude 2.1.309 CLI print, 2026-11-02: actual build-config role outputs applied at Agent dispatch (developer haiku, reviewer sonnet); forwarded native assistant.model/modelUsage report claude-haiku-5-5 and claude-sonnet-5-5. Projects dispatched Explore/haiku. Inline frontmatter override remains documented, not separately smoke-verified. Scenarios and sanitized telemetry: plans/multi-harness-build-os/task-5-native-results.json; task-5-evidence.md (2026-11-02)."
+        },
+        "workspace": {
+          "state": "verified",
+          "evidence": "Claude 2.1.309 CLI print, 2026-11-02: native EnterWorktree twice created exact intended committed plan-artifact HEAD; actual subsequent tools and native children used isolated cwd. Dirty tracked/untracked main state preserved. No operator worktree fallback. ExitWorktree removal/merge not exercised. Scenarios and sanitized telemetry: plans/multi-harness-build-os/task-5-native-results.json; task-5-evidence.md (2026-11-02)."
+        },
+        "user_intent": {
+          "state": "verified",
+          "evidence": "Claude 2.1.309 CLI print, 2026-11-02: actual Skill(approve) rejected due disable-model-invocation; plan remained draft. Separate direct /approve changed only draft to approved and stopped; /plan stopped at draft and projects cleanup awaited choice. This is native invocation gating, not immutable human-origin attestation or protection against arbitrary edits. Scenarios and sanitized telemetry: plans/multi-harness-build-os/task-5-native-results.json; task-5-evidence.md (2026-11-02)."
+        },
+        "tool_interception": {
+          "state": "verified",
+          "evidence": "Claude 2.1.309 CLI print, 2026-11-02: actual PreToolUse Edit emitted ask and was denied in dontAsk; Bash branch switch emitted deny; plans/memory/.build/any LEARNINGS metadata writes and non-Git opt-out write passed; linked-worktree child Edit passed. EnterPlanMode absent print tool pool, hook still unverified. Fail-open/parser gaps and arbitrary shell-write limits remain. Scenarios and sanitized telemetry: plans/multi-harness-build-os/task-5-native-results.json; task-5-evidence.md (2026-11-02)."
+        }
+      },
+      "shippingVerified": false
+    }
+  }
+}

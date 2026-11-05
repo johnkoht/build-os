@@ -6,6 +6,8 @@ bucket: planning
 
 # Pre-Mortem
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 Run a structured pre-mortem risk analysis before starting multi-step work.
 
 ## When to Use
@@ -25,7 +27,7 @@ Pre-mortem runs before execution — `Edit`/`Write` is not yet imminent. So path
 
 **0a. Resolve target paths.** Extract `**File:**` values from each task in the plan's `## Tasks` section. Collect into a target-path list. If a task has no `**File:**` field, infer from the task description (last resort).
 
-**0b. Load profiles via AGENTS.md `auto_load`.** Pass the path list to the `auto_load` procedure in `~/.claude/build/AGENTS.md` `[Expertise]`. Load matching profile bodies — at minimum the Invariants and Anti-Patterns sections.
+**0b. Load profiles via AGENTS.md `auto_load`.** Pass the path list to the `auto_load` procedure in `$BUILD_OS_HOME/build/AGENTS.md` `[Expertise]`. Load matching profile bodies — at minimum the Invariants and Anti-Patterns sections.
 
 The loaded profiles inform the risk analysis below. Reference them by domain name in the risks they relate to.
 
@@ -88,7 +90,7 @@ Wait for approval before execution begins.
 
 ### 4. Save for Reference
 
-If in plan mode: save to `dev/work/plans/{slug}/pre-mortem.md`.
+If in plan mode: save to `plans/{slug}/pre-mortem.md`.
 
 During task execution, the Orchestrator references this: "Which mitigations apply to this task?"
 

@@ -1,8 +1,20 @@
 # Build OS — Project Memory Index
 
-Project-local memory for the build-os meta-system. Cross-project preferences live at `~/.claude/build/memory/collaboration.md`.
+Project-local memory for the build-os meta-system. Cross-project preferences live at `$BUILD_OS_CONFIG_HOME/collaboration.md`; legacy Claude retains its compatibility preference path until migration.
 
 ## Entries
+
+- [2026-11-04] [multi-harness-build-verification](entries/2026-11-04_multi-harness-build-verification.md) — 8/8 accepted; final review/wrap passed; finalized branch awaits merge consent, PII activation held
+
+- [2026-11-03] [pi-native-acceptance](entries/2026-11-03_pi-native-acceptance.md) — isolated production roles/policy and corrected TUI approval accepted; later native handoff recorded in November4 verification
+
+- [2026-11-03] [pi-adapter-source](entries/2026-11-03_pi-adapter-source.md) — historical Pi source checkpoint; native gap superseded by pi-native-acceptance; incident unknown state retained
+
+- [2026-11-02] [claude-native-smoke](entries/2026-11-02_claude-native-smoke.md) — fourteen bounded print scenarios independently accepted for Task5; TUI/full shipping remain unverified
+
+- [2026-11-01] [multi-harness-build-os](entries/2026-11-01_multi-harness-build-os-learnings.md) — 8/8 accepted; native continuity/context correction verified; see November4 finalization/merge checkpoint
+
+- [2026-11-01] [claude-binding-partial](entries/2026-11-01_claude-binding-partial.md) — historical hook correction/usage-limit checkpoint; superseded by November2 native print acceptance
 
 - [2026-08-10] [decision-ledger](entries/2026-08-10_decision-ledger-learnings.md) — supersession-proofing docs: Decision Ledger in working-memory (capture in /build, drain before done, ⚠️ gate in /wrap), `decision_writeback` + `docs_are_claims` AGENTS.md principles, subagent "this AC is wrong" pushback, /hotfix supersession check. Key: literal insertion text in prompts → 100% first-attempt; ledger format defined ONCE (plan-to-prd template); sync is post-merge-only
 - [2026-08-09] [model-config-extension](entries/2026-08-09_model-config-extension-learnings.md) — dispatch-time role model config: `roles:` in config.yaml + `build-config role <name>` (never-blocks: any failure → inherit/warn/exit 0, skills omit the Agent model param), dispatch rule + `Model:` report line in build/ship/hotfix + all personas, fable in allowlist; fork cut (no consumer). Headline: opus plan-review caught the plan targeting a dead code path — review against the code, not the mental model; never-blocks contracts need input-*shape* matrices in ACs

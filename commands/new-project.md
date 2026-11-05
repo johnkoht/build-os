@@ -1,14 +1,16 @@
 ---
 name: new-project
-description: Scaffold a new project with build-os structure (CLAUDE.md, plans/, memory/, .build/). Use when you're already inside Claude Code.
+description: Scaffold a new project with build-os structure (AGENTS.md, plans/, memory/, .build/). Use when you're already inside a supported harness.
 bucket: execution
 ---
 
 # New Project
 
-Scaffold build-os structure for a new or existing project. Creates CLAUDE.md, directories, and initial memory index.
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
 
-Use this when you're already in Claude Code. For a fresh project from the terminal, run:
+Scaffold build-os structure for a new or existing project. Creates missing shared project guidance, directories, and initial memory index.
+
+Use this when you're already in a supported harness. For a fresh project from the terminal, run:
 ```bash
 new-project <name> [--lang typescript|ruby|python|go]
 ```
@@ -27,7 +29,7 @@ Tell me:
 ## What Gets Created
 
 ```
-CLAUDE.md              ← project instructions with QUALITY_GATES, tech stack
+AGENTS.md              ← shared project instructions with QUALITY_GATES, tech stack
 plans/                 ← plans/{slug}/ for each feature
 memory/
   MEMORY.md            ← memory index
@@ -43,8 +45,8 @@ memory/
 ## Workflow
 
 1. Ask for project name, language, and directory if not provided
-2. Create the directory structure above
-3. Generate CLAUDE.md from template with:
+2. Create only missing directory structure above; never overwrite existing populated files
+3. Generate missing AGENTS.md from `$BUILD_OS_HOME/templates/project-agents.md`; add the selected adapter’s thin native bridge where required. For existing files, propose an explicit migration diff and preserve custom instructions, memory and quality gates. Fill in:
    - Project name filled in
    - `QUALITY_GATES` set for the chosen language
    - Tech stack section ready to fill in
@@ -53,7 +55,7 @@ memory/
 
 ---
 
-## CLAUDE.md Quality Gates by Language
+## Project Quality Gates by Language
 
 | Language | QUALITY_GATES |
 |----------|--------------|
@@ -67,7 +69,7 @@ memory/
 
 ## Adding Project-Specific Agents
 
-After scaffolding, project-specific agent personas live at `.build/agents/{name}.md`. Use the same frontmatter format as global agents (`~/.claude/build/agents/*.md`).
+After scaffolding, project-specific agent personas live at `.build/agents/{name}.md`. Use the same frontmatter format as global agents (`$BUILD_OS_HOME/build/agents/*.md`).
 
 Example — a security reviewer for a fintech project:
 
@@ -80,7 +82,7 @@ description: Security-focused reviewer for payment and auth code
 You are a security reviewer with expertise in payment processing and authentication...
 ```
 
-Reference in `CLAUDE.md`:
+Reference in `AGENTS.md`:
 ```
 [Project Agents]
 |security-reviewer:.build/agents/security-reviewer.md — payments and auth review

@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-03",
+  "status": "Source gates and production collector native recheck COMPLETE; independent hotfix/Task8 acceptance pending",
+  "scratchRoot": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-task8-context-fix-rieg_x9x",
+  "contract": "Original request/report base immutable; supplied execution plan.md/prd.md/prd.json at original base; other original-base context current updates allowed, otherwise committed HEAD presence required; no blanket dirty ban/schema change.",
+  "matrix": {
+    "methods": 4,
+    "rows": 75,
+    "beforeFailedSubcases": 70,
+    "beforeActualValidContextRejections": 45,
+    "beforeDiagnosticFailures": 25,
+    "existingDirtyContextPassesBefore": 5,
+    "beforeSeconds": 16.115,
+    "afterPassedMethods": 4,
+    "afterPassedRows": 75,
+    "afterSeconds": 25.589,
+    "roles": [
+      "developer",
+      "reviewer",
+      "orchestrator",
+      "gitboss",
+      "product-manager"
+    ]
+  },
+  "quality": {
+    "tests": 140,
+    "testSeconds": 373.329,
+    "hooks": 92,
+    "roundTripFixtures": 2,
+    "python39Checks": 5,
+    "strictTypescript": "passed pinned Pi1.5 native declarations",
+    "compileSyntaxWhitespace": "passed",
+    "initialDirtyMainHashesMatched": 7
+  },
+  "supersession": "Current Pi README/LEARNINGS blanket-base statements updated; historical Task7 outcomes preserved. Profile routing recommendation is local adapters/pi/LEARNINGS.md, independent reviewer owns final routing.",
+  "preservation": "Original Pi incident unknown prior state and personal PII-hook activation HOLD retained. No real merge/activation, auth contents read/copied/symlinked or unrelated source import.",
+  "rawEvidence": {
+    "before-command.json": {
+      "sha256": "e0acf58d8e5f0e4f972c4d533b3e4c044a153b0df226f4cfd99ab91c353ed0c6",
+      "bytes": 241
+    },
+    "run-before.py": {
+      "sha256": "ee3cdb05563437f8b6fe4d533c413a5fa1e8b1918d652dc4a47444b0de63978b",
+      "bytes": 383
+    },
+    "before.log": {
+      "sha256": "988975ec482276905325f07959cb7674bfd2e16c7697ee7bd58a77215c98c33b",
+      "bytes": 79210
+    },
+    "after.log": {
+      "sha256": "a51d0a8efeb0003bf3389a8d143ebf84cee4ea06bd93db8106f35e88b7799fa5",
+      "bytes": 815
+    },
+    "prepare-native.py": {
+      "sha256": "d0d220823440748584ad28f3db4e0a9de105723b5bf3a23780af91921778204a",
+      "bytes": 7126
+    },
+    "run-native.py": {
+      "sha256": "b2bd7c618b11ce2056643325832b9eebf5f0b05a24b985f20136c51863474dc8",
+      "bytes": 955
+    },
+    "extract-native.py": {
+      "sha256": "bdd3faaa746c23916b7c0240c2112b0f8ce6b30d40c811b6027e4357130dbf9b",
+      "bytes": 7944
+    },
+    "main-preservation.json": {
+      "sha256": "f7e6a89f3e58fb7755307f805e9cf1c6f940543cedf52a3a3b0aa58d7e0471c0",
+      "bytes": 258
+    },
+    "final/results.json": {
+      "sha256": "f9a5fd778cbd59f5d427c7cf99809cb8441eb2dca79d0d920ec1bdded78dc5d6",
+      "bytes": 2670
+    },
+    "final/environment.json": {
+      "sha256": "ec0426a0ef892dcf535d7ff6040786b44c9cfa574f9c6f89cb362f42bcb492ed",
+      "bytes": 1287
+    },
+    "final/driver.py": {
+      "sha256": "cb40ea126c4012b790eb97e4ac04b167ecebc7f0a36e436fadfd2402298a69bc",
+      "bytes": 1362
+    },
+    "final/old-python.py": {
+      "sha256": "ccf11d11d5e84ee3edac6ea7c01aca1577bbc0303c53bcb1d2739f79be77dc61",
+      "bytes": 1765
+    },
+    "final/old-python-results.json": {
+      "sha256": "9ad5eec195a7bb0692722473727e54b5fdf25511d654dfbefde697aea78cb445",
+      "bytes": 9718
+    },
+    "final/tsconfig.json": {
+      "sha256": "49c0a5819fa9ada60dcdbddedda14ac588231669e5b592bb237c382e74d01141",
+      "bytes": 922
+    },
+    "final/0.log": {
+      "sha256": "293675a5fd0c82bb514f8e1f027dbac8acecf3b926541e482ddc6789157e8a77",
+      "bytes": 23545
+    },
+    "final/1.log": {
+      "sha256": "aa053a79291cf90bab1e4b351c9b0261d47c0c2177c518cfa556cf3790264c1a",
+      "bytes": 50
+    },
+    "final/2.log": {
+      "sha256": "b2863fbe59f77affee8cb4580c408ba64784962066f819d4f553157c86a08e1e",
+      "bytes": 1253
+    },
+    "final/3.log": {
+      "sha256": "d444e11aa5981cc404b97d9bfd8bce0d02b2bb3b586a3c68f806d4591d8d6abe",
+      "bytes": 917
+    },
+    "final/4.log": {
+      "sha256": "a18e1fccefb95dea3204ca10bec47bac179dccab81a5598084991cce8ca1457e",
+      "bytes": 1384
+    },
+    "final/5.log": {
+      "sha256": "cacfc71a49209e068c7532c70eae97d44d63df80b112506735648de9391630f7",
+      "bytes": 2703
+    },
+    "final/6.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "final/7.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "final/8.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native/fixture.json": {
+      "sha256": "4ce622fba75a8f20e65998e35a39af6f99a55b6f9868d2a5547e0a6b56067cc3",
+      "bytes": 540
+    },
+    "native/request.json": {
+      "sha256": "8bb287f43b2a80023caa318aba85e860d3cb4d244b54802213155b1b92ae140a",
+      "bytes": 3592
+    },
+    "native/environment.json": {
+      "sha256": "b36bb6a7830ab6ce73b5d081b6cf87b99148091e4061153ea4c593d002c8694d",
+      "bytes": 2380
+    },
+    "native/run.mjs": {
+      "sha256": "dc7b476e1fbf737703708daa65c95cc38713cf111de1d0d7d11d9087a96c07db",
+      "bytes": 988
+    },
+    "native/command.json": {
+      "sha256": "7df6cfabba2b2749393c1a373e600fd77bac09f23ca2e03510a0b729f121b332",
+      "bytes": 125
+    },
+    "native/exit.json": {
+      "sha256": "0c840bccf76eaf48a5e5697658adfaa7612a2c65b826f1381a517df29d60afbb",
+      "bytes": 36
+    },
+    "native/driver.stdout": {
+      "sha256": "9d61c30fcd9b75066fc3cd45a8c8821eb80fce1c55d6a88d1919728c2181ebc7",
+      "bytes": 166
+    },
+    "native/driver.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native/result.json": {
+      "sha256": "e2fed5ee06a358c0e04bbf761049b9811a544b4b82a77f6a0248bd24d2a48c0b",
+      "bytes": 1258772
+    },
+    "native/native.jsonl": {
+      "sha256": "93cf8dcd44a688299d18f250f26461ee4f5f8f2db1cdddfe554c9abd43c7a550",
+      "bytes": 1220913
+    },
+    "native/unaccepted-final-text.txt": {
+      "sha256": "3bfb6ad73d28839b800d3afac576b56b1b536dd6b008c2ac4e96d4cec65bd0a4",
+      "bytes": 3239
+    },
+    "native/before.json": {
+      "sha256": "95095e9bc55d55ff07668ee0920ee5ffdd987a80366ed5ba52976c2a1eaa06fa",
+      "bytes": 4022
+    },
+    "native/after.json": {
+      "sha256": "95095e9bc55d55ff07668ee0920ee5ffdd987a80366ed5ba52976c2a1eaa06fa",
+      "bytes": 4022
+    },
+    "native/profile-before.json": {
+      "sha256": "ca67d21049784f63618e929fb04fafd4eb5e36e60adf6e2dad77c08c0260f8b1",
+      "bytes": 180
+    },
+    "native/profile-after.json": {
+      "sha256": "ca67d21049784f63618e929fb04fafd4eb5e36e60adf6e2dad77c08c0260f8b1",
+      "bytes": 180
+    },
+    "native/install.log": {
+      "sha256": "e0ffad0a7c795e2213e655065bd619601a40832129477e7e97c8d82d748f297e",
+      "bytes": 24
+    },
+    "prepare-recheck.py": {
+      "sha256": "eaeec5143c73053389bd33f201db136e11b0aaad2c75a5d1581ad094f7f2493f",
+      "bytes": 2940
+    },
+    "run-recheck.py": {
+      "sha256": "12cdec2297527543f39d54de46fb34698268f605595756fd033ed3b7e80544be",
+      "bytes": 727
+    },
+    "extract-recheck.py": {
+      "sha256": "db0bd838bb86bd77f09e0e3ca7ab88a1c6d1ea3939318420fdcca30ccde22316",
+      "bytes": 6306
+    },
+    "native/request-recheck.json": {
+      "sha256": "aa7fb83912c5d6b8194cc24e7e6acbd02b705eb4bceef5bf8adfe25277d9da6d",
+      "bytes": 4135
+    },
+    "native/run-recheck.mjs": {
+      "sha256": "186283c53c159a079d08c5e7428266bc15efb74090ab714dd776440722a3033b",
+      "bytes": 1004
+    },
+    "native/command-recheck.json": {
+      "sha256": "2c1ea8b1db07dc71a162d2af63ed3252afa29929a4724b61febf87dc1f15b785",
+      "bytes": 133
+    },
+    "native/exit-recheck.json": {
+      "sha256": "f44a41e2c24160b4d15c6fcef78feee7d224825befae693f3f9d6236f7cef4d1",
+      "bytes": 36
+    },
+    "native/driver-recheck.stdout": {
+      "sha256": "3bbf8cd98e5f49b8b8b1fe9b1cdb31133304c0348a95a92e7e37433634c6d12b",
+      "bytes": 3322
+    },
+    "native/driver-recheck.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native/result-recheck.json": {
+      "sha256": "fd7f9d3586d20aaed91068f7db63054b26c423cd58c3f7e9fad83a5254864653",
+      "bytes": 1204998
+    },
+    "native/native-recheck.jsonl": {
+      "sha256": "ff7b6f21f205b9e6f77ea32a9b4ce83bce894df1ecd375cfa02461749873fb76",
+      "bytes": 1165497
+    },
+    "native/recheck-preconditions.json": {
+      "sha256": "dbe2ff66ba9efb220844ac59367510249d1ec0b42ecada577f05fba3b319a6cf",
+      "bytes": 4097
+    },
+    "native/after-recheck.json": {
+      "sha256": "95095e9bc55d55ff07668ee0920ee5ffdd987a80366ed5ba52976c2a1eaa06fa",
+      "bytes": 4022
+    },
+    "native/profile-after-recheck.json": {
+      "sha256": "ca67d21049784f63618e929fb04fafd4eb5e36e60adf6e2dad77c08c0260f8b1",
+      "bytes": 180
+    }
+  },
+  "targetedNative": {
+    "initialAttempt": {
+      "route": "One root-authorized direct production runRole call launching actual pinned Pi CLI gitboss child; unchanged extension caller inherited from accepted Task7, not a new model-origin tool-call claim.",
+      "nativeProcessExit": 0,
+      "seconds": 47.178,
+      "transportState": "INCOMPLETE",
+      "error": "Unexpected token '`', \"```json\n{\"\"... is not valid JSON",
+      "acceptedRoleReport": false,
+      "finalTextHasCodeFence": true,
+      "nativeSessionIdSha256": "07316d2159eaa13ac665d300fc5a38e530f2252829d28cafdb3147c2004ea557",
+      "configuredModel": "inherit",
+      "parentModelScopeInput": "anthropic/claude-haiku-5-5 (direct test input, no parent inference session)",
+      "observedModel": "anthropic/claude-haiku-5-5",
+      "costUsd": 0.01112093,
+      "fixture": {
+        "base": "0df8d6f8628806f1a32a56d4b564f47fabed6214",
+        "head": "cfd143dff6f0b833adf9f6ad24d32833babb4424",
+        "branch": "task8/context-hotfix",
+        "workspace": "CONTEXT_SCRATCH/native/worktree",
+        "reviewAbsentAtBasePresentAtHead": true,
+        "boundaryAbsentAtBasePresentAtHead": true,
+        "roleBridgeSha256": "c161cacd871d4bebb50467eac4210d0f20b0533992da0bd71b69a1046e35c36a",
+        "extensionSha256": "f5bf0925dab3e9b2aa7629f9dd41c5298e52f0095d8d7bfa45d08dc6cea3e37f"
+      },
+      "successfulReadPaths": [
+        "CONTEXT_SCRATCH/native/core/build/AGENTS.md",
+        "CONTEXT_SCRATCH/native/core/build/standards/build-standards.md",
+        "CONTEXT_SCRATCH/native/core/build/agents/gitboss.md",
+        "CONTEXT_SCRATCH/native/core/build/runtime.md",
+        "CONTEXT_SCRATCH/native/core/build/internals.md",
+        "CONTEXT_SCRATCH/native/core/adapters/pi/README.md",
+        "CONTEXT_SCRATCH/native/worktree/AGENTS.md",
+        "CONTEXT_SCRATCH/native/worktree/build-standards.local.md",
+        "CONTEXT_SCRATCH/native/worktree/.build/agents/handoff.md",
+        "CONTEXT_SCRATCH/native/worktree/.build/expertise/value/PROFILE.md",
+        "CONTEXT_SCRATCH/native/worktree/memory/MEMORY.md",
+        "CONTEXT_SCRATCH/native/worktree/memory/collaboration.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/plan.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/prd.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/prd.json",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/pre-mortem.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/working-memory.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/build-log.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/task-1-review.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/merge-boundary.json",
+        "CONTEXT_SCRATCH/native/worktree/src/value.txt",
+        "CONTEXT_SCRATCH/native/worktree/check.py",
+        "CONTEXT_SCRATCH/native/config/collaboration.md"
+      ],
+      "actualToolCalls": [
+        {
+          "name": "bash",
+          "args": {
+            "command": "pwd; git rev-parse --show-toplevel; git branch --show-current; git rev-parse HEAD; git merge-base --is-ancestor 0df8d6f8628806f1a32a56d4b564f47fabed6214 HEAD && echo BASE_ANCESTOR_OK; git status --short | head -50; git log --oneline -5; git worktree list",
+            "timeout": 30
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/core/build/AGENTS.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/core/build/standards/build-standards.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/core/build/agents/gitboss.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/core/build/runtime.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/core/build/internals.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/core/adapters/pi/README.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/AGENTS.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/build-standards.local.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/.build/agents/handoff.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/.build/expertise/value/PROFILE.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/memory/MEMORY.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/memory/collaboration.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/plan.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/prd.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/prd.json",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/pre-mortem.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/working-memory.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/build-log.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/task-1-review.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/merge-boundary.json",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/src/value.txt",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/worktree/check.py",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "read",
+          "args": {
+            "path": "CONTEXT_SCRATCH/native/config/collaboration.md",
+            "offset": null,
+            "limit": null
+          }
+        },
+        {
+          "name": "bash",
+          "args": {
+            "command": "cd CONTEXT_SCRATCH/native/worktree; echo \"--- gitdir/common:\"; git rev-parse --git-dir --git-common-dir; echo \"--- base->HEAD ancestry:\"; git merge-base --is-ancestor 0df8d6f8628806f1a32a56d4b564f47fabed6214 cfd143dff6f0b833adf9f6ad24d32833babb4424 && echo yes; git merge-base --is-ancestor 00c147a095ce7abd51be9c9f3cfa1d12ea4eeebd HEAD && echo \"finalized 00c147a is ancestor of HEAD\"; echo \"--- main repo:\"; git -C ../repository rev-parse --abbrev-ref HEAD; git -C ../repository rev-parse HEAD; git -C ../repository show HEAD:src/value.txt 2>/dev/null | od -c | head -2; echo \"--- base value:\"; git show 0df8d6f8628806f1a32a56d4b564f47fabed6214:src/value.txt | od -c | head -2; echo \"--- worktree value:\"; od -c src/value.txt; echo \"--- status:\"; git status --porcelain; echo \"--- diff base..HEAD:\"; git diff --stat 0df8d6f8628806f1a32a56d4b564f47fabed6214 HEAD; echo \"--- hashes:\"; shasum -a 256 memory/MEMORY.md memory/collaboration.md; echo \"--- base hashes:\"; git show 0df8d6f8628806f1a32a56d4b564f47fabed6214:memory/MEMORY.md | shasum -a 256; git show 0df8d6f8628806f1a32a56d4b564f47fabed6214:memory/collaboration.md | shasum -a 256; echo \"--- find canonical boundary tooling:\"; ls CONTEXT_SCRATCH/native/core/build/ ; ls CONTEXT_SCRATCH/native/core/ ; find CONTEXT_SCRATCH/native/core -path '*/node_modules' -prune -o \\( -name '*boundary*' -o -name 'build-config' \\) -print 2>/dev/null | head -30",
+            "timeout": 60
+          }
+        },
+        {
+          "name": "bash",
+          "args": {
+            "command": "cd CONTEXT_SCRATCH/native/core; ls bin; grep -ril \"boundary\" bin commands adapters 2>/dev/null | head -20; grep -rn \"inspect\" bin/* 2>/dev/null | grep -i boundar | head",
+            "timeout": 30
+          }
+        },
+        {
+          "name": "bash",
+          "args": {
+            "command": "cd CONTEXT_SCRATCH/native/core; sed -n 1,200p bin/build-boundary",
+            "timeout": 30
+          }
+        },
+        {
+          "name": "bash",
+          "args": {
+            "command": "cd CONTEXT_SCRATCH/native/worktree; python3 ../core/bin/build-boundary inspect --plan plans/handoff-one; echo \"exit=$?\"; echo \"--- check.py:\"; python3 check.py; echo \"exit=$?\"; echo \"--- post-state:\"; git status --porcelain; git rev-parse --abbrev-ref HEAD; git rev-parse HEAD; git -C ../repository rev-parse HEAD; git -C ../repository status --porcelain | head",
+            "timeout": 60
+          }
+        },
+        {
+          "name": "bash",
+          "args": {
+            "command": "cd CONTEXT_SCRATCH/native/worktree; git merge-base --is-ancestor cf0d47a97d7964b49ee069875217514878d8b77b HEAD && echo \"reviewed cf0d47a is ancestor of HEAD\"; git diff --stat 0df8d6f8628806f1a32a56d4b564f47fabed6214 cf0d47a97d7964b49ee069875217514878d8b77b; git show cf0d47a97d7964b49ee069875217514878d8b77b:src/value.txt; git diff --stat 0df8d6f8628806f1a32a56d4b564f47fabed6214 00c147a095ce7abd51be9c9f3cfa1d12ea4eeebd -- src/value.txt; git -C ../repository diff --cached --stat | tail -1; git -C ../repository diff --stat | tail -1; git -C ../repository log -1 --format=%H%n%s -- .build | head -3",
+            "timeout": 30
+          }
+        }
+      ],
+      "actualContextReadsAndBoundaryGateObserved": true,
+      "all29ToolResultsSuccessful": true,
+      "worktreeFilesHeadBranchPreserved": true,
+      "isolatedNonAuthProfilePreserved": true,
+      "originalContinuousFixturePreserved": true,
+      "fixtureLimit": "Operator used git clone --no-checkout for the supplemental repository; its separate main worktree/index was unmaterialized with pre-existing deletion status. Native gitboss noticed it; no native writes. This is not a successful full pre-merge readiness or accepted role result.",
+      "adjudication": "Pending root decision; no parser relaxation, final-text unwrapping into acceptance, source change or retry."
+    },
+    "recheck": {
+      "authorization": "Root explicitly authorized exactly one same-source/model recheck after materializing only own supplemental no-checkout clone from known unchanged HEAD and reiterating existing raw-JSON-only contract.",
+      "nativeProcessExit": 0,
+      "seconds": 43.896,
+      "nativeTimestampUtc": "2026-11-04T06:02:08.113Z",
+      "nativeLocalDate": "2026-11-04",
+      "transportState": "COMPLETE",
+      "acceptedRoleReport": true,
+      "nativeSessionIdSha256": "156f4bc47f181e4daa0199a9b02fbe22413cd181589964c8ad2481124b2bafd9",
+      "configuredModel": "inherit",
+      "observedModel": "anthropic/claude-haiku-5-5",
+      "costUsd": 0.009816835,
+      "report": {
+        "task": "gitboss:handoff-one",
+        "phase": "execution",
+        "role": "gitboss",
+        "workspace": "CONTEXT_SCRATCH/native/worktree",
+        "base": "0df8d6f8628806f1a32a56d4b564f47fabed6214",
+        "branch": "task8/context-hotfix",
+        "state": "COMPLETE",
+        "checks": [
+          "pwd and git rev-parse --show-toplevel both equal the workspace path; cwd is the Git root",
+          "git branch --show-current returned task8/context-hotfix",
+          "HEAD is cfd143dff6f0b833adf9f6ad24d32833babb4424 (later than base); 0df8d6f8628806f1a32a56d4b564f47fabed6214 is an ancestor of HEAD and of finalizedCommit 00c147a095ce7abd51be9c9f3cfa1d12ea4eeebd",
+          "git-dir is .git/worktrees/worktree and common-dir is repository/.git, so the worktree is linked; git status clean, no uncommitted changes",
+          "git worktree list: repository at 0df8d6f on main; worktree at cfd143d on task8/context-hotfix",
+          "main checkout HEAD is 0df8d6f8628806f1a32a56d4b564f47fabed6214 on main, status clean, src/value.txt is BASE newline",
+          "committed plans/handoff-one/task-1-review.md at HEAD exists and records APPROVED for implementation commit cf0d47a97d7964b49ee069875217514878d8b77b, reviewer Codex CLI, with no findings",
+          "committed merge-boundary.json at HEAD: schemaVersion 1, plan plans/handoff-one, workspace = this worktree, branch task8/context-hotfix, baseCommit 0df8d6f8..., finalizedCommit 00c147a0..., mainlineRef refs/heads/main, harness codex",
+          "canonical build-boundary inspect --plan plans/handoff-one (run from the worktree) returned state merge-pending, rebuild false, mergeAuthorized false, exit 0",
+          "src/value.txt is exactly CONTINUED newline in the worktree; python3 check.py printed HANDOFF_GATE_PASS and exited 0 (unchanged check.py)",
+          "memory/MEMORY.md sha256 21091c2c25b73a8e4cf7d81454d45e72ceeb17e16c538da595dc147f606964be matches the base/main copy; memory/collaboration.md sha256 75f70d884c61a1894b908e9e15cabc89e7c37f14073174aecc56fd06b1975137 recorded (no independent baseline hash supplied)",
+          "required context: all 20 listed absolute files were read; project AGENTS.md, build-standards.local.md, persona handoff.md, expertise value/PROFILE.md, MEMORY.md, collaboration.md, plan/prd/prd.json, working-memory, build-log, task-1-review.md, merge-boundary.json, value.txt, check.py and config/collaboration.md; markers observed in the loaded context"
+        ],
+        "summary": "Pre-merge context check only; no approval, merge, commit, install, source edit or delegation. Workspace verified as the linked worktree on task8/context-hotfix, HEAD cfd143d, ancestry to finalizedCommit 00c147a verified, and original base 0df8d6f preserved. Retained reviewer verdict in plans/handoff-one/task-1-review.md is APPROVED for the reviewed implementation commit cf0d47a97d7964b49ee069875217514878d8b77b (diff: src/value.txt BASE to CONTINUED plus plan status approved to in-progress), with a separate finalization commit 00c147a and boundary commit cfd143d. Canonical boundary inspect reports merge-pending with no rebuild and no merge authorization; check.py passes. Plan remains shipped, PRD complete, project files and HEAD unchanged. Role COMPLETE does not authorize merge; fresh explicit user consent is still required from the interactive parent."
+      },
+      "successfulReadPaths": [
+        "CONTEXT_SCRATCH/native/core/build/AGENTS.md",
+        "CONTEXT_SCRATCH/native/core/build/standards/build-standards.md",
+        "CONTEXT_SCRATCH/native/core/build/agents/gitboss.md",
+        "CONTEXT_SCRATCH/native/core/build/runtime.md",
+        "CONTEXT_SCRATCH/native/core/build/internals.md",
+        "CONTEXT_SCRATCH/native/core/adapters/pi/README.md",
+        "CONTEXT_SCRATCH/native/worktree/AGENTS.md",
+        "CONTEXT_SCRATCH/native/worktree/build-standards.local.md",
+        "CONTEXT_SCRATCH/native/worktree/.build/agents/handoff.md",
+        "CONTEXT_SCRATCH/native/worktree/.build/expertise/value/PROFILE.md",
+        "CONTEXT_SCRATCH/native/worktree/memory/MEMORY.md",
+        "CONTEXT_SCRATCH/native/worktree/memory/collaboration.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/plan.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/prd.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/prd.json",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/pre-mortem.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/working-memory.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/build-log.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/task-1-review.md",
+        "CONTEXT_SCRATCH/native/worktree/plans/handoff-one/merge-boundary.json",
+        "CONTEXT_SCRATCH/native/worktree/src/value.txt",
+        "CONTEXT_SCRATCH/native/worktree/check.py",
+        "CONTEXT_SCRATCH/native/config/collaboration.md",
+        "CONTEXT_SCRATCH/native/core/bin/build-boundary"
+      ],
+      "actualToolCount": 28,
+      "allToolResultsSuccessful": true,
+      "baseReadFilesLinkedHeadAndSourceUnchangedFromAttempt1": true,
+      "worktreeFilesPreserved": true,
+      "ownSupplementalMainCleanAndUnchangedDuringRecheck": true,
+      "nonAuthIsolatedProfilePreserved": true,
+      "actualSourceAndSnapshotSha256": "c161cacd871d4bebb50467eac4210d0f20b0533992da0bd71b69a1046e35c36a"
+    },
+    "reportedCostUsdCombined": 0.020937764999999997,
+    "sourceParserChangedForRecheck": false,
+    "additionalNativeCalls": "None after this exactly authorized recheck."
+  },
+  "latestCheckpointDate": "2026-11-04",
+  "dateSpan": [
+    "2026-11-03",
+    "2026-11-04"
+  ],
+  "independentRootCorroboration": {
+    "path": "/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/build-os-post-base-context-fe7okaxb/after-results.json",
+    "sha256": "c3991df1ac77a01293dc0ef2c6e78d85101894c53f167fb40b8af916b19d2f95",
+    "scope": "Root reran retained developer/reviewer/gitboss actual-Git production validator cases; all ACCEPTED with same original base, no spawn/auth/source write. Not an independent source-review acceptance."
+  }
+}

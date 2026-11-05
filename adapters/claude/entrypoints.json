@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "commands": {
+    "approve": {"disable-model-invocation": true}
+  }
+}

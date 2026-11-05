@@ -6,6 +6,8 @@ bucket: mechanical
 
 # Wrap
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 Pre-merge verification. Run before merging or as the final step in /ship Phase 5.4.
 
 ---

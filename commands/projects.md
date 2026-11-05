@@ -6,6 +6,8 @@ bucket: mechanical
 
 # Projects
 
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
+
 Print a portfolio view of every plan under `plans/` (and the archive dir — `plans/archive/`, or `plans/_archive/` in
 projects that use that name): one grouped,
 readable table answering "what's in flight, what's done, what's stale?" at a glance.
@@ -38,17 +40,7 @@ job is to report. Grooming (the actual back-fill / verification) belongs to `/pr
 
 ## Execution Model (Table Mode)
 
-> **Skills/commands that run inline ignore their `model:` frontmatter** — it is only honored
-> inside a forked subagent. `/projects` can't use `context: fork` (cleanup mode below needs to
-> pause for builder approval, which a fork can't do), so table mode gets its cost control a
-> different way: by dispatching the scan itself to a cheap subagent via the Agent tool.
-
-When invoked as plain `/projects` or `/projects all` (i.e. **not** `cleanup`): dispatch the
-entire **Scan Procedure** + **Table Format** + **Drift Rules** work below as **ONE subagent
-call** via the Agent tool — `subagent_type: "Explore"`, `model: "haiku"` — passing those three
-sections verbatim as the subagent's instructions, plus the invoking arg (`all` or not, to decide
-whether archived/superseded rows expand). The subagent is strictly read-only and returns the
-assembled table exactly as specified in **Table Format**.
+When invoked as plain `/projects` or `/projects all` (not `cleanup`), dispatch the entire **Scan Procedure** + **Table Format** + **Drift Rules** as **ONE read-only mechanical worker** through the selected adapter’s Dispatch role operation. Pass those three sections verbatim plus the original `all` argument. Use the adapter’s deliberate projects mechanical-model choice at the actual dispatch boundary; do not infer an executed model from entrypoint metadata. The worker returns the assembled table exactly as specified.
 
 The main session then **relays the returned table verbatim** — no re-running the shell checks,
 no re-deriving drift warnings, no re-formatting — and appends the **Next-Actions Footer** (cheap,
@@ -231,9 +223,8 @@ approval**. It is the write-capable counterpart to the read-only table above.
   is an **annotation** (frontmatter). **Sole exception:** an *empty stub directory* (no
   `plan.md`) may be deleted — and only with explicit, per-item builder approval.
 - **Execution context — direct commit on main, no branch/worktree.** Cleanup writes to `plans/`
-  in the shared main checkout. `plans/` is the sanctioned direct-commit surface: isolation-guard
-  allowlists it and worktree-guard hard-blocks branch creation in the shared checkout. So
-  cleanup **MUST NOT** create a branch or worktree — doing so gets denied. Direct-commit-on-main
+  in the shared main checkout. `plans/` is the sanctioned direct-commit surface: the shared policy permits plan metadata maintenance there. So
+  cleanup **MUST NOT** create a branch or worktree for these plan-only edits. Direct-commit-on-main
   is the only sanctioned path here, not a workflow bypass.
 
 ---
@@ -260,19 +251,13 @@ subagent); `clean` plans are dropped from the rest of the flow.
 
 ---
 
-## Stage 2 — Verify (parallel, read-only subagents)
+## Stage 2 — Verify (sequential, read-only subagents)
 
-All writes happen in Stage 3 from the main session. Stage 2 subagents are **strictly
-read-only** (Explore / general-purpose with no Edit/Write) and every Agent call in this stage
-MUST set `model: "haiku"` explicitly — verification is read-only evidence-gathering, not
-judgment work, and a skill/command's own `model:` frontmatter is ignored for inline execution, so
-the override has to be passed on the Agent tool call itself. Dispatch every per-plan verifier
-**in a single message** so they run in parallel, plus the one cross-plan agent.
+All writes happen in Stage 3 from the main session. Stage 2 workers are strictly read-only. Use the selected adapter’s Dispatch role operation and deliberate projects mechanical-model choice, with Load context and explicit workspace. Run per-plan verifiers sequentially, then the cross-plan pass; never treat missing worker output as a verification pass.
 
 ### 2a. Per-plan verifier (one subagent per `verify` plan)
 
-Dispatch via the Agent tool with `subagent_type: "Explore"` (or `general-purpose` if the verifier
-needs broader tool access) and `model: "haiku"`.
+Dispatch one read-only mechanical verifier per plan with the adapter binding.
 
 **Prompt template** (fill `{slug}`, `{goal}`, `{acceptance_criteria}`):
 
@@ -314,8 +299,7 @@ needs broader tool access) and `model: "haiku"`.
 
 Supersession needs *all* plans in one context, so it is a single agent, not bolted onto the
 per-plan verifiers. Read-only; its output is proposal input only — supersession **never
-auto-applies**. Dispatch via the Agent tool with `subagent_type: "Explore"` and `model: "haiku"`
-— same reasoning as 2a, this is evidence cross-referencing, not judgment work.
+auto-applies**. Dispatch through the same read-only mechanical binding as 2a; this is evidence cross-referencing, not judgment work.
 
 **Prompt template:**
 
@@ -416,8 +400,4 @@ Present ONE consolidated, diff-style change set grouped by action:
   clean table as confirmation, and commit:
   `git commit -m "chore(plans): back-fill statuses + archive shipped plans"`.
 
-> **Sync note (for edits to THIS command file, not to plans).** `commands/projects.md` edits do
-> not propagate to `~/.claude/commands/projects.md` on their own — `bin/build-config sync` reads
-> the body from the existing target. To propagate: delete the target first, then
-> `bin/build-config sync --global`, then `diff` (only the `model:` line should differ). Grooming
-> `plans/` never touches this file, but a future edit to the cleanup mode does.
+> **Sync note:** workflow edits change canonical source. Refresh owned entrypoints through the selected adapter’s generation/sync path; respect ownership conflicts. Grooming `plans/` never performs installation or global sync.

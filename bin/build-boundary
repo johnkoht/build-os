@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Read-only merge-boundary capture/inspection. No YAML or harness dependency."""
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+class BoundaryError(ValueError):
+    pass
+
+
+def git(repo, *args):
+    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    if result.returncode:
+        raise BoundaryError(f"Git check failed ({' '.join(args[:2])}); verify repository, refs and saved evidence")
+    return result.stdout.rstrip("\n")
+
+
+def ancestor(repo, older, newer):
+    result = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer], capture_output=True)
+    if result.returncode not in (0, 1):
+        raise BoundaryError("Cannot establish commit ancestry; restore missing Git history")
+    return result.returncode == 0
+
+
+def plan_status(text):
+    parts = text.split("---", 2)
+    if len(parts) != 3 or parts[0].strip():
+        raise BoundaryError("plan.md requires frontmatter")
+    values = re.findall(r"^status:\s*([\w-]+)\s*$", parts[1], re.MULTILINE)
+    if len(values) != 1:
+        raise BoundaryError("plan.md requires exactly one unquoted lifecycle status")
+    return values[0]
+
+
+def completed(prd_text):
+    data = json.loads(prd_text)
+    stories = data.get("userStories") if isinstance(data, dict) else None
+    return bool(isinstance(stories, list) and stories and all(
+        isinstance(s, dict) and s.get("status") == "complete" and s.get("passes") is True
+        for s in stories
+    ))
+
+
+def finalized(repo, commit, plan):
+    if plan_status(git(repo, "show", f"{commit}:{plan}/plan.md")) != "shipped":
+        raise BoundaryError("Saved finalization commit does not contain this plan's shipped stamp")
+    if not completed(git(repo, "show", f"{commit}:{plan}/prd.json")):
+        raise BoundaryError("Saved finalization commit has incomplete PRD tasks")
+
+
+def validate_record(record, plan):
+    if not isinstance(record, dict) or type(record.get("schemaVersion")) is not int or record["schemaVersion"] != 1:
+        raise BoundaryError("Missing/unsupported merge-boundary schemaVersion")
+    for key in ("plan", "workspace", "branch", "baseCommit", "finalizedCommit", "mainlineRef", "harness"):
+        if not isinstance(record.get(key), str) or not record[key]:
+            raise BoundaryError(f"Missing/invalid merge-boundary field: {key}")
+    if record["plan"] != plan or record["harness"] not in ("claude", "codex", "pi"):
+        raise BoundaryError("Boundary belongs to a different plan or unknown harness")
+    if not Path(record["workspace"]).is_absolute():
+        raise BoundaryError("Saved workspace must be absolute")
+    for key in ("baseCommit", "finalizedCommit"):
+        if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", record[key]):
+            raise BoundaryError(f"{key} must be a full commit object ID")
+    if not record["mainlineRef"].startswith("refs/heads/"):
+        raise BoundaryError("mainlineRef must name an explicit local branch (refs/heads/…)")
+    if record["mainlineRef"] == "refs/heads/" + record["branch"]:
+        raise BoundaryError("Feature branch cannot be its own mainline")
+
+
+def ref_exists(repo, ref):
+    result = subprocess.run(["git", "-C", str(repo), "show-ref", "--verify", "--quiet", ref], capture_output=True)
+    if result.returncode not in (0, 1):
+        raise BoundaryError("Cannot inspect the saved feature branch")
+    return result.returncode == 0
+
+
+def paths(repo, *args):
+    return set(filter(None, git(repo, *args).split("\0")))
+
+
+def validate_workspace(repo, workspace, branch, plan):
+    common = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if git(workspace, "rev-parse", "--path-format=absolute", "--git-common-dir") != common:
+        raise BoundaryError("Saved workspace belongs to a different repository")
+    if git(workspace, "rev-parse", "--absolute-git-dir") == common:
+        raise BoundaryError("Pending execution requires an isolated linked worktree")
+    if git(workspace, "symbolic-ref", "--short", "HEAD") != branch:
+        raise BoundaryError("Saved workspace branch changed; restore it before resume")
+    if plan_status((workspace / plan / "plan.md").read_text()) != "shipped" or not completed((workspace / plan / "prd.json").read_text()):
+        raise BoundaryError("Current finalized artifacts drifted; reconcile evidence without rebuilding")
+
+
+def reconcile_surviving_work(repo, plan, record, final_included):
+    """Return whether the branch and workspace are fully included and clean."""
+    branch = "refs/heads/" + record["branch"]
+    final, mainline = record["finalizedCommit"], record["mainlineRef"]
+    evidence = {f"{plan}/merge-boundary.json", f"{plan}/build-log.md"}
+    branch_present = ref_exists(repo, branch)
+    branch_included = final_included
+    if branch_present:
+        if not ancestor(repo, final, branch):
+            raise BoundaryError("Saved branch no longer contains its finalized commit")
+        branch_included = ancestor(repo, branch, mainline)
+        if not branch_included:
+            baseline = mainline if final_included else final
+            changed = paths(repo, "diff", "--name-only", "-z", "--no-renames", f"{baseline}...{branch}", "--")
+            if changed - evidence:
+                raise BoundaryError("Unmerged source changes after finalization; review corrections and reconcile finalization evidence before merge")
+    workspace = Path(record["workspace"])
+    if not workspace.is_dir():
+        if final_included and branch_included:
+            return True
+        raise BoundaryError("Pending workspace missing; restore the recorded worktree before resume")
+    validate_workspace(repo, workspace, record["branch"], plan)
+    dirty = paths(workspace, "diff", "--name-only", "-z", "--no-renames", "--")
+    dirty |= paths(workspace, "diff", "--cached", "--name-only", "-z", "--no-renames", "HEAD", "--")
+    dirty |= paths(workspace, "ls-files", "--others", "--exclude-standard", "-z")
+    if dirty - evidence:
+        raise BoundaryError("Dirty source changes after finalization; preserve and review corrections before reporting completion")
+    return branch_included and not dirty
+
+
+def inspect(repo, plan, record):
+    validate_record(record, plan)
+    base, final, mainline = (record[k] for k in ("baseCommit", "finalizedCommit", "mainlineRef"))
+    for ref in (mainline, "refs/heads/" + record["branch"]):
+        git(repo, "check-ref-format", ref)
+    for ref in (base, final, mainline):
+        git(repo, "rev-parse", "--verify", ref + "^{commit}")
+    if base == final or not ancestor(repo, base, final):
+        raise BoundaryError("Base must precede the finalized implementation")
+    finalized(repo, final, plan)
+    final_included = ancestor(repo, final, mainline)
+    reconciled = reconcile_surviving_work(repo, plan, record, final_included)
+    if final_included and reconciled:
+        return {"state": "merged", "next": "terminal; do not rebuild or reset status", "mainlineCommit": git(repo, "rev-parse", mainline)}
+    return {"state": "merge-pending", "next": "commit pending boundary/log evidence if needed; resume wrap and gitboss checks; obtain explicit user merge consent", "workspace": record["workspace"], "branch": record["branch"], "finalizedCommit": final, "rebuild": False, "mergeAuthorized": False}
+
+
+def capture(repo, plan, args):
+    record = {"schemaVersion": 1, "plan": plan, "workspace": str(repo),
+              "branch": git(repo, "symbolic-ref", "--short", "HEAD"),
+              "baseCommit": git(repo, "rev-parse", "--verify", args.base + "^{commit}"),
+              "finalizedCommit": git(repo, "rev-parse", "HEAD"),
+              "mainlineRef": args.mainline, "harness": args.harness}
+    result = inspect(repo, plan, record)
+    if result["state"] != "merge-pending":
+        raise BoundaryError("Already included on mainline; do not create a new pending boundary")
+    return record
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=("capture", "inspect"))
+    parser.add_argument("--plan", required=True, help="Existing plans/<slug> directory")
+    parser.add_argument("--base", help="Original intended worktree base commit (capture only)")
+    parser.add_argument("--mainline", help="Explicit refs/heads/<mainline> (capture only)")
+    parser.add_argument("--harness", choices=("claude", "codex", "pi"))
+    args = parser.parse_args()
+    try:
+        directory = Path(args.plan).resolve(strict=True)
+        repo = Path(git(directory, "rev-parse", "--show-toplevel"))
+        plan = directory.relative_to(repo).as_posix()
+        if not re.fullmatch(r"plans/[a-z0-9][a-z0-9-]*", plan):
+            raise BoundaryError("Use plans/<kebab-case-slug> inside this repository")
+        current = plan_status((directory / "plan.md").read_text())
+        if args.operation == "capture":
+            if not all((args.base, args.mainline, args.harness)):
+                raise BoundaryError("capture requires --base, --mainline and --harness")
+            result = capture(repo, plan, args)
+        elif current in ("archived", "superseded"):
+            result = {"state": "terminal", "next": "new work requires a new plan"}
+        elif current != "shipped":
+            if (directory / "merge-boundary.json").exists():
+                raise BoundaryError("Finalized plan status drifted; reconcile boundary evidence without rebuilding")
+            result = {"state": "not-finalized", "next": "use normal lifecycle preflight; this does not grant approval"}
+        else:
+            result = inspect(repo, plan, json.loads((directory / "merge-boundary.json").read_text()))
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+    except (BoundaryError, OSError, ValueError) as error:
+        print(json.dumps({"state": "incomplete", "next": str(error), "mergeAuthorized": False}, ensure_ascii=False))
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

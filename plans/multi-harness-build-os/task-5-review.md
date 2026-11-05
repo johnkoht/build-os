@@ -1,0 +1,51 @@
+## Review: Task 5 — Claude binding partial implementation
+
+**Source verdict: APPROVED**
+
+**Overall Task5 verdict: INCOMPLETE — external native usage-limit prerequisite.** This review accepts the bounded source correction in `ffe6db4ae2f875338a7526ad7acdff7354a5af90` against `6caa0e9`; it does not accept Task5 or mark its native ACs fulfilled.
+
+Read the full Task5 prompt/evidence, changed implementation/tests/documentation, working-memory updates, operating instructions, standards, reviewer role and component LEARNINGS; prior Task4 review/context was retained. No expertise profiles exist. No deletion appears in the commit range. The pre-work sanity artifact is preserved. No source, live settings/configuration, credentials, commit or PRD status was changed by this review; only this review artifact was written.
+
+### Technical and reuse review
+
+No must-fix source findings. The production installer settings merge now recognizes the exact known legacy/canonical absolute path after shell tokenization, expected matcher and command type. It consolidates standard transports once, retains unrelated hooks within mixed entries, removes emptied duplicates and preserves wrappers, different matchers and unrelated same-basename paths. Extra fields on an otherwise known command transport cause a validation conflict before publication, protecting custom behavior. The change stays inside the existing installer/sync transaction and exact prior-state journal rather than creating a second hook policy or ownership system. Policy scripts, fail-open ambiguity, directory exceptions and accepted parser gaps are unchanged.
+
+Three new actual-installer regression methods exercise the reported duplicate transport and lifecycle/customization boundaries. Existing validated-inventory, mode, metadata-before-publication, config-shape and interruption/recovery coverage remains enabled. The source behavior and documented conservative reconciliation boundary agree.
+
+The explicit neutral Claude role selector clarification preserves no-selector legacy calls. Current inline-model guidance follows the orchestrator's dated adjudication of official documentation; historical outcomes remain intact with superseding pointers. Documentation distinguishes current documented semantics from unobserved installed-runtime behavior. LEARNINGS documents the regression and its production call path. All six capability states remain procedural and shippingVerified remains false.
+
+### Independent verification
+
+All required scratch gates passed at `/private/var/folders/rx/wg0xtbrj3rd446j2_zcr37km0000gn/T/task5-independent-review-04_rcgyy`: **87/87 unittest methods in 106.976 seconds**, **92/92 hook assertions** (13 isolation, 8 plan redirect, 34 worktree guard, 37 historical settings merge), **2/2 byte-identical config fixtures**, Python compilation of four executables and all tests, install.sh syntax and worktree whitespace. The commit-range whitespace check also passed. The driver/results/logs retain exact commands and zero exits. Existing disposable PyYAML interpreter reused; HOME/core/config/Claude/bin/Codex/Pi roots and bytecode outputs were scratch, Git global/system configuration disabled, no dependencies installed.
+
+Two additional bounded actual-installer cases passed (`extra.py` in that gate root): differently quoted legacy-first/canonical-second commands consolidate to one transport while preserving PostToolUse hooks, deny permissions, mode 0640 and byte/mode-exact rollback; a known legacy transport with an entry-level async customization conflicts with complete before/after tree equality. These add independent boundaries beyond the committed timeout fixtures.
+
+Sanitized extraction of the recorded prerequisite JSON independently confirms the scratch-auth attempt exited 1 as not logged in, and the authorized retained-auth attempt exited 1 with HTTP 429 / usage_limit_reached; both report zero API duration, tokens and cost, with empty model usage. No raw credential/account/session identifiers are reproduced here. No native session was retried during review. Safe mode bypasses adapter customization, so the retained-auth failure proves a prerequisite blocker only.
+
+### Remaining acceptance gap
+
+Mandatory native command discovery/arguments, planning and user approval, actual independent worker/reviewer contexts, effective role/projects models, committed-HEAD workspace/artifact/child cwd and actual policy events remain unfulfilled. Successful source tests and prerequisite attempts cannot replace them. Missing native evidence is **INCOMPLETE**, not a fabricated pass or an implementation failure. Resume only after an authorized usable native allowance and demonstrated disposable-session isolation; do not change limits or retry providers/models as a workaround. No Task6 work or ordering decision is part of this review.
+
+**Required source changes:** None identified.
+
+**Model:** Explicitly configured `gpt-6.1-sol` per reviewer dispatch; independent runtime identity telemetry unavailable.
+
+**Signals:** REUSE; BLOCKER_RESOLVED (duplicate transport source defect); OTHER (native acceptance externally incomplete).
+
+## Native completion review — 2026-11-02
+
+**Final Task5 verdict: APPROVED for the bounded Claude Code 2.1.309 CLI print scope.** This supersedes the historical external-429/incomplete verdict above; the earlier source approval and prerequisite history remain intact. Reviewed evidence/documentation commit `2842eab` against `af327ff`. No must-fix findings remain for Task5. This does not accept paused Task6, stamp PRD status, or claim blanket shipping support.
+
+**AC verification:** All five Task5 criteria have sufficient evidence within the declared surface. (1) All fourteen byte-identical production-generated commands were discovered through disposable project command discovery, absent the empty control; quoted arguments and canonical planning behavior were exercised, and configured developer/reviewer roles reached actual Agent dispatch and native child model telemetry. Canonical update propagation remains covered by accepted source regressions. (2) Actual EnterWorktree created the exact intended committed artifact HEAD, subsequent tools and children reported isolated cwd, and the second native creation preserved dirty tracked/untracked main state; no live install/sync occurred. (3) Accepted scratch hook/config gates remain applicable, policy source did not change, and actual native Edit ask/denial, branch deny, metadata exceptions, linked-worktree edit and non-Git pass supplement the unchanged fail-open/allowlist tests. (4) Actual projects Explore/haiku dispatch, inline cleanup waiting without writes, separate native reviewer context and native automatic-approve rejection/direct approval stop preserve the required model/interaction/review/approval controls. (5) Durable results identify runtime version, print surface, scenario outcomes, hashes, costs, dispatch parameters and native model/policy telemetry; claims do not depend on generated metadata or model self-identification alone.
+
+**Independent evidence checks:** Inspected the commit diff and the complete Task5 evidence/results, Claude binding/capability records, runtime evidence, component LEARNINGS and working-memory continuation. Re-executed the local assertion extractor against all fourteen existing raw logs: ASSERTIONS_PASS, reported total $0.12758964 excluding root readiness. Independently matched its entire sanitized output to committed results (apart from the separately added fixture provenance block), including raw-log SHA256s, model fields, policy decisions and scenario counts. Checked all fourteen actual native/project generated command files byte-for-byte with a nonempty exact-count assertion; both actual Agent prompts attach the specified context/worktree; actual child Read events include plan/memory/core/persona/expertise paths; reviewer child events include the explicit FIXTURE_CHECK_PASS, APPROVED and implementation commit. Native worktree logs contain exact intended artifact HEAD. The six capability records parse, remain scoped to print and retain shippingVerified false. Commit-range and final worktree whitespace checks pass.
+
+**Gate reuse:** This commit changes documentation/evidence only, with no production source/tests. Reused prior independently accepted Task5 source gates (87 tests, 92 hook assertions, two fixtures and compilation/syntax) and the explicitly inherited current 102/92/2/five-Python-3.9-check baseline; neither was falsely reported as a new run here. Passing that shared baseline does not resolve or accept Task6's separately paused source findings. No full-suite rerun, readiness repetition, paid native call, source/live settings mutation, credential access, commit or PRD completion edit occurred in this review.
+
+**Limits retained:** Discovery is disposable project-command discovery after copying production output, not live/global-install discovery. Scratch CLAUDE @AGENTS imports and explicit child reads prove their observed loading paths, not universal automatic bootstrap. Native telemetry corroborates configured Haiku/Sonnet aliases but is not independent provider attestation. The operator committed the native developer fixture edit; the developer's vague-test skip remains a skip, and the fresh reviewer performed the explicit assertion. The initial source Write failed on native preread before the hook; the separate Read-then-Edit is the actual isolation evidence. EnterPlanMode was absent the tested tool pool and remains unverified; ExitWorktree removal, inline-frontmatter effective override, full ship/merge, arbitrary shell-write interception and TUI/App parity remain untested. These declared limits do not replace a missing required reachable print scenario; none was identified. The hooks remain guardrails, and approval metadata restricts native Skill invocation rather than providing immutable human-origin attestation.
+
+**Required changes:** None.
+
+**Model:** Explicitly configured `gpt-6.1-sol` per reviewer dispatch; independent build-role identity telemetry unavailable. Product-test child identities are the separate native Claude message/modelUsage evidence.
+
+**Signals:** REUSE; BLOCKER_RESOLVED (native prerequisite and required reachable Task5 smoke); OTHER (surface limits preserved).

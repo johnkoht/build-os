@@ -4,6 +4,8 @@
 **PRD**: `plans/model-config-extension/prd.md`
 **Branch**: `worktree-model-config-extension`
 
+> 2026-11-01 supersession note: Historical inline-frontmatter claims below are not current runtime guidance. The current official skills reference documents a current-turn model override; installed Claude 2.1.309 execution remains unverified after a usage-limit prerequisite failure. See [current learning](../../commands/LEARNINGS.md#inline-model-behavior-is-versioned-explicit-projects-workers-stay-mechanical). Historical outcomes are retained.
+
 ## What shipped
 
 Dispatch-time role model configuration, replacing the assumption that `model:` frontmatter controls skill cost.

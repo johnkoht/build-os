@@ -1,6 +1,6 @@
 ---
 name: build-os-retrofit
-description: Audit an existing project for build-os gaps and bootstrap missing pieces — expertise profiles, memory/, CLAUDE.md wiring.
+description: Audit an existing project for build-os gaps and bootstrap missing pieces — expertise profiles, memory/, shared project guidance.
 bucket: execution
 triggers:
   - retrofit this project
@@ -11,6 +11,8 @@ triggers:
 ---
 
 # Build OS Retrofit
+
+**Runtime:** Resolve `BUILD_OS_HOME` to an absolute path (default `$HOME/.local/share/build-os`), then load `$BUILD_OS_HOME/build/runtime.md` and the explicitly selected adapter before this workflow; preserve the original invocation arguments.
 
 For projects where build-os was added after the project was already underway, or where the scaffolding has rotted. Audits the project against the build-os structure and proposes specific fixes.
 
@@ -40,22 +42,22 @@ Walk the project and produce a gap report. Check:
 - [ ] `memory/MEMORY.md` exists
 - [ ] `memory/entries/` exists
 
-**CLAUDE.md wiring**
-- [ ] Project `CLAUDE.md` references `~/.claude/build/AGENTS.md`
-- [ ] Project `CLAUDE.md` has the slash-command workflow table
-- [ ] Project `CLAUDE.md` declares `QUALITY_GATES`
+**Project guidance wiring**
+- [ ] Project `AGENTS.md` (or existing authored `CLAUDE.md`) references `$BUILD_OS_HOME/build/AGENTS.md`
+- [ ] Project `AGENTS.md` (or existing authored `CLAUDE.md`) has the slash-command workflow table
+- [ ] Project `AGENTS.md` (or existing authored `CLAUDE.md`) declares `QUALITY_GATES`
 
-**Guardrail hooks + worktree isolation**
-- [ ] `.build/` exists at the git root (the isolation-guard hook fires on this marker)
-- [ ] `.gitignore` contains `.claude/worktrees/` (prevents worktree noise in `git status`)
-- [ ] `~/.claude/settings.json` has the `isolation-guard` hook wired (via `install.sh`)
-- [ ] `~/.claude/settings.json` has the `plan-redirect` hook wired (via `install.sh`)
+**Adapter policy + worktree isolation**
+- [ ] `.build/` exists at the git root to opt into project policy
+- [ ] The selected adapter’s workspace ignore rules are present where needed
+- [ ] Native policy bindings and workspace-base behavior are inspected using that adapter’s diagnostics
+- [ ] Unavailable interception is labeled procedural/unavailable, never reported as enforcement
 
 For each ✗, classify severity:
-- **blocker** — subagents can't function correctly (e.g., no CLAUDE.md AGENTS.md ref)
+- **blocker** — subagents can't function correctly (e.g., no shared core guidance reference)
 - **gap** — feature works but Layer 4 missing (e.g., empty expertise dirs)
 - **migration** — exists but needs upgrade (e.g., PROFILE.md missing frontmatter)
-- **hook-gap** — guardrail hooks present in settings.json but `.build/` missing means they don't fire for this project
+- **hook-gap** — native binding is configured but its project opt-in marker or supported event is missing
 
 ---
 
@@ -63,14 +65,14 @@ For each ✗, classify severity:
 
 Identify the project's natural domains. Prefer in order:
 
-1. **Existing per-service CLAUDE.md files** — `services/*/CLAUDE.md`, `packages/*/CLAUDE.md`, `apps/*/CLAUDE.md`
+1. **Existing per-service guidance** — `AGENTS.md` or existing `CLAUDE.md` under `services/*/`, `packages/*/`, `apps/*/`
 2. **Top-level concern dirs** — `api/`, `mobile/`, `web/`, `worker/`
 3. **Existing empty stubs** — `.build/expertise/{name}/` dirs without PROFILEs hint at domains the user already named
 4. **Ask the user** — if none of the above are clear
 
 Each detected domain gets a **source quality** rating:
-- **strong** — CLAUDE.md exists at the domain root, >50 lines, has architecture detail
-- **weak** — CLAUDE.md exists but is thin or generic
+- **strong** — domain guidance exists at the domain root, >50 lines, has architecture detail
+- **weak** — domain guidance exists but is thin or generic
 - **absent** — no domain-level docs
 
 Source quality drives Phase 4 routing (strong → Path A, weak/absent → Path B).
@@ -92,10 +94,10 @@ Output the gap table and proposed fixes. Get user confirmation before any write.
 | Expertise profiles | 0 of 3 populated | gap | Draft via Path A from services/*/CLAUDE.md |
 | PROFILE.md frontmatter | N/A (no profiles yet) | — | — |
 | memory/MEMORY.md | ✅ exists | — | — |
-| CLAUDE.md → AGENTS.md ref | ✅ present | — | — |
-| .gitignore → .claude/worktrees/ | ✅ present | — | — |
-| isolation-guard hook wired | ✅ present | — | — |
-| plan-redirect hook wired | ✅ present | — | — |
+| Project guidance → shared core ref | ✅ present | — | — |
+| Adapter workspace ignore rule | ✅ present | — | — |
+| Native edit-policy binding | ✅ present | — | — |
+| Native plan-policy binding | ✅ present | — | — |
 
 ### Domains detected
 
@@ -122,55 +124,17 @@ If user says "adjust", iterate on the domain list before proceeding.
 
 ### Guardrail bootstrap (do first, before domain profiles)
 
-If the project is missing `.build/` or the gitignore entry, fix those before writing expertise profiles — the edit-guard hook fires on the `.build/` marker, so it must exist before the project is protected.
+If `.build/` is missing, create only the absent `.build/expertise` and `.build/agents` directories after approval. Create `.build/README.md` only if absent. Preserve existing populated files.
 
-**Step 1: Create `.build/` if absent**
+Propose a shared root `AGENTS.md` bootstrap referencing the resolved core and personal preferences, with the project’s existing quality gates and authored instructions preserved. Use `$BUILD_OS_HOME/templates/project-agents.md` for missing shared guidance and the selected adapter’s thin native bridge where required. Automatic bootstrap is missing-only; reviewed maintenance changes retain the approval rules below. For existing files, show a migration diff or managed-section addition; never overwrite them or the memory index. Respect and report shadowing overrides.
 
-```bash
-mkdir -p .build/expertise .build/agents
-```
-
-Then create `.build/README.md` with a brief description of the build-os structure (copy the scaffold from `new-project` or write a one-liner). Commit with: `chore: add .build/ — enable build-os guardrail hooks`.
-
-**Step 2: Add `.claude/worktrees/` to `.gitignore`**
-
-If not already present, add:
-
-```
-# Native worktrees created by Claude Code EnterWorktree (/ship, /build)
-.claude/worktrees/
-```
-
-**Step 3: Verify hooks are wired in `~/.claude/settings.json`**
-
-Check that both guardrail hooks are present. Run from the build-os repo root:
-
-```bash
-python3 -c "
-import json, os
-home = os.path.expanduser('~')
-d = json.load(open(os.path.join(home, '.claude/settings.json')))
-pre = d.get('hooks', {}).get('PreToolUse', [])
-cmds = [h['command'] for e in pre for h in e.get('hooks', [])]
-isolation = os.path.join(home, '.claude/build/hooks/isolation-guard.sh')
-plan = os.path.join(home, '.claude/build/hooks/plan-redirect.sh')
-print('isolation-guard:', 'PRESENT' if isolation in cmds else 'MISSING')
-print('plan-redirect:  ', 'PRESENT' if plan in cmds else 'MISSING')
-print('worktree.baseRef:', d.get('worktree', {}).get('baseRef', 'MISSING'))
-"
-```
-
-If either shows MISSING, run `install.sh` from the build-os repo root to add them.
-
-**Step 4: Verify the hook fires for this project**
-
-In a Claude Code session on the **main** checkout of this project, ask the agent to edit a source file (not in `plans/`, `memory/`, or `.build/`). You should see an `ask` prompt routing to `/ship` or `/hotfix`. If not, check that `.build/` exists at the git root.
+Use the adapter’s documented workspace ignore rules and native policy diagnostics. Show missing bindings and coverage separately. Installation/settings changes are a separate explicit action; never silently run a global installer from retrofit. Verify native events only in a disposable opted-in project before claiming enforcement. A configured hook is not evidence it fired.
 
 For each domain, branch on source quality:
 
 ### Path A — strong source exists
 
-The domain already has a substantive CLAUDE.md. Don't paraphrase it — that creates a sync burden. The PROFILE.md becomes a thin pointer that declares scope and defers to the source:
+The domain already has substantive authored guidance. Don't paraphrase it — that creates a sync burden. The PROFILE.md becomes a thin pointer that declares scope and defers to the source:
 
 ```markdown
 ---
@@ -189,7 +153,7 @@ last_validated: {today}
 
 Subagents touching this domain MUST read that file. This profile exists to:
 - Declare `scope` so `/wrap` knows when domain code changed
-- Hold subagent-specific architectural notes that don't belong in the human-facing CLAUDE.md (add below as you discover them)
+- Hold subagent-specific architectural notes that don't belong in the authored project guidance (add below as you discover them)
 
 ## Subagent-specific notes
 
@@ -200,7 +164,7 @@ Scope globs come from the actual paths you found in Phase 2 — don't invent the
 
 ### Path B — weak or absent source
 
-No good source to defer to. Build the profile interactively, section by section. Follow the structure of `~/.claude/build/agents/`-flavored profiles (Stack, Architecture Map, Rules, Anti-Patterns, Required Reading).
+No good source to defer to. Build the profile interactively, section by section. Follow the structure of `$BUILD_OS_HOME/build/agents/`-flavored profiles (Stack, Architecture Map, Rules, Anti-Patterns, Required Reading).
 
 Propose each section, get confirmation, then move to the next. Don't write a 200-line profile in one shot — that's how slop gets shipped.
 
@@ -235,17 +199,17 @@ If a populated PROFILE.md exists but lacks `domain`/`scope`/`last_validated` fro
 **Skipped**: {list with reasons}
 
 **Guardrail status**:
-- `.build/` present: ✅ (isolation-guard hook will fire for this project)
-- `.gitignore` has `.claude/worktrees/`: ✅
-- `isolation-guard` hook wired in `~/.claude/settings.json`: ✅ / ⚠️ MISSING — run install.sh
-- `plan-redirect` hook wired in `~/.claude/settings.json`: ✅ / ⚠️ MISSING — run install.sh
-- `worktree.baseRef: head`: ✅ / ⚠️ MISSING — run install.sh
+- `.build/` present: ✅ / missing
+- Selected adapter/surface: {name}
+- Workspace ignore/base checks: {evidence}
+- Native policy bindings: {configured / missing / unavailable}
+- Runtime enforcement: {actual disposable scenario evidence / unverified}; procedural guidance is separate
 
 ### Next
 
 - Run `/wrap` on a recent feature branch to validate the new profiles fire correctly
 - As you build new features, `/post-mortem` will route architectural learnings into the profiles automatically
-- Verify edit-guard fires: on main checkout, ask Claude to edit a source file — expect `ask` prompt routing to `/ship`
+- Verify supported policy events in a disposable project through the selected adapter; preserve the real project’s source and settings
 ```
 
 ---
@@ -257,7 +221,7 @@ If a populated PROFILE.md exists but lacks `domain`/`scope`/`last_validated` fro
 - **Mark every generated file** with `> Generated by /build-os-retrofit on {date}. Review and refine.`
 - **`last_validated` defaults to today** for new and migrated profiles.
 - **Don't backfill LEARNINGS.md.** Those emerge from work, not retroactive invention.
-- **Don't extract sections** from a domain's CLAUDE.md into its PROFILE.md (Path A). The pointer model means CLAUDE.md stays the single source of truth.
+- **Don't extract sections** from a domain's CLAUDE.md into its PROFILE.md (Path A). The pointer model means authored guidance stays the single source of truth.
 
 ---
 
@@ -265,6 +229,6 @@ If a populated PROFILE.md exists but lacks `domain`/`scope`/`last_validated` fro
 
 - **New-project bootstrapping** → use the `new-project` CLI
 - **Single-profile refresh** → just edit it directly; bump `last_validated`
-- **PRD/plan archeology** → only touches `.build/`, `memory/`, and CLAUDE.md wiring
+- **PRD/plan archeology** → only touches `.build/`, `memory/`, and shared project-guidance wiring
 - **LEARNINGS.md generation** → emerges from work, not retrofit
-- **build-os itself** → intentionally NOT given `.build/`. Adding it would make isolation-guard and plan-redirect fire during framework development (editing build-os source = the normal workflow, not an ad-hoc violation). Deferred to backlog.
+- **build-os itself** → intentionally NOT given `.build/`. Its source still requires isolation; native marker/coverage details belong to the adapter. Do not add an opt-in marker as an incidental retrofit change.

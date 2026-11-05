@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "plan": "plans/multi-harness-build-os",
+  "workspace": "/Users/johnkoht/.codex/worktrees/23c8/build-os",
+  "branch": "feature/multi-harness-build-os",
+  "baseCommit": "98d4622275cbb30b299a74824fd993885c94844d",
+  "finalizedCommit": "b6eafc18e0b2c9e915aaec6e2c00a940b459e6d7",
+  "mainlineRef": "refs/heads/main",
+  "harness": "codex"
+}

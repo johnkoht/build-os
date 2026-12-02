@@ -1,0 +1,53 @@
+#!/bin/bash
+# scratch-done <dir>... : remove an agent's OWN finished scratch dir (review, sabotage, copy, wheelhouse).
+# Removes a dir only when its real path is a child of a fixed root:
+#   /private/tmp/claude-<uid>/<project>/<session>/scratchpad/<child>   (Claude session scratchpad)
+#   /private/tmp/claude-<uid>/scratch-*/<child>                        (shared review scratch)
+#   $TMPDIR/<child>   (only when TMPDIR is set, resolves, and is not /, /tmp, /private/tmp, $HOME,
+#                      a parent of $HOME, or inside the Claude root)
+# No environment variable adds roots. Refuses a root, scratchpad, session dir or claude-<uid> itself,
+# and any dir holding a linked git worktree (a .git FILE; use `git worktree remove <path>`, never
+# --force). Plain clones (a .git dir) are scratch. Checks the path is gone before reporting success.
+# Each single-line guard below carries a `# guard:<name>` tag; tests/test_scratch_done.py sabotages them.
+set -u
+uid=$(id -u)
+base="/private/tmp/claude-$uid"
+home_real=$(CDPATH= cd -- "${HOME:-/nonexistent}" >/dev/null 2>&1 && pwd -P) || home_real=""
+tmp_root=""
+tmp_ok=0
+if [ -n "${TMPDIR:-}" ]; then
+  tmp_root=$(CDPATH= cd -- "$TMPDIR" >/dev/null 2>&1 && pwd -P) || tmp_root=""
+fi
+if [ -n "$tmp_root" ]; then
+  tmp_ok=1
+  case "$tmp_root" in / | /tmp | /private/tmp) tmp_ok=0 ;; esac # guard:tmpdir-system
+  [ "$tmp_root" = "$home_real" ] && tmp_ok=0 # guard:tmpdir-home
+  case "$home_real/" in "$tmp_root"/*) tmp_ok=0 ;; esac # guard:tmpdir-above-home
+  case "$tmp_root/" in "$base"/*) tmp_ok=0 ;; esac # guard:tmpdir-claude-root
+fi
+status=0
+for d in "$@"; do
+  [ -n "$d" ] || { echo "scratch-done: refused (empty path)"; status=1; continue; } # guard:empty
+  p=$(CDPATH= cd -- "$d" >/dev/null 2>&1 && pwd -P) || { echo "scratch-done: no such dir: $d"; status=1; continue; }
+  where=""
+  case "$p" in
+    "$base"/*/*/scratchpad/?*) where=session ;;
+    "$base"/scratch-*/?*) where=shared ;;
+  esac
+  if [ -z "$where" ] && [ "$tmp_ok" = 1 ]; then
+    case "$p" in "$tmp_root"/?*) where=tmpdir ;; esac
+  fi
+  [ -n "$where" ] || { echo "scratch-done: refused (outside a session scratchpad or TMPDIR): $p"; status=1; continue; } # guard:roots
+  # A linked worktree has a .git FILE (gitdir: ...); deleting it would orphan the main repo's record
+  # and any unpushed branch work. Plain clones (a .git dir) are just scratch copies.
+  g=$(find "$p" -name .git -type f -print -quit 2>/dev/null)
+  [ -z "$g" ] || { echo "scratch-done: refused (holds a linked git worktree at ${g%/.git}; remove it first with git -C <repo> worktree remove <path>): $p"; status=1; continue; } # guard:worktree
+  size=$(du -sh "$p" 2>/dev/null | cut -f1)
+  /bin/rm -rf -- "$p" 2>/dev/null
+  if [ ! -e "$p" ] && [ ! -L "$p" ]; then # guard:verify
+    echo "scratch-done: removed $p ($size)"
+  else
+    echo "scratch-done: failed: $p"; status=1
+  fi
+done
+exit $status

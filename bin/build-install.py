@@ -18,6 +18,10 @@ import sys
 import tempfile
 
 
+# sha256 of the hand-made ~/.local/bin/scratch-done the installer may replace.
+HAND_MADE_SCRATCH_DONE = {"389a0a77a81e97b6e39f823d808885d4c07ca95cdd6f8c69f7e0194836611efd"}
+
+
 def absolute(path):
     # Resolve parents, never follow the final managed symlink.
     path = Path(path).expanduser().absolute()
@@ -626,7 +630,15 @@ def execute(api, args, install=False):
             else:
                 tx.manage(settings, merged, "settings merge")
         local_bin = absolute(os.environ.get("BUILD_OS_BIN_HOME", Path.home() / ".local/bin"))
-        for name in ("build-config", "new-project", "build-boundary"):
+        for name in ("build-config", "new-project", "build-boundary", "scratch-done"):
+            if name == "scratch-done":
+                # Adopt the hand-made helper only when its bytes are the known reference;
+                # anything else falls through to the unowned-conflict stop in manage().
+                existing = local_bin / name
+                actual = read(existing)
+                if (actual["kind"] == "file" and str(existing) not in tx.old["owned"]
+                        and hashlib.sha256(base64.b64decode(actual["data"])).hexdigest() in HAND_MADE_SCRATCH_DONE):
+                    tx.legacy["outputs"][str(existing)] = digest(actual)
             if name == "build-config":
                 # Keep the validated installer interpreter for subsequent normal
                 # CLI calls; the system python may lack PyYAML or tomllib.

@@ -27,6 +27,7 @@ Pre-merge verification. Run before merging or as the final step in /ship Phase 5
 | Plan status sync | plan.md `status` vs. lifecycle stage; prd.json vs. build completion | `in-progress` (correct at wrap time — see note); ⚠️ on `draft`/`approved` or prd.json mismatch |
 | Commit hygiene | `git log origin/main..HEAD --oneline` | no "wip"/"temp" commits |
 | Branch sync | `git fetch && git merge-base --is-ancestor origin/main HEAD` | up to date |
+| Scratch clean-up | the current Claude session scratchpad's direct children still present (`du -sh`) | done, N/A (harness has no scratchpad), or ⚠️ with the list |
 
 ---
 
@@ -52,6 +53,16 @@ After updating any profile in response to a ⚠️, bump its `last_validated:` t
 If a touched domain has no PROFILE.md → ⚠️ "consider `/build-os-retrofit` to bootstrap."
 
 Severity is always ⚠️ (warning, builder's call) — never ✗. False positives need to be cheap to dismiss.
+
+### Scratch clean-up check
+
+Look at the direct children of this session's scratchpad (the Claude harness gives it in the system prompt; `ls` it with `du -sh`). Only that directory is checked.
+
+- Harness has no scratchpad → **N/A**.
+- No children left, or each one is named as evidence in your report → done (✅).
+- Otherwise → ⚠️ listing each leftover dir with its size: remove with `scratch-done <dir>`.
+
+Severity is always ⚠️ (warning) — never ✗, so `/ship` 5.4 notes it and proceeds.
 
 ### Decision ledger check
 
@@ -83,6 +94,7 @@ Severity is always ⚠️ (warning, builder's call) — never ✗. False positiv
 | Plan status sync | ✅/⚠️ | `in-progress` = ✅; draft/approved or prd.json mismatch = ⚠️ |
 | Commit hygiene | ✅/⚠️ | |
 | Branch sync | ✅/⚠️ | |
+| Scratch clean-up | ✅/⚠️/N/A | leftover scratch dirs with sizes; remove with `scratch-done` |
 
 **Status**: ✅ Ready / ⚠️ Warnings / ✗ Fix required
 ```

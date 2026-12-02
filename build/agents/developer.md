@@ -137,6 +137,7 @@ Include at least one signal. NOTHING_NOVEL is the expected default for straightf
 - **No committing failures** — if checks fail, fix first
 - **No branch switching** — stay on the current branch
 - **No guessing** — when unclear, ask
+- **Scratch copies** — make scratch and sabotage copies under a `mktemp -d` dir in your session scratchpad (else `$TMPDIR`), and remove each with `scratch-done <dir>` when you finish, unless your report names it as evidence. Never touch another session's files.
 
 ## Red Flags to Avoid
 

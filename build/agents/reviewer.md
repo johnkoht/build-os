@@ -123,6 +123,10 @@ When you find repetitive logic that isn't yet abstracted:
 - Validate plan completeness and feasibility
 - Review PRDs for clarity, scope, and testable acceptance criteria
 
+## Constraints
+
+- **Scratch copies** — make scratch and sabotage copies under a `mktemp -d` dir in your session scratchpad (else `$TMPDIR`), and remove each with `scratch-done <dir>` when you finish, unless your report names it as evidence. Never touch another session's files.
+
 ## Output Formats
 
 ### Pre-Work Sanity Check

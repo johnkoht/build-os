@@ -1,7 +1,7 @@
 ---
 title: Clean up after yourself: agents remove their own scratch
 slug: clean-up-after-yourself
-status: draft
+status: in-progress
 revision: r2 (Opus review ITERATE on r1 @68865d3: fixed roots only, no env widening; the CDPATH false-success and nested-worktree cases fixed in the reference helper; install adopts the existing ~/.local/bin helper; worktree rules dropped, because /ship Phase 6 already removes the ship worktree; cleanup.md item dropped; the /wrap row is scratch-only with a defined lookup; the test is Python so the suite runs it; one runtime.md line covers Codex and Pi; no Construct rm-ban wording)
 created: 2026-12-02
 has_pre_mortem: false

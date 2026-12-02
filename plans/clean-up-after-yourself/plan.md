@@ -6,6 +6,7 @@ revision: r2 (Opus review ITERATE on r1 @68865d3: fixed roots only, no env widen
 created: 2026-12-02
 has_pre_mortem: false
 has_review: true
+review: APPROVED 5639f58 (Opus, pass 2); r2.1 folds BACKLOG 1 (unittest) and 2 (plain clones removable)
 has_prd: false
 ---
 
@@ -40,7 +41,7 @@ An agent that makes scratch copies removes them when it finishes, with one safe 
    - It refuses:
      - a root, a scratchpad or a session dir itself;
      - `claude-<uid>` itself;
-     - any dir holding a `.git` anywhere inside it (a worktree goes through `git worktree remove`);
+     - any dir holding a linked worktree (a `.git` FILE anywhere inside it; that goes through `git worktree remove`). Plain clones (a `.git` dir) are scratch and are removed;
      - anything outside the roots.
    - After `rm`, it checks the path is really gone and only then reports success with the size; otherwise it exits non-zero.
 2. **`build/agents/developer.md` and `reviewer.md`, Constraints:** one line each. "Make scratch and sabotage copies under a `mktemp -d` dir in your session scratchpad (else `$TMPDIR`), and remove each with `scratch-done <dir>` when you finish, unless your report names it as evidence. Never touch another session's files."
@@ -52,9 +53,9 @@ Not in scope (v2): extra roots by env or for other harnesses, a backstop sweep i
 
 ## Acceptance
 
-- `tests/test_scratch_done.py`, run by the existing Python suite (`python3 -m pytest tests/test_scratch_done.py`), covers:
+- `tests/test_scratch_done.py`, run like the existing suites (`python3 -m unittest tests.test_scratch_done`); tests make unique fake project dirs under the real `/private/tmp/claude-<uid>/` and remove them, covers:
   - a removal, plus a path with spaces;
-  - refusals of: a root, a scratchpad, `claude-<uid>`, a symlink out of the roots, `..` back to a root, a nested `.git`, `TMPDIR` unset, `TMPDIR=/tmp`, and `TMPDIR=$HOME`;
+  - refusals of: a root, a scratchpad, `claude-<uid>`, a symlink out of the roots, `..` back to a root, a nested linked worktree (and a plain clone is removed), `TMPDIR` unset, `TMPDIR=/tmp`, and `TMPDIR=$HOME`;
   - with `CDPATH` set, it reports the real outcome.
   - Each refusal goes red when its guard is removed (sabotage).
 - `/wrap` on a session with a leftover scratch dir shows the ⚠️ row with its size. With none, it shows done.

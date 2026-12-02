@@ -1,10 +1,11 @@
 ---
-title: Clean up after yourself: agents remove their own scratch and finished worktrees
+title: Clean up after yourself: agents remove their own scratch
 slug: clean-up-after-yourself
 status: draft
+revision: r2 (Opus review ITERATE on r1 @68865d3: fixed roots only, no env widening; the CDPATH false-success and nested-worktree cases fixed in the reference helper; install adopts the existing ~/.local/bin helper; worktree rules dropped, because /ship Phase 6 already removes the ship worktree; cleanup.md item dropped; the /wrap row is scratch-only with a defined lookup; the test is Python so the suite runs it; one runtime.md line covers Codex and Pi; no Construct rm-ban wording)
 created: 2026-12-02
 has_pre_mortem: false
-has_review: false
+has_review: true
 has_prd: false
 ---
 
@@ -12,56 +13,60 @@ has_prd: false
 
 ## What John sees
 
-Nothing changes in how he works. Agents stop leaving gigabytes of review copies, sabotage copies and finished worktrees behind, so the Mac doesn't fill up. `/wrap` shows one more checklist row:
+Nothing changes in how he works. Agents stop leaving gigabytes of review and sabotage copies behind, so the Mac doesn't fill up. `/wrap` shows one more checklist row, which only warns:
 
 ```
-| Clean-up | own scratch dirs removed; own worktree removable once merged | done, N/A, or ⚠️ (lists what's left and its size) |
+| Scratch clean-up | the session scratchpad's direct children still present (du -sh) | done, N/A (harness has no scratchpad), or ⚠️ with the list |
 ```
 
 ## Problem
 
-On 2026-12-02 John's Mac Data volume reached 117 MB free and every session stopped: no command could run, and a deploy failed mid-check. The space was about 42 GB of Claude session temp files (old review and sabotage copies) plus about 7.5 GB of finished worktrees in one repo alone. The guidance said "leave scratch files for the janitor", and nothing made the janitor run often enough.
+On 2026-12-02 John's Mac Data volume reached 117 MB free and every session stopped: no command could run, and a deploy failed mid-check. About 42 GB was Claude session scratch (old review and sabotage copies). Nothing told agents to remove their own copies.
 
-John (12-02): "can we make sure to update build-os instructions or claude.md etc so that agents are cleaning up after themselves." Construct already has the fix (its agent defs, RULES block, QA's closing step and Prime's disk alarm). This plan puts the general part in build-os so every project gets it.
+John (12-02): "can we make sure to update build-os instructions or claude.md etc so that agents are cleaning up after themselves." Construct already has a project-level version (its agent defs, QA's closing step, and a disk alarm in Prime's watchdog). This plan puts the general part in build-os, so every project gets it.
 
 ## Goal
 
-Every agent that makes scratch removes its own scratch when it finishes, with one safe command. The agent that merges or abandons a branch removes that branch's worktree. `/wrap` checks both. Nothing new blocks work: the `/wrap` row warns and never fails.
+An agent that makes scratch copies removes them when it finishes, with one safe command. `/wrap` reminds, never blocks. Worktrees are out of scope: `/ship` Phase 6 already removes the ship worktree after a confirmed merge.
 
 ## Changes
 
-1. **`bin/scratch-done`, new.** The one allowed delete, moved from John's `~/.local/bin` into build-os so every install has it.
-   - `scratch-done <dir>...` removes a dir only if it resolves under a session scratchpad (`/private/tmp/claude-<uid>/<project>/<session>/scratchpad/<child>`) or system temp (`$TMPDIR/<child>`, `/private/var/folders/*/T/<child>`). Extra roots come from `BUILD_OS_SCRATCH_ROOTS` (colon-separated) for other harnesses.
-   - It refuses: a scratchpad or session root itself; anything holding `.git` (a worktree goes through `git worktree remove`); QA trees (`line-*`, `qa-*`); anything outside those roots.
-   - It prints each dir removed and its size, and exits non-zero if it refused anything.
-   - Test: `tests/test_scratch_done.sh` covers a removal, the four refusals, a symlink pointing outside the roots, and a path with spaces.
-2. **`build/agents/developer.md`, Constraints.** Add "Clean up after yourself":
-   - Make every copy under a `mktemp -d` dir in your scratchpad, and remove it with `scratch-done` when you finish.
-   - Remove your own worktree with `git worktree remove <path>` (never `--force`) once its branch is merged or abandoned, never while a reviewer or merger still needs the head.
-   - Put what you freed in your final report. Never touch another session's files.
-3. **`build/agents/reviewer.md`.** Each sabotage or scratch copy goes under a `mktemp -d` dir and is removed with `scratch-done` once the verdict is written. Keep one only when the report names it as evidence.
-4. **`build/agents/gitboss.md`.** Whoever merges removes the merged, clean worktree in the same step (`git worktree remove`, `git branch -d`, never `-D` or `--force`).
-5. **`commands/wrap.md`, one checklist row, "Clean-up".**
-   - It lists the session's own scratch dirs that still exist, with sizes (`du -sh`), and says whether this branch's worktree is clean and merged, so it can be removed after the merge.
-   - Pass: none left, or N/A. Otherwise ⚠️ with the list. It never fails a wrap.
-6. **`commands/cleanup.md`.** Note that agents now clean their own scratch, and the janitor's scratch sweep is the backstop, using `scratch-done`.
+1. **`bin/scratch-done`, new**, adopted from the reference at `~/.local/bin/scratch-done`, which is already fixed for the review's findings 2 and 9.
+   - Usage: `scratch-done <dir>...` removes each dir only if it resolves (`CDPATH= cd -- … && pwd -P`) to a child of a fixed root:
+     - `/private/tmp/claude-$(id -u)/<project>/<session>/scratchpad/<child>` (Claude);
+     - `/private/tmp/claude-$(id -u)/scratch-*/<child>` (shared review scratch, used by Construct);
+     - `$TMPDIR/<child>` only when TMPDIR is set, non-empty, resolves, and isn't `/`, `/tmp`, `/private/tmp` or `$HOME`.
+   - No environment variable can add roots in v1.
+   - It refuses:
+     - a root, a scratchpad or a session dir itself;
+     - `claude-<uid>` itself;
+     - any dir holding a `.git` anywhere inside it (a worktree goes through `git worktree remove`);
+     - anything outside the roots.
+   - After `rm`, it checks the path is really gone and only then reports success with the size; otherwise it exits non-zero.
+2. **`build/agents/developer.md` and `reviewer.md`, Constraints:** one line each. "Make scratch and sabotage copies under a `mktemp -d` dir in your session scratchpad (else `$TMPDIR`), and remove each with `scratch-done <dir>` when you finish, unless your report names it as evidence. Never touch another session's files."
+3. **`build/runtime.md`, Shared operations:** one line saying where scratch goes for each harness. "Scratch: `mktemp -d` under the harness scratchpad if it has one, else `$TMPDIR`; remove with `scratch-done`." This covers Codex and Pi without editing each adapter.
+4. **`commands/wrap.md`:** the scratch-only checklist row above. It looks at the direct children of the current Claude session scratchpad. When the harness has none, the row says N/A. It is ⚠️ only and never ✗, so `/ship` 5.4 notes it and proceeds.
+5. **Install:** `bin/build-install.py` manages `~/.local/bin/scratch-done`. The existing hand-made copy is adopted: the migration step replaces it only when its content matches the reference sha. Otherwise the installer stops and reports, per its existing unowned-conflict rule.
 
-Not in scope: a disk alarm. That lives in each project's watchdog (Construct has one in prime.md). No hook, no new gate, no change to the guard hooks.
+Not in scope (v2): extra roots by env or for other harnesses, a backstop sweep in `/cleanup`, worktree reaping, binding the helper to the calling session, and a disk alarm (per project; Construct has one).
 
 ## Acceptance
 
-- `tests/test_scratch_done.sh` passes, and each refusal case goes red when its guard is removed (sabotage).
-- The `/wrap` output on a branch with a leftover scratch dir shows the ⚠️ row with the dir and its size. On a clean branch it shows done.
-- `build-install.py` installs `scratch-done` on PATH (or the adapter README says where it lives) for the claude adapter.
+- `tests/test_scratch_done.py`, run by the existing Python suite (`python3 -m pytest tests/test_scratch_done.py`), covers:
+  - a removal, plus a path with spaces;
+  - refusals of: a root, a scratchpad, `claude-<uid>`, a symlink out of the roots, `..` back to a root, a nested `.git`, `TMPDIR` unset, `TMPDIR=/tmp`, and `TMPDIR=$HOME`;
+  - with `CDPATH` set, it reports the real outcome.
+  - Each refusal goes red when its guard is removed (sabotage).
+- `/wrap` on a session with a leftover scratch dir shows the ⚠️ row with its size. With none, it shows done.
+- The installer adopts the existing helper on John's Mac with no conflict error.
 - No existing test changes behaviour.
 
 ## Risks
 
-- **Deleting the wrong thing.** Mitigated: the path allowlist, the `.git` refusal, the root refusal, and the sabotage tests. `rm` stays banned everywhere else.
-- **Removing a worktree someone still needs.** Mitigated: only after merge or abandonment, only the agent's own, never `--force`, so git refuses a dirty tree.
-- **The unpushed main checkout.** This plan's worktree is cut from HEAD (6bf3d8f). The main checkout's uncommitted hooks work is untouched. Pushing the 43 unpushed commits is John's call, not this plan's.
+- **Deleting the wrong thing.** Mitigated by fixed roots, real-path resolution, root and `.git` refusals, the post-delete check, and sabotage tests.
+- **Another session's scratch is still deletable by path.** That is v2 (binding to the calling session). The role text says to remove only your own.
+- **The unpushed main checkout.** This plan is a worktree off HEAD 6bf3d8f. The main checkout's uncommitted hooks work, including the isolation-guard pause John chose to keep (queue 103), is untouched. Pushing build-os is John's call.
 
 ## Needs John
 
 - Approve the plan (queue).
-- Whether to push build-os main afterwards (43 commits are already unpushed): a separate decision.

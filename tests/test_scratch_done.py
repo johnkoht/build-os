@@ -164,6 +164,30 @@ class RealRootTests(unittest.TestCase):
         self.refused(child, env={"TMPDIR": str(home), "HOME": str(home)})
         self.refused(child, env={"TMPDIR": str(self.outside), "HOME": str(home)})
 
+    def test_tmpdir_under_home_refused(self):
+        home = self.outside / "home"
+        tmp = home / "code" / "tmp"
+        child = tmp / "repo"
+        child.mkdir(parents=True)
+        self.refused(child, env={"TMPDIR": str(tmp), "HOME": str(home)})
+        self.refused(child, env={"TMPDIR": str(home / "code"), "HOME": str(home)})
+
+    def test_refuses_qa_tree_components(self):
+        for name in ("line-88-tools", "qa-pr-1"):
+            d = self.pad / name
+            (d / "x").mkdir(parents=True)
+            self.refused(d)
+            self.refused(d / "x")
+        # a name that merely contains the text is fine
+        ok = self.pad / "squad-copy"
+        ok.mkdir()
+        self.assertEqual(run(SCRIPT, str(ok)).returncode, 0)
+
+    def test_no_arguments_prints_usage_and_exits_2(self):
+        r = run(SCRIPT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("usage", r.stderr)
+
     def test_tmpdir_inside_claude_root_refused(self):
         self.refused(self.session, env={"TMPDIR": str(self.project)})
 
@@ -171,6 +195,7 @@ class RealRootTests(unittest.TestCase):
         tmp = self.outside / "tmpdir"
         d = tmp / "work"
         d.mkdir(parents=True)
+        (self.outside / "elsewhere").mkdir()
         r = run(SCRIPT, str(d), env={"TMPDIR": str(tmp), "HOME": str(self.outside / "elsewhere")})
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertFalse(d.exists())
@@ -284,10 +309,11 @@ class SabotageTests(unittest.TestCase):
 
     def test_sabotage_tmpdir_home(self):
         home = self.tmp / "home"; (home / "work").mkdir(parents=True)
-        # the above-home guard also covers TMPDIR == HOME, so both come out together
+        # the above-home and under-home guards also cover TMPDIR == HOME, so all three come out together
         self.check(home / "work", '[ "$tmp_root" = "$home_real" ] && tmp_ok=0', ':',
                    env={"TMPDIR": str(home), "HOME": str(home)},
-                   extra=[('case "$home_real/" in "$tmp_root"/*) tmp_ok=0 ;; esac', ':')])
+                   extra=[('case "$home_real/" in "$tmp_root"/*) tmp_ok=0 ;; esac', ':'),
+                          ('case "$tmp_root/" in "$home_real"/*) tmp_ok=0 ;; esac', ':')])
 
     def test_sabotage_tmpdir_above_home(self):
         home = self.tmp / "home2"; home.mkdir()
@@ -303,6 +329,28 @@ class SabotageTests(unittest.TestCase):
     def test_sabotage_tmpdir_inside_claude_root(self):
         self.check(self.pad.parent, 'case "$tmp_root/" in "$base"/*) tmp_ok=0 ;; esac', ':',
                    env={"TMPDIR": str(self.fake / "proj")})
+
+    def test_sabotage_tmpdir_under_home(self):
+        home = self.tmp / "home3"
+        tmp = home / "code" / "tmp"
+        child = tmp / "repo"
+        child.mkdir(parents=True)
+        # TMPDIR is below HOME (not equal, not above): only the under-home guard refuses it
+        self.check(child, 'case "$tmp_root/" in "$home_real"/*) tmp_ok=0 ;; esac', ':',
+                   env={"TMPDIR": str(tmp), "HOME": str(home)})
+
+    def test_sabotage_qa_tree(self):
+        d = self.pad / "qa-pr-1"
+        d.mkdir()
+        self.check(d, 'case "$p" in */line-*|*/qa-*) echo "scratch-done: refused (QA tree): $p"; status=1; continue ;; esac', ':')
+        d2 = self.pad / "line-88-tools"
+        d2.mkdir()
+        self.check(d2, 'case "$p" in */line-*|*/qa-*) echo "scratch-done: refused (QA tree): $p"; status=1; continue ;; esac', ':')
+
+    def test_sabotage_usage(self):
+        r = run(self.script('[ "$#" -gt 0 ] || { echo "usage: scratch-done <dir>..." >&2; exit 2; }', ':'))
+        self.assertEqual(r.returncode, 0, "without the usage guard a bare call silently succeeds")
+        self.assertEqual(run(self.script(name="intact")).returncode, 2)
 
     def test_sabotage_cdpath(self):
         d = self.pad / "viaCdpath"; d.mkdir()

@@ -4,10 +4,10 @@
 #   /private/tmp/claude-<uid>/<project>/<session>/scratchpad/<child>   (Claude session scratchpad)
 #   /private/tmp/claude-<uid>/scratch-*/<child>                        (shared review scratch)
 #   $TMPDIR/<child>   (only when TMPDIR is set, resolves, and is not /, /tmp, /private/tmp, $HOME,
-#                      a parent of $HOME, or inside the Claude root)
+#                      anything under $HOME, a parent of $HOME, or inside the Claude root)
 # No environment variable adds roots. Refuses a root, scratchpad, session dir or claude-<uid> itself,
 # and any dir holding a linked git worktree (a .git FILE; use `git worktree remove <path>`, never
-# --force). Plain clones (a .git dir) are scratch. Checks the path is gone before reporting success.
+# --force). Refuses any path with a line-* or qa-* component (QA trees). Plain clones (a .git dir) are scratch. Checks the path is gone before reporting success.
 # Each single-line guard below carries a `# guard:<name>` tag; tests/test_scratch_done.py sabotages them.
 set -u
 uid=$(id -u)
@@ -22,9 +22,11 @@ if [ -n "$tmp_root" ]; then
   tmp_ok=1
   case "$tmp_root" in / | /tmp | /private/tmp) tmp_ok=0 ;; esac # guard:tmpdir-system
   [ "$tmp_root" = "$home_real" ] && tmp_ok=0 # guard:tmpdir-home
+  case "$tmp_root/" in "$home_real"/*) tmp_ok=0 ;; esac # guard:tmpdir-under-home
   case "$home_real/" in "$tmp_root"/*) tmp_ok=0 ;; esac # guard:tmpdir-above-home
   case "$tmp_root/" in "$base"/*) tmp_ok=0 ;; esac # guard:tmpdir-claude-root
 fi
+[ "$#" -gt 0 ] || { echo "usage: scratch-done <dir>..." >&2; exit 2; } # guard:usage
 status=0
 for d in "$@"; do
   [ -n "$d" ] || { echo "scratch-done: refused (empty path)"; status=1; continue; } # guard:empty
@@ -38,6 +40,7 @@ for d in "$@"; do
     case "$p" in "$tmp_root"/?*) where=tmpdir ;; esac
   fi
   [ -n "$where" ] || { echo "scratch-done: refused (outside a session scratchpad or TMPDIR): $p"; status=1; continue; } # guard:roots
+  case "$p" in */line-*|*/qa-*) echo "scratch-done: refused (QA tree): $p"; status=1; continue ;; esac # guard:qa-tree
   # A linked worktree has a .git FILE (gitdir: ...); deleting it would orphan the main repo's record
   # and any unpushed branch work. Plain clones (a .git dir) are just scratch copies.
   g=$(find "$p" -name .git -type f -print -quit 2>/dev/null)
